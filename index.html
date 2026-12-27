@@ -1669,10 +1669,10 @@ const COAST=[
 ].map(s=>s.split(' ').map(Number));
 
 const INFO={
-tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage, dann setzt jeder einen Stein. Tipp zum Loslassen, er fliegt mit Schwung weiter. Wer falsch lag, bekommt einen krummen Stein.','Schnell richtig: bis zu 5. Stein sitzt: 1, genau mittig: 2. Je umgeworfenem Stein minus 1'],
+tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage, dann setzt jeder einen Stein. Tipp zum Loslassen, er fliegt mit Schwung weiter. Wer falsch lag, bekommt einen krummen Stein. Fällt der Turm um, ist er vorbei.','Schnell richtig: bis zu 5. Stein sitzt: 1, genau mittig: 2. Je umgeworfenem Stein minus 1'],
 curl:['Schätz-Curling','#bfe6f7','Jede Antwort ist eine Zahl. Zieh die Linie auf deine Zahl und lass los. Andere Steine wegrempeln ist erlaubt.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
 atlas:['Fallschirm-Atlas','#3aa5de','Lande an der gesuchten Stadt oder im gesuchten Land. Zieh den Finger dorthin, wohin du fliegen willst. Achte auf den Wind.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
-cable:['Kabelsalat','#7a35ad','Verbinde passende Paare, ohne Kabel zu kreuzen oder fremde Felder zu berühren. Tippen löst ein Kabel. Ob es stimmt, siehst du am Ende.','Jedes richtige Paar 2 Punkte. Schnellster ohne Fehler: 2 extra'],
+cable:['Kabelsalat','#7a35ad','Zieh ein Kabel zum passenden Feld und lass dort los. Kabel dürfen sich nicht kreuzen. Tippen löst ein Kabel. Mit dem letzten Kabel bist du fertig, danach siehst du, was stimmt.','Jedes richtige Paar 2 Punkte. Schnellster ohne Fehler: 2 extra'],
 hockey:['Wahrheits-Hockey','#7ed957','Stimmt die Behauptung, muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat.','Richtiges Tor plus 4, falsches Tor minus 2'],
 outline:['Umriss-Zeichner','#f0b878','Male den Umriss in einem Strich aufs Papier. Neu ansetzen fängt von vorn an.','Bis zu 5 Punkte, je ähnlicher, desto mehr. Beste Zeichnung: 1 extra'],
 train:['Zeitzug','#8fd0f0','Vorn ist das Älteste. Wisch jede Karte in ihre Lücke, auch ganz vorn oder ganz hinten. Bei Filmen zählt die Uraufführung.','Fünf Karten je Zug, jede richtige 1 Punkt. Schnellster ohne Fehler: 2 extra'],
@@ -1940,7 +1940,7 @@ function simulate(step){const g=gen;return new Promise((ok,no)=>{let last=now(),
  HKt=t-acc*1000;if(frame&&(t-sent>14||r)){sent=t;fast(frame())}
  if(r||t>=HS.dl){clearInterval(iv);ok(r||'time')}},12)})}
 // Topics: before a set of rounds one player picks for everybody, then the next one picks.
-// Two pick in a game of four, the other two in the next game with topics. A topic holds for one round in the tower, else for six rounds in total.
+// Two pick in a game of four, the other two in the next game with topics. In the tower a round is one whole tower, elsewhere it is six rounds in total.
 const TOPICS=Object.keys(MC),MIX={train:['gesch','erf','pop']},PLAIN=['outline','scale','atlas'];
 async function topicOf(id,len){const all=MIX[HS.d]||TOPICS;let left=all.filter(c=>!HS.usedCats.includes(c));if(left.length<2){HS.usedCats=[];left=all.filter(c=>c!==HS.cat)}
  phase('topic',15000,{g:{turn:id,left,len}});await wait(()=>box[id]!==undefined||!isOn(id));
@@ -1951,7 +1951,7 @@ async function play(){HS.cat=null;HS.usedCats=[];if(PLAIN.includes(HS.d))return 
  const part=async(id,more)=>{await topicOf(id,len);await DISC[HS.d](r,r+len*(1+more),len);r+=len};
  for(let i=0;i<who.length;i++)if(isOn(who[i]))await part(who[i],who.slice(i+1).filter(isOn).length);
  if(!r)await part(on()[0].id,0)}
-let frame=null,TOWER=null,USED=null;
+let frame=null,USED=null;
 // Recording of a fall: only blocks that move, cut into messages small enough for the data channel
 function sendRec(rec){const msg=m=>{conns.forEach(c=>tx(c,m));onRec(m)};msg({t:'r',n:1});
  rec.forEach((a,i)=>{const move=a.some((v,j)=>Math.abs(v-a[j%3])>(j%3===2?4:3));if(!move)a=a.slice(0,3);for(let j=0;j<a.length;j+=900)msg({t:'r',i,a:a.slice(j,j+900)})})}
@@ -1998,16 +1998,16 @@ function span([,a,u,lo,hi]){const f=rnd(.15,.85),w=hi-lo;
  const q=a/Math.max(f,.2)/4;let best=1;for(let e=1;e<1e10;e*=10)for(const k of[1,1.5,2,2.5,3,4,5,6,8]){const v=k*e;if(Number.isInteger(v)&&4*v>a*1.1&&Math.abs(Math.log(v/q))<Math.abs(Math.log(best/q))||4*best<=a*1.1)best=v}
  return u==='%'&&4*best>100?[0,100]:[0,4*best]}
 const DISC={
-async tower(r0=0,rn=3,len=3){
- // One tower for the whole discipline: it stays while the next topic is picked
- const g=HS.g=r0&&TOWER?TOWER:{b:[{x:195,y:505,a:0,w:170,t:170,c:-1}],nb:null,turn:null};TOWER=g;
- for(let r=r0;r<r0+len;r++){const [t,...o]=draw('mc-'+HS.cat,MC[HS.cat]),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;
+async tower(no=0){
+ // One round = one tower with one topic: it ends when stones get knocked down or after the last question. no = towers played before
+ const n=on().length,rn=n<=2?5:n===3?4:3,g=HS.g={b:[{x:195,y:505,a:0,w:170,t:170,c:-1}],nb:null,turn:null};
+ for(let r=0;r<rn;r++){const [t,...o]=draw('mc-'+HS.cat,MC[HS.cat]),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;
   phase('ask',15000,{r:r+1,rn,q:{t,o:opts}});const asked=now();await wait(allIn);
   const ans={...box},pts={},secs={};
   // The faster the right answer, the more points
   on().forEach(p=>{const s=(ftime[p.id]-asked)/1000;secs[p.id]=Math.round(s*10)/10;pts[p.id]=ans[p.id]===ci?quick(s):0;add(p.id,pts[p.id])});
   phase('told',2800,{q:{t,o:opts,c:ci,ans,secs},pts});
-  const order=rotate(on(),r);
+  const order=rotate(on(),r+no);
   const prep=p=>{if(!p)return null;const k=ans[p.id]!==ci?1:0;return{cr:newSwing(g.b,k,g.cr),nb:blockOf(k,p.c)}};
   let pre=prep(order[0]);await wait();
   for(let i=0;i<order.length;i++){const p=order[i],{cr,nb}=pre;if(!isOn(p.id)){pre=prep(order[i+1]);continue}
@@ -2018,9 +2018,10 @@ async tower(r0=0,rn=3,len=3){
    const a=aim(g.b,th,cr),tx0=g.b.reduce((q,b)=>b.y<q.y?b:q).x,res=towerSim(g.b,nb,a,true),ok=!res.fell.at(-1),down=res.fell.slice(0,-1).filter(Boolean).length,exact=ok&&!down&&Math.abs(res.b.at(-1).x-tx0)<=8;
    if(down)add(p.id,-Math.min(3,down));else if(ok)add(p.id,exact?2:1);
    g.nb={...nb,th};g.fell=res.fell;g.dur=res.dur;sendRec(res.rec);
-   HS.ph='fell';HS.pk++;HS.dl=now()+(a.T+res.dur+(down?1.5:.8))*1000;HS.done=[];box={};
-   HS.note=(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+Math.min(3,down):!ok?p.n+' setzt daneben':p.n+(exact?' setzt perfekt: +2':' setzt sicher: +1'));
+   HS.ph='fell';HS.pk++;HS.dl=now()+(a.T+res.dur+(down?2.5:.8))*1000;HS.done=[];box={};
+   HS.note=(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+Math.min(3,down)+'. Turm vorbei!':!ok?p.n+' setzt daneben':p.n+(exact?' setzt perfekt: +2':' setzt sicher: +1'));
    push();
+   if(down){await wait();return} // the tower fell: the round is over
    // Clear fallen blocks and let the rest of the tower settle; it stays in play
    let left=res.b.filter((_,j)=>!res.fell[j]);
    if(res.fell.includes(true))for(let z=0;z<6;z++){const q=towerSim(left);left=q.b.filter((_,j)=>!q.fell[j]);if(!q.fell.includes(true))break}
@@ -2116,11 +2117,11 @@ const mine=()=>S.g?.turn===ME;
 let REC=[];
 function onRec(m){if(m.n)REC=[];else REC[m.i]=(REC[m.i]||[]).concat(m.a)}
 function apply(s){const old=S;s.endAt=now()+s.left;if(!old&&role==='guest')try{history.replaceState(null,'','#'+s.code)}catch{}S=s;lastHost=now();
- if(s.pk!==lastPk){lastPk=s.pk;L={t0:now(),dur:s.left};
+ if(s.pk!==lastPk){lastPk=s.pk;const drawn=L.w;L={t0:now(),dur:s.left};if(s.d==='cable'&&s.ph==='tell')L.w=drawn||[];
   if(s.ph==='hock'){GH=F=null}if(s.ph==='angel'){F=null;FH={}}
   if(s.ph==='fell'&&old?.ph==='drop'&&fallAt)L.fa=fallAt;fallAt=0;
   if(s.ph==='jump')L.p={x:s.g.sx,y:s.g.sy,vx:0,vy:0};
-  if(s.ph==='wire'){L.w=[];L.block=0}
+  if(s.ph==='wire')L.w=[];
   if(s.ph==='told')(s.q.ans[ME]===s.q.c?good:bad)();
   if((s.ph==='drop'||s.ph==='aim'||s.ph==='choose'||s.ph==='topic')&&mine())tone(880,.1);
   if(s.ph==='tell'&&s.pts)((s.pts[ME]||0)>0?good:bad)();
@@ -2146,7 +2147,7 @@ function ui(){const s=S;
  const wide=['choose','topic','intro','table','final'].includes(s.ph);$('panel').hidden=!wide;$('top').hidden=wide;
  if(wide)return panel();
  let q=s.q?.t||'',sub=`${CAT[s.cat]?.[0]||INFO[s.d][0]}, Runde ${s.r} von ${s.rn}`;
- if(s.ph==='ask')sub='Je schneller, desto mehr: 5 bis 1 Punkte';if(s.ph==='told')sub=s.pts?.[ME]?`Richtig nach ${String(s.q.secs[ME]).replace('.',',')} s: +${s.pts[ME]}`:'Leider falsch';
+ if(s.ph==='ask')sub=`Frage ${s.r} von ${s.rn}, schnell gibt bis zu 5 Punkte`;if(s.ph==='told')sub=s.pts?.[ME]?`Richtig nach ${String(s.q.secs[ME]).replace('.',',')} s: +${s.pts[ME]}`:'Leider falsch';
  if(s.d==='tower'&&(s.ph==='drop'||s.ph==='fell')){q=s.note||(mine()?'Du bist dran: Tippe zum Loslassen':pname(s.g.turn)+' ist dran');if(s.ph==='drop')sub=s.g.cr.k?'Falsche Antwort, krummer Stein':'Richtige Antwort, gerader Stein'}
  if(s.d==='curl'){if(s.ph==='tell')sub='Richtig ist: '+s.q.a;else sub=mine()&&s.ph==='aim'?'Du bist dran: Linie auf deine Zahl ziehen, loslassen':pname(s.g.turn)+(s.ph==='aim'?' zielt':' schießt')}
  if(s.d==='atlas'){q=(s.g.c?'Lande in ':'Lande hier: ')+q;if(s.ph==='tell'){const l=s.g.land[ME],n=s.pts?.[ME]||0;sub=l?(l[2]?`${fmt(l[2])} km daneben`:s.g.c?'Genau getroffen':'Genau im Land')+`: +${n}`:'Nicht gelandet'}}
@@ -2216,7 +2217,7 @@ function panel(){const s=S,p=$('panel');p.replaceChildren();p.classList.toggle('
  if(s.ph==='intro'){const c=el('div','intro');c.append(el('div','big-ico',ICON[s.d]),el('p','step',`Spiel ${s.di} von ${s.dn}`+(s.by?', ausgesucht von '+s.by:s.drawn?', ausgelost':'')),el('h2','',INFO[s.d][0]),demo(s.d),el('p','',INFO[s.d][2]),el('p','pts',INFO[s.d][3]));p.append(c)}
  else if(s.ph==='choose'||s.ph==='topic'){const me=mine(),sent=L.a!==undefined,tp=s.ph==='topic',ph=s.ph;
   p.append(el('h2','',tp?(me?'Such ein Thema aus':pname(s.g.turn)+' sucht ein Thema aus'):me?'Du suchst aus':pname(s.g.turn)+' sucht aus'),
-   el('p','',tp?`${INFO[s.d][0]}: für ${s.g.len>1?`die nächsten ${s.g.len} Runden`:'die nächste Runde'}`:`Spiel ${s.di} von ${s.dn}`+(me?': Was spielt ihr als Nächstes?':'')));
+   el('p','',tp?`${INFO[s.d][0]}: für ${s.d==='tower'?'diesen Turm':s.g.len>1?`die nächsten ${s.g.len} Runden`:'die nächste Runde'}`:`Spiel ${s.di} von ${s.dn}`+(me?': Was spielt ihr als Nächstes?':'')));
   const w=el('div','topics');s.g.left.forEach(d=>{const b=el('button','cat'+(L.a===d?' on':'')),[n,ico]=tp?CAT[d]:[INFO[d][0],ICON[d]];b.style.background=tp?CAT[d][2]:'#1c1730';b.append(el('span','ico',ico),el('span','',n));b.disabled=!me||sent;
    b.onclick=()=>{if(L.a!==undefined||S.ph!==ph)return;L.a=d;tock();act('go',d);ui()};w.append(b)});p.append(w);return}
  else{const r=[...s.ps].sort((a,b)=>b.s-a.s),w=r.filter(p=>p.s===r[0].s);
@@ -2445,14 +2446,16 @@ fish(t){const g=S.g,A=S.ph==='tell',T=fishT(),SEA=96;
 cable(t){const g=S.g,done=S.done.includes(ME);
  // Circuit board
  rect(-400,-400,1200,1500,0,grad(0,HH,'#5b2a91','#2f1457'));for(let i=0;i<17;i++){const y=(i*71)%600-20,x=(i*137)%420-40,d=i%2?1:-1,q=[[x,y],[x+60,y],[x+60+24*d,y+24],[x+60+24*d,y+74]];line(q,'#ffffff12',3);circ(x,y,5,'#ffffff18');circ(...q[3],5,'#ffffff18')}
- if(S.ph==='tell'){const r=[...S.ps].sort((a,b)=>(S.pts[b.id]||0)-(S.pts[a.id]||0));g.R.forEach((t,i)=>{const y=48+i*46;line([[125,y],[265,y]],'#1c1730',9);line([[125,y],[265,y]],CC[i],5);for(const[w,x]of[[g.L[g.m[i]],100],[t,290]]){rect(x-70,y-17,140,34,10,'#fff');cx.font='800 16px Nunito,system-ui,sans-serif';text(w,x,y+1,Math.min(16,16*128/cx.measureText(w).width),'#1c1730')}
-   const mineOk=g.got[ME]?.[g.m[i]];if(g.got[ME]){circ(195,y,15,'#1c1730');circ(195,y,13,mineOk?'#118a45':'#d42c39');line(mineOk?[[189,y],[194,y+5],[202,y-5]]:[[190,y-5],[200,y+5]],'#fff',3.5);if(!mineOk)line([[200,y-5],[190,y+5]],'#fff',3.5)}});
-  r.forEach((p,i)=>{const y=300+i*60;rect(45,y,300,50,14,COL[p.c]);text(p.n,62,y+26,20,'#fff','left');text(`${g.got[p.id]?.filter(Boolean).length||0} von ${g.n} richtig, +${S.pts[p.id]||0}`,328,y+26,18,'#fff','right')});return}
- L.w.forEach(w=>{line(w.p.map(q=>[q[0]+1,q[1]+4]),'#0004',11);line(w.p,'#1c1730',11);line(w.p,w.c,7);line(w.p.map(q=>[q[0]-1,q[1]-1.5]),'#ffffff80',1.6)});if(L.d&&L.path){line(L.path,'#1c1730',11);line(L.path,'#fff',7);circ(...L.path.at(-1),9+Math.sin(t*12)*2,'#ffd23f')}
- nodes().forEach(n=>{const w=L.w.find(w=>w.a===n.i||w.b===n.i),bad=L.block>now()&&L.bad===n.i;rect(n.x-48,n.y-13,96,38,10,'#0005');rect(n.x-48,n.y-19,96,38,10,bad?'#d42c39':w?w.c:'#fff');rect(n.x-46,n.y+13,92,5,3,'#0000001f');{const d=n.i<10?48:-48;circ(n.x+d,n.y,8,'#1c1730');circ(n.x+d,n.y,4.5,w?'#fff6c4':'#8a7fa6')}let z=16;cx.font='800 16px Nunito';const m=cx.measureText(n.t).width;if(m>88)z=16*88/m;text(n.t,n.x,n.y+1,z,bad?'#fff':'#1c1730')});
- if(L.block>now()&&L.msg)tag(L.msg,195,HH-14,'#d42c39');
+ const end=S.ph==='tell',ok=g.got?.[ME],OK='#22a35a',NO='#e0303c';
+ L.w.forEach(w=>{line(w.p.map(q=>[q[0]+1,q[1]+4]),'#0004',11);line(w.p,'#1c1730',11);line(w.p,end?ok?.[w.a]?OK:NO:w.c,7);line(w.p.map(q=>[q[0]-1,q[1]-1.5]),'#ffffff80',1.6)});if(L.d&&L.path){line(L.path,'#1c1730',11);line(L.path,'#fff',7);const h=L.path.at(-1);if(Math.hypot(h[0]-L.c[0],h[1]-L.c[1])>24)line([h,L.c],'#ffffff66',3);circ(...h,9+Math.sin(t*12)*2,'#ffd23f')}
+ nodes().forEach(n=>{const w=L.w.find(w=>w.a===n.i||w.b===n.i),bad=now()-L.mt<1200&&L.bad===n.i,hot=L.d&&L.path&&n.i<10!==L.from.i<10&&!w&&nodeAt(...L.c)?.i===n.i,fill=end?w?ok?.[w.a]?OK:NO:'#8c8797':bad?'#d42c39':w?w.c:hot?'#fff6c4':'#fff',ink=end||bad?'#fff':'#1c1730';if(hot)rect(n.x-53,n.y-24,106,48,14,'#ffd23f');rect(n.x-48,n.y-13,96,38,10,'#0005');rect(n.x-48,n.y-19,96,38,10,fill);rect(n.x-46,n.y+13,92,5,3,'#0000001f');{const d=n.i<10?48:-48;circ(n.x+d,n.y,8,'#1c1730');circ(n.x+d,n.y,4.5,w?'#fff6c4':'#8a7fa6')}let z=16;cx.font='800 16px Nunito';const m=cx.measureText(n.t).width;if(m>88)z=16*88/m;text(n.t,n.x,n.y+1,z,ink)});
+ if(end){for(const w of L.w){const good=ok?.[w.a];let m=w.p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-w.p[i-1][0],q[1]-w.p[i-1][1]):0,0)/2,i=1;for(;i<w.p.length-1&&m>0;i++)m-=Math.hypot(w.p[i][0]-w.p[i-1][0],w.p[i][1]-w.p[i-1][1]);
+   const[x,y]=w.p.length<3?[195,(w.p[0][1]+w.p.at(-1)[1])/2]:w.p[i-1];circ(x,y,14,'#fff');circ(x,y,12,good?OK:NO);line(good?[[x-6,y],[x-1,y+5],[x+7,y-5]]:[[x-5,y-5],[x+5,y+5]],'#fff',3.5);if(!good)line([[x+5,y-5],[x-5,y+5]],'#fff',3.5)}
+  g.L.forEach((_,i)=>{if(!ok?.[i])tag('Richtig: '+g.R[g.m.indexOf(i)],110,nodes()[i].y+34,'#118a45')});
+  S.ps.forEach((p,i)=>{rect(8+i*94,510,90,44,12,COL[p.c]);text(p.n.slice(0,9),53+i*94,523,14,'#fff');text(`${g.got[p.id]?.filter(Boolean).length||0} von ${g.n}: +${S.pts[p.id]||0}`,53+i*94,542,13,'#fff')});return}
+ if(now()-L.mt<1200)tag(L.msg,195,HH-14,'#d42c39');
  S.ps.forEach((p,i)=>{for(let k=0;k<g.n;k++)rect(12+i*94+k*16,8,13,8,4,k<(g.p[p.id]||0)?'#ffd23f':'#ffffff40');text(p.n.slice(0,9),12+i*94,25,13,'#fff','left')});
- if(done)tag('Abgegeben. Gleich wird aufgelöst',195,HH-24,'#1c1730');else if(L.w.length===g.n&&!L.path)button('Fertig',true)},
+ if(done||L.sent)tag('Alles verbunden. Gleich wird aufgelöst',195,HH-24,'#1c1730')},
 
 hockey(t){const g=S.g;rect(-400,-400,1200,1500,0,grad(0,HH,'#3d9e5c','#276b40'));for(let i=0;i<6;i++)for(const y of[8,552])for(const s of[0,1]){const x=(s?285:-5)+i*22+5;if(x>112&&x<278)continue;circ(x,y+8,9,['#ffc21a','#f4f6fb','#d42c39','#3b7fd6'][(i+s)%4]);circ(x,y-2,5.5,'#f2c199')}
  rect(-3,17,W+6,HH-28,107,'#0003');rect(0,14,W,HH-28,105,'#c8372f');rect(4,18,W-8,HH-36,101,'#fff');rect(7,21,W-14,HH-42,98,grad(14,HH,'#ffffff','#d5eaf7'));
@@ -2480,13 +2483,17 @@ let pid=null,sentAt=0;
 // Curling target sits above the finger so that it stays visible; null means too close to the start
 const aimAt=p=>p[1]-45>455?null:[clamp(p[0],57,353),clamp(p[1]-45,30,440)];
 const crossing=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
-const nodeAt=(x,y)=>nodes().find(n=>Math.abs(n.x-x)<50&&Math.abs(n.y-y)<21);
+// A bit more generous than the drawn field, so that a finger next to it still counts
+const nodeAt=(x,y)=>nodes().find(n=>Math.abs(n.x-x)<60&&Math.abs(n.y-y)<30);
+const segDist=(p,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],k=clamp(((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y||1),0,1);return Math.hypot(p[0]-a[0]-k*x,p[1]-a[1]-k*y)};
+// May the cable head go from a to b? Fields (except the start and `to`) and other cables are solid
+const free=(a,b,to)=>!nodes().some(n=>n.i!==L.from.i&&n.i!==to?.i&&Math.abs(n.x-b[0])<48&&Math.abs(n.y-b[1])<20)&&!L.w.some(w=>w.p.some((q,i)=>i&&(crossing(a,b,w.p[i-1],q)||segDist(b,w.p[i-1],q)<5)));
 const wired=()=>S.g.L.map((_,i)=>{const w=L.w.find(w=>w.a===i);return w?w.b-10:-1});
-function fail(msg,i){L.path=null;L.d=null;L.block=now()+900;L.bad=i;L.msg=msg;bad()}
+const hint=(msg,i)=>{L.msg=msg;L.mt=now();L.bad=i;bad()};
 cv.addEventListener('pointerdown',e=>{if(!S?.g||pid!==null)return;pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}const p=pos(e);L.d=L.c=p;
  if(S.ph==='drop'&&mine()&&L.th===undefined){if(now()-L.t0<700)return; // ignore a stray tap from before the turn
   L.fa=fallAt=now();L.th=phaseNow();act('go',L.th);return}
- if(S.ph==='wire'){L.path=null;if(L.block>now()||S.done.includes(ME))return;if(L.w.length===S.g.n&&inBtn(p)){tock();act('go',1);return}const n=nodeAt(...p);if(!n)return;
+ if(S.ph==='wire'){L.path=null;if(L.sent||S.done.includes(ME))return;const n=nodeAt(...p);if(!n)return;
   const i=L.w.findIndex(w=>w.a===n.i||w.b===n.i);if(i>=0){L.w.splice(i,1);tock();act('prog',wired());return}
   L.from=n;L.path=[[n.x,n.y]]}
  if(S.ph==='sketch'&&!L.sent){if(L.pts?.length>9&&inBtn(p))sendShape();else if(p[1]<494)L.path=L.pts=[p]}
@@ -2501,18 +2508,29 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!S?.g)return;
   if(S.ph==='wire'&&L.path)wire(p);if(S.ph==='sketch'&&L.path&&!L.sent){const q=[clamp(p[0],18,372),clamp(p[1],14,490)],a=L.path.at(-1);if(Math.hypot(q[0]-a[0],q[1]-a[1])>3)L.path.push(q)}
   if(S.ph==='waage'&&L.u0!==undefined&&!L.sent)L.u=clamp(L.u0+(p[0]-L.d[0])/310,0,1);
   if(S.ph==='hock')mallet(p)}});
-function wire(p){const a=L.path.at(-1),dist=Math.hypot(p[0]-a[0],p[1]-a[1]);if(dist<3)return;
- // Split long moves so that nothing is jumped over
- const steps=Math.ceil(dist/10);for(let k=1;k<=steps;k++){const q0=L.path.at(-1),q=[a[0]+(p[0]-a[0])*k/steps,a[1]+(p[1]-a[1])*k/steps];
-  for(const w of L.w)for(let i=1;i<w.p.length;i++)if(crossing(q0,q,w.p[i-1],w.p[i]))return fail('Kabel gekreuzt');
-  L.path.push(q);const n=nodeAt(...q);
-  if(n&&n!==L.from&&n.i!==L.from.i){if(L.w.some(w=>w.a===n.i||w.b===n.i))return fail('Feld im Weg',n.i);
-   const l=Math.min(n.i,L.from.i),r=Math.max(n.i,L.from.i);if(l>=10||r<10)return fail('Immer links mit rechts',n.i);
-   L.path.push([n.x,n.y]);const c=CC.find(c=>!L.w.some(w=>w.c===c));L.w.push({a:l,b:r,p:L.path,c});L.path=null;tock();act('prog',wired());return}}}
+// The head follows the finger. At an obstacle it waits or slides along, the cable never breaks
+function wire(p){for(let k=0;k<120;k++){const a=L.path.at(-1),x=p[0]-a[0],y=p[1]-a[1],d=Math.hypot(x,y);if(d<3)return;const f=Math.min(1,6/d),b=[a[0]+x*f,a[1]+y*f];
+  const mx=[a[0]+Math.sign(x)*3,a[1]],my=[a[0],a[1]+Math.sign(y)*3];let c=[b,Math.abs(x)>3&&mx,Math.abs(y)>3&&my];
+  // The finger already left a field on its far side: go round it on the side where the finger is
+  const n=nodes().find(n=>n.i!==L.from.i&&Math.abs(n.x-b[0])<48&&Math.abs(n.y-b[1])<20);
+  if(n){if(Math.abs(a[1]-n.y)>=20){if((p[1]-n.y)*Math.sign(n.y-a[1])>=20)c=[my,[a[0]+(p[0]<n.x?-3:3),a[1]]]}
+   else if((p[0]-n.x)*Math.sign(n.x-a[0])>=48)c=[mx,[a[0],a[1]+(p[1]<n.y?-3:3)]]}
+  const q=c.find(q=>q&&free(a,q));if(!q)return;
+  // Going back over the own cable rolls it up again
+  let back=0;for(let i=L.path.length-1,s=0;i>0;i--){s+=Math.hypot(L.path[i][0]-L.path[i-1][0],L.path[i][1]-L.path[i-1][1]);if(s>16&&Math.hypot(q[0]-L.path[i-1][0],q[1]-L.path[i-1][1])<8)back=i}
+  if(back)L.path.length=back;L.path.push(q)}}
+// Only letting go connects, so passing over a field by accident does nothing
+function plug(p){const n=nodeAt(...p);if(!n||n.i===L.from.i)return;
+ if(n.i<10===L.from.i<10)return hint('Immer links mit rechts',n.i);if(L.w.some(w=>w.a===n.i||w.b===n.i))return hint('Feld ist schon belegt',n.i);
+ const a=L.path.at(-1),m=Math.ceil(Math.hypot(n.x-a[0],n.y-a[1])/6)||1;let q=a;
+ for(let k=1;k<=m;k++){const b=[a[0]+(n.x-a[0])*k/m,a[1]+(n.y-a[1])*k/m];if(!free(q,b,n))return hint('Da ist etwas im Weg, außen herum',n.i);q=b}
+ L.path.push([n.x,n.y]);const c=CC.find(c=>!L.w.some(w=>w.c===c));L.w.push({a:Math.min(n.i,L.from.i),b:Math.max(n.i,L.from.i),p:L.path,c});tock();act('prog',wired());
+ if(L.w.length===S.g.n){L.sent=1;act('go',1)}} // the last cable ends the round for this player, right or wrong
 const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!S?.g||!L.d)return;
  if(S.ph==='aim'&&mine()&&e.type==='pointerup'&&!L.aim&&Math.hypot(L.d[0]-L.c[0],L.d[1]-L.c[1])>10){const p=aimAt(L.c);if(p){L.aim=p;act('go',p);tock()}}
  if((S.ph==='hock')&&L.my)act('mal',L.my.map(Math.round));
  if(S.ph==='zug'&&e.type==='pointerup'&&L.tr&&!L.tr.fly&&S.g.cards[L.tr.k]&&L.d[1]-L.c[1]>30){const x=clamp(195+L.c[0]-L.d[0],80,310);L.tr.fly={at:slotAt(L.tr,x),c:S.g.cards[L.tr.k],x,y:clamp(444+L.c[1]-L.d[1],390,470),t0:now()};tock()}
+ if(S.ph==='wire'&&e.type==='pointerup'&&L.path&&!L.sent){L.c=pos(e);wire(L.c);plug(L.c)}
  L.d=null;L.path=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
