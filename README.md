@@ -1,6 +1,6 @@
 # Fünfkampf
 
-Handyspiel für 2 bis 4 Leute, jeder am eigenen Handy. Der Gastgeber legt beim Start fest, wer die Spiele aussucht: er selbst, alle reihum oder der Zufall. Neun Disziplinen, normalerweise fünf je Spiel: Wackelturm, Umriss-Zeichner, Schätz-Curling, Zeitzug, Fallschirm-Atlas, Kipp-Waage, Kabelsalat, Antwort-Angeln und Wahrheits-Hockey.
+Handyspiel für 2 bis 4 Leute, jeder am eigenen Handy. Der Gastgeber legt beim Start fest, wer die Spiele aussucht: er selbst, alle reihum oder der Zufall. Eine Partie hat immer fünf Spiele. Wo es Themen gibt, sucht vor den Runden einer für alle eins aus, danach der Nächste; zu viert wählen je Spiel zwei. Zur Wahl stehen neun Disziplinen: Wackelturm, Umriss-Zeichner, Schätz-Curling, Zeitzug, Fallschirm-Atlas, Kipp-Waage, Kabelsalat, Antwort-Angeln und Wahrheits-Hockey.
 
 **Spielen:** https://kmikesch.github.io/fuenfkampf/
 
