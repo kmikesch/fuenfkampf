@@ -601,7 +601,7 @@ async function hostRoom(){
   peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)try{peer.reconnect()}catch{}},1500));
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();hostRoom()}else if(HS.net!=='ok'){HS.net='fail';push()}});
   peer.on('connection',c=>{let id=null;
-   if(c.label==='fast'){c.on('data',m=>{const i=c.metadata?.id;if(!m||!HS.ps.some(p=>p.id===i))return;fasts.set(i,c);if(m.t==='q')tx(c,m);else if(m.t==='i'&&m.k==='mal')input(i,m)});return}
+   if(c.label==='fast'){c.on('data',m=>{const i=c.metadata?.id;if(!m||!HS.ps.some(p=>p.id===i))return;fasts.set(i,c);if(m.t==='q')tx(c,m);else if(m.t==='i'&&(m.k==='mal'||m.k==='hit'))input(i,m)});return}
    c.on('data',m=>{if(!m||typeof m!=='object')return;
     if(m.t==='hi'&&typeof m.id==='string'){id=m.id.slice(0,12);const p=HS.ps.find(p=>p.id===id);
      if(p)p.on=true;else if(HS.ps.length>=4){tx(c,{t:'full'});return}else newPlayer(id,m.n);
@@ -630,7 +630,7 @@ function connect(){tryAt=now();peer?.destroy();const me=peer=new Peer();
   c.on('data',m=>{lastHost=now();if(m.t==='s')apply(m.s);else if(m.t==='r')onRec(m);else if(m.t==='f')onFrame(m.f);else if(m.t==='full')$('msg').textContent='Der Raum ist schon voll.'})});
  me.on('error',e=>{if(!S&&e.type==='peer-unavailable'){$('msg').textContent='Raum nicht gefunden. Stimmt der Code?';role=null}})}
 // Player input: handled directly on the host, sent over the wire otherwise
-function act(k,v){const m={t:'i',k,v,pk:S.pk};role==='host'?input(ME,m):tx(k==='mal'&&fastConn?.open?fastConn:hostConn,m)}
+function act(k,v){const m={t:'i',k,v,pk:S.pk};role==='host'?input(ME,m):tx((k==='mal'||k==='hit')&&fastConn?.open?fastConn:hostConn,m)}
 
 /* ---------- Physics shared by all phones ---------- */
 const FR=260; // curling friction
@@ -677,21 +677,23 @@ function curlStep(st,dt){let move=false;
  return move?null:'stop'}
 // h = {p: puck, m: mallets with target tx/ty, frozen, hit}. A mallet with soft>0 glides to its target, which hides network steps.
 const inX=x=>clamp(x,26,364),inY=y=>clamp(y,40,520);
+// Moves the puck on by the time a message was under way; stops in a goal so that the next step counts it
+function ahead(q,t){for(t=Math.min(t,.15);t>0;t-=1/120){q.x+=q.vx/120;q.y+=q.vy/120;if(q.x>125&&q.x<265&&(q.y<29||q.y>531))return;walls(q,true)}}
 function walls(p,bounce){
  if(p.x<15){p.x=15;if(bounce)p.vx=Math.abs(p.vx)*.9}if(p.x>375){p.x=375;if(bounce)p.vx=-Math.abs(p.vx)*.9}
  if(p.y<29){p.y=29;if(bounce)p.vy=Math.abs(p.vy)*.9}if(p.y>531){p.y=531;if(bounce)p.vy=-Math.abs(p.vy)*.9}
  const qx=p.x<105?105:p.x>285?285:0,qy=p.y<119?119:p.y>441?441:0;
  if(qx&&qy){const dx=p.x-qx,dy=p.y-qy,d=Math.hypot(dx,dy);if(d>90){const nx=dx/d,ny=dy/d,v=p.vx*nx+p.vy*ny;p.x=qx+nx*90;p.y=qy+ny*90;if(bounce&&v>0){p.vx-=1.9*v*nx;p.vy-=1.9*v*ny}}}}
+// Every phone moves the puck only with its own mallet and reports the hit. Nobody plays against the network delay that way.
 function hockeyStep(h,dt){const p=h.p;h.now=null;
  for(const m of h.m){const ox=m.x,oy=m.y;
   if(m.tx!==undefined){const dx=inX(m.tx)-m.x,dy=inY(m.ty)-m.y,d=Math.hypot(dx,dy),mv=Math.min(1,m.soft?1-Math.exp(-m.soft*dt):1,d?2600*dt/d:1);m.x+=dx*mv;m.y+=dy*mv}
   if(h.frozen){const dx=m.x-195,dy=m.y-280,d=Math.hypot(dx,dy)||1;if(d<74){m.x=195+dx/d*74;m.y=280+dy/d*74}}
   m.ox=ox;m.oy=oy}
- for(let i=0;i<h.m.length;i++)for(let j=i+1;j<h.m.length;j++){const a=h.m[i],b=h.m[j],dx=b.x-a.x||.1,dy=b.y-a.y,d=Math.hypot(dx,dy),o=(52-d)/2;if(o>0){a.x=inX(a.x-dx/d*o);a.y=inY(a.y-dy/d*o);b.x=inX(b.x+dx/d*o);b.y=inY(b.y+dy/d*o)}}
  for(const m of h.m){const k=.25;m.vx+=((m.x-m.ox)/dt-m.vx)*k;m.vy+=((m.y-m.oy)/dt-m.vy)*k;const v=Math.hypot(m.vx,m.vy);if(v>900){m.vx*=900/v;m.vy*=900/v}}
  if(h.frozen)return null;
  const f=Math.exp(-.35*dt);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt;
- for(const m of h.m){const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy)||.01;if(d<41){const nx=dx/d,ny=dy/d;p.x=m.x+nx*41;p.y=m.y+ny*41;const rel=(p.vx-m.vx)*nx+(p.vy-m.vy)*ny;if(rel<0){p.vx-=1.7*rel*nx;p.vy-=1.7*rel*ny}h.hit=h.now=m.id}}
+ for(const m of h.m){if(m.id!==ME)continue;const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy)||.01;if(d<41){const nx=dx/d,ny=dy/d;p.x=m.x+nx*41;p.y=m.y+ny*41;const rel=(p.vx-m.vx)*nx+(p.vy-m.vy)*ny;if(rel<0){p.vx-=1.7*rel*nx;p.vy-=1.7*rel*ny}h.hit=h.now=m.id}}
  const sp=Math.hypot(p.vx,p.vy);if(sp>660){p.vx*=660/sp;p.vy*=660/sp}
  if(p.x>125&&p.x<265){if(p.y<29)return'top';if(p.y>531)return'bottom'}
  walls(p,true);
@@ -702,17 +704,18 @@ function hockeyStep(h,dt){const p=h.p;h.now=null;
 /* ---------- Hockey on a guest's phone: predict locally, correct gently ---------- */
 let HK=null,HKt=0,GH=null,rtt=.08,fastConn=null,seq=0;
 function onFrame(f){if(!Array.isArray(f)||S?.d!=='hockey'||!S.g?.m||(F&&f[0]<=F[0]))return;F=f;const ids=S.g.m;
- if(!GH||GH.m.length!==ids.length)GH={p:{x:f[1],y:f[2],vx:0,vy:0},m:ids.map((m,i)=>({id:m.id,x:f[5+2*i],y:f[6+2*i],vx:0,vy:0,soft:m.id===ME?0:28})),ex:0,ey:0,own:-1e9,hit:null};
+ if(!GH||GH.m.length!==ids.length)GH={p:{x:f[1],y:f[2],vx:0,vy:0},m:ids.map((m,i)=>({id:m.id,x:f[5+2*i],y:f[6+2*i],vx:0,vy:0,soft:m.id===ME?0:45})),ex:0,ey:0,own:-1e9,hit:null};
  ids.forEach((m,i)=>{if(m.id!==ME||!L.my){GH.m[i].tx=f[5+2*i];GH.m[i].ty=f[6+2*i]}});
  // Right after an own hit the host does not know about it yet, so its older puck is ignored
  if(now()-GH.own<rtt*1000+70)return;
- const q={x:f[1],y:f[2],vx:f[3],vy:f[4]};for(let t=Math.min(rtt/2,.12);t>0;t-=1/120){q.x+=q.vx/120;q.y+=q.vy/120;walls(q,true)}
+ const q={x:f[1],y:f[2],vx:f[3],vy:f[4]};ahead(q,rtt/2);
  const p=GH.p;GH.ex+=p.x-q.x;GH.ey+=p.y-q.y;Object.assign(p,q)}
 function hockeyView(dt){
  if(role==='host'){if(!HK)return null;const k=S.ph==='hock'?Math.min(.02,(now()-HKt)/1000):0;return{x:HK.p.x+HK.p.vx*k,y:HK.p.y+HK.p.vy*k,m:HK.m}}
  if(!GH)return null;const h=GH;h.frozen=S.ph==='read';
  if(S.ph!=='tell'){const me=h.m.find(m=>m.id===ME);if(me&&L.my){me.tx=L.my[0];me.ty=L.my[1]}
-  h.acc=Math.min(.1,(h.acc||0)+dt);while(h.acc>=1/120){h.acc-=1/120;const g=hockeyStep(h,1/120);if(h.now===ME)h.own=now();if(g){h.p.vx=h.p.vy=0;h.p.y=clamp(h.p.y,20,540)}}}
+  h.acc=Math.min(.1,(h.acc||0)+dt);while(h.acc>=1/120){h.acc-=1/120;const g=hockeyStep(h,1/120);if(h.now===ME){h.own=now();h.tell=1}if(g){h.p.vx=h.p.vy=0;h.p.y=clamp(h.p.y,20,540)}}}
+ if(h.tell&&S.ph==='hock'){h.tell=0;const p=h.p;act('hit',[p.x,p.y,p.vx,p.vy,rtt/2])}
  const k=Math.exp(-13*dt);h.ex*=k;h.ey*=k;return{x:h.p.x+h.ex,y:h.p.y+h.ey,m:h.m}}
 
 /* ---------- Host: rules ---------- */
@@ -721,6 +724,8 @@ function fast(a){const f=a.map(v=>Math.round(v*10)/10);conns.forEach((c,id)=>{co
 function input(id,m){
  if(m.k==='mal'){const q=Array.isArray(m.v)&&HK?.m.find(q=>q.id===id);if(q){q.tx=fin(m.v[0],195);q.ty=fin(m.v[1],280)}return}
  if(m.pk!==HS.pk)return;
+ if(m.k==='hit'){const v=m.v;if(HS.ph!=='hock'||!HK||!Array.isArray(v)||v.length!==5||!v.every(x=>typeof x==='number'&&isFinite(x))||!HS.ps.some(p=>p.id===id))return;
+  const f=Math.min(1,660/(Math.hypot(v[2],v[3])||1)),q={x:clamp(v[0],15,375),y:clamp(v[1],29,531),vx:v[2]*f,vy:v[3]*f};ahead(q,clamp(v[4],0,.15));Object.assign(HK.p,q);HK.hit=id;return}
  if(m.k==='prog'){if(HS.g?.p){HS.g.p[id]=clamp(fin(m.v,0)|0,0,HS.g.n);push()}return}
  if(m.k!=='go'||box[id]!==undefined||!HS.ps.some(p=>p.id===id))return;
  box[id]=m.v??1;ftime[id]=now();HS.done.push(id);push()}
@@ -732,7 +737,7 @@ function simulate(step){const g=gen;return new Promise((ok,no)=>{let last=now(),
  if(g!==gen){clearInterval(iv);return no('stop')}
  const t=now();acc+=Math.min(.1,(t-last)/1000);last=t;let r=null;
  while(acc>=1/120&&!r){acc-=1/120;r=step(1/120)}
- HKt=t-acc*1000;if(frame&&(t-sent>30||r)){sent=t;fast(frame())}
+ HKt=t-acc*1000;if(frame&&(t-sent>14||r)){sent=t;fast(frame())}
  if(r||t>=HS.dl){clearInterval(iv);ok(r||'time')}},12)})}
 // One player picks one of three categories
 async function pickCat(i){const ps=on(),turn=ps[(HS.first+i)%ps.length].id,opts=HS.d==='atlas'?['eu','welt','profi']:shuffle(Object.keys(MC).filter(c=>!HS.usedCats.includes(c))).slice(0,3);
@@ -1011,8 +1016,9 @@ cv.addEventListener('pointerdown',e=>{if(!S?.g||pid!==null)return;pid=e.pointerI
   const i=L.w.findIndex(w=>w.a===n.i||w.b===n.i);if(i>=0){L.w.splice(i,1);tock();act('prog',L.w.length);return}
   L.from=n;L.path=[[n.x,n.y]]}
  if(S.ph==='hock'||S.ph==='read')mallet(p)});
-function mallet(p){if(!isFinite(p[0]+p[1]))return;L.my=[p[0],p[1]-34];if(role==='host'||now()-sentAt>24){sentAt=now();act('mal',L.my.map(Math.round))}}
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!S?.g||!L.d)return;
+function mallet(p){if(!isFinite(p[0]+p[1]))return;L.my=[p[0],p[1]-34];if(role==='host'||now()-sentAt>14){sentAt=now();act('mal',L.my.map(Math.round))}}
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!S?.g)return;
+ if(!L.d){if(S.ph!=='read'&&S.ph!=='hock')return;L.d=L.c=pos(e)} // a finger left on the glass keeps the mallet in the next round
  // Coalesced points keep fast cable strokes smooth
  const list=S.ph==='wire'&&e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e];
  for(const ev of list){const p=pos(ev);L.c=p;
