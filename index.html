@@ -187,7 +187,7 @@ const COAST=[
 ].map(s=>s.split(' ').map(Number));
 
 const INFO={
-tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage. Dann setzt jeder einen Stein auf den gemeinsamen Turm: Tippe im richtigen Moment. Wer falsch lag, bekommt einen krummen Stein.','Richtige Antwort 1, Stein sitzt 1, Turm umgeworfen minus 3'],
+tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage. Dann setzt jeder einen Stein auf den gemeinsamen Turm: Dein Stein schwingt am Kran und fliegt mit Schwung weiter, wenn du tippst. Der Schatten zeigt, wo er landet: Grün hält, Rot fällt. Wer falsch lag, bekommt einen krummen Stein.','Richtige Antwort 1, Stein sitzt 1, Steine umgeworfen minus 3'],
 curl:['Schätz-Curling','#bfe6f7','Jede Antwort ist eine Zahl. Zieh den Finger über die Bahn, bis die Linie deine Zahl zeigt, und lass los. Dein Stein rutscht genau dorthin, wenn kein anderer im Weg liegt. Rempeln ist erlaubt.','Am nächsten dran 3 Punkte, dann weniger'],
 atlas:['Fallschirm-Atlas','#3aa5de','Lande so nah wie möglich an der gesuchten Stadt. Leg den Finger auf die Karte und zieh in die Richtung, in die du fliegen willst. Achte auf den Wind.','Am nächsten dran 3 Punkte, unter 100 km 1 extra'],
 cable:['Kabelsalat','#7a35ad','Zieh Kabel zwischen passenden Paaren. Kabel dürfen sich nicht kreuzen und kein fremdes Feld berühren, also auch mal außen herum. Tippen auf ein verbundenes Feld löst das Kabel.','Schnellster 3 Punkte, dann weniger'],
@@ -221,8 +221,9 @@ function km(x1,y1,x2,y2){const r=Math.PI/180,a=[71.5-y1/LY,x1/LX-11],b=[71.5-y2/
 
 /* ---------- Network: star topology, the host's phone runs the rules ---------- */
 let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
-let HS=null,conns=new Map(),seen={},box={},tgt={},gen=0,ftime={};
+let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
+function loadPlanck(){return window.planck?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/planck@1.3.0/dist/planck.min.js';s.crossOrigin='anonymous';s.integrity='sha384-kZ3IJI6vsJD6TRagEgKz4hCkCdtLWSQswdeqn13phWCYGXqjcN9jXPeFGXa7NQor';s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.append(s)})}
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.append(s)})}
 const tx=(c,m)=>{try{if(c&&c.open)c.send(m)}catch{}};
 
@@ -235,6 +236,7 @@ async function hostRoom(){
   peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)try{peer.reconnect()}catch{}},1500));
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();hostRoom()}else if(HS.net!=='ok'){HS.net='fail';push()}});
   peer.on('connection',c=>{let id=null;
+   if(c.label==='fast'){c.on('data',m=>{const i=c.metadata?.id;if(!m||!HS.ps.some(p=>p.id===i))return;fasts.set(i,c);if(m.t==='q')tx(c,m);else if(m.t==='i'&&m.k==='mal')input(i,m)});return}
    c.on('data',m=>{if(!m||typeof m!=='object')return;
     if(m.t==='hi'&&typeof m.id==='string'){id=m.id.slice(0,12);const p=HS.ps.find(p=>p.id===id);
      if(p)p.on=true;else if(HS.ps.length>=4){tx(c,{t:'full'});return}else newPlayer(id,m.n);
@@ -250,23 +252,109 @@ setInterval(()=>{
  if(role==='guest'&&S){tx(hostConn,{t:'p'});const gone=now()-lastHost>7000;$('lost').hidden=!gone;if(gone&&now()-tryAt>6000)connect()}
 },2000);
 
+setInterval(()=>{if(role==='guest'&&S?.d==='hockey')tx(fastConn,{t:'q',c:now()})},400);
 let tryAt=0;
 async function joinRoom(code){role='guest';roomCode=code;$('msg').textContent='Verbinde …';
  try{await loadPeer()}catch{$('msg').textContent='Keine Internetverbindung.';role=null;return}
  connect();setTimeout(()=>{if(!S&&role==='guest'){$('msg').textContent='Raum nicht gefunden. Stimmt der Code?';role=null;peer?.destroy()}},12000)}
 function connect(){tryAt=now();peer?.destroy();const me=peer=new Peer();
  me.on('open',()=>{const c=me.connect(PRE+roomCode,{reliable:true,serialization:'json'});hostConn=c;
-  c.on('open',()=>c.send({t:'hi',id:ME,n:myName()}));
-  c.on('data',m=>{lastHost=now();if(m.t==='s')apply(m.s);else if(m.t==='f')F=m.f;else if(m.t==='full')$('msg').textContent='Der Raum ist schon voll.'})});
+  c.on('open',()=>{c.send({t:'hi',id:ME,n:myName()});
+   const q=fastConn=me.connect(PRE+roomCode,{label:'fast',reliable:false,serialization:'json',metadata:{id:ME}});
+   q.on('data',m=>{if(m.t==='f')onFrame(m.f);else if(m.t==='q')rtt+=(clamp((now()-m.c)/1000,.01,.5)-rtt)*.3})});
+  c.on('data',m=>{lastHost=now();if(m.t==='s')apply(m.s);else if(m.t==='r')onRec(m);else if(m.t==='f')onFrame(m.f);else if(m.t==='full')$('msg').textContent='Der Raum ist schon voll.'})});
  me.on('error',e=>{if(!S&&e.type==='peer-unavailable'){$('msg').textContent='Raum nicht gefunden. Stimmt der Code?';role=null}})}
 // Player input: handled directly on the host, sent over the wire otherwise
-function act(k,v){const m={t:'i',k,v,pk:S.pk};role==='host'?input(ME,m):tx(hostConn,m)}
+function act(k,v){const m={t:'i',k,v,pk:S.pk};role==='host'?input(ME,m):tx(k==='mal'&&fastConn?.open?fastConn:hostConn,m)}
+
+/* ---------- Physics shared by all phones ---------- */
+const FR=260; // curling friction
+// Tower: real rigid bodies (planck.js). The host runs every drop; phones replay the recording, so all see the same fall.
+const PX=100,FG=1700,SLOTS=96,AMP=118,topOf=bs=>Math.min(...bs.map(b=>b.y))-15,camOf=bs=>Math.max(0,230-topOf(bs));
+const blockOf=(k,c)=>({w:104,t:k?62:104,c});
+// Release in one of 96 crane positions per swing. The block keeps the swing's speed while it falls.
+function aim(bs,slot,v){const th=slot*2*Math.PI/SLOTS,xr=195+AMP*Math.sin(th),Y0=112-camOf(bs);let vx=AMP*v*Math.cos(th),y0=501,T=0,xl=xr,hit=false;
+ for(let k=0;k<3;k++){T=Math.sqrt(2*(y0-Y0)/FG);xl=xr+vx*T;y0=501;hit=false;
+  for(const b of bs)if(Math.abs(b.x-xl)<52+b.t/2){const y=b.y-34-Math.abs(Math.sin(b.a))*52;if(y<y0){y0=y;hit=true}}}
+ T=Math.sqrt(2*(y0-Y0)/FG);xl=xr+vx*T;
+ const top=bs.reduce((a,b)=>b.y<a.y?b:a),perfect=Math.abs(xl-top.x)<=11;if(perfect){xl=top.x;vx=(xl-xr)/T}
+ return{xr,vx,T,y0,Y0,xl,hit,perfect}}
+// Runs the tower with an optional new block until it rests. A block has fallen once it sank or tipped clearly.
+function towerSim(bs,nb,a,record){const pl=window.planck,w=new pl.World({gravity:new pl.Vec2(0,FG/PX),allowSleep:true}),mat={friction:.9,restitution:0};
+ w.createBody().createFixture({shape:new pl.Box(60,.5,new pl.Vec2(0,5.7),0),...mat});
+ const list=nb?[...bs,{...nb,x:a.xl,y:a.y0,a:0}]:bs;
+ const bd=list.map((b,i)=>{const o=w.createBody({type:i?'dynamic':'static',position:new pl.Vec2(b.x/PX,b.y/PX),angle:b.a});
+  // Higher blocks are a little lighter, which forgives an off-centre block on top
+  o.createFixture({shape:new pl.Polygon([[-b.w,15],[b.w,15],[b.t,-15],[-b.t,-15]].map(([x,y])=>new pl.Vec2(x/2/PX,y/PX))),density:Math.pow(.88,i),...mat});return o});
+ if(nb)bd.at(-1).setLinearVelocity(new pl.Vec2(a.perfect?0:a.vx/PX*.5,2.2));
+ const fell=list.map(()=>false),rec=record?list.map(()=>[]):null;let still=0,k=0;
+ const snapB=(o,i)=>{const p=o.getPosition();return{...list[i],x:p.x*PX,y:p.y*PX,a:o.getAngle()}};
+ for(;k<480&&still<30;k++){w.step(1/120,10,8);let mv=0;
+  for(let i=1;i<bd.length;i++){const o=bd[i],p=o.getPosition(),l=list[i],isNew=nb&&i===bd.length-1;
+   if(p.y*PX-l.y>(isNew?22:12)||Math.abs(o.getAngle()-l.a)>.28||isNew&&!a.hit)fell[i]=true;
+   mv=Math.max(mv,o.getLinearVelocity().length()*PX,Math.abs(o.getAngularVelocity())*50)}
+  still=mv<1.5?still+1:0;
+  if(rec&&k%4===3)bd.forEach((o,i)=>{const p=o.getPosition();rec[i].push(Math.round(p.x*PX*10),Math.round(p.y*PX*10),Math.round(o.getAngle()*1000))});
+  if(!record&&nb&&fell.includes(true))break}
+ return{fell,rec,dur:k/120,b:bd.map(snapB)}}
+// What happens for every crane position: feeds the green/red landing shadow, so the shadow never lies
+async function towerTable(bs,nb,v){const out=[];let t=now();
+ for(let i=0;i<SLOTS;i++){const a=aim(bs,i,v),r=towerSim(bs,nb,a),e=r.b.at(-1),bad=r.fell.includes(true);
+  out.push(bad?[Math.round(a.xl),Math.round(a.y0+3),0,0]:[Math.round(e.x*10)/10,Math.round(e.y*10)/10,Math.round(e.a*1000)/1000,1]);
+  if(now()-t>7){await new Promise(r=>setTimeout(r,6));t=now()}}
+ return out}
+function curlStep(st,dt){let move=false;
+ for(const s of st){const sp=Math.hypot(s.vx,s.vy);if(sp>0){const k=Math.max(0,sp-FR*dt)/sp;s.vx*=k;s.vy*=k;s.x+=s.vx*dt;s.y+=s.vy*dt;if(k>0)move=true}
+  if(s.x<57){s.x=57;s.vx=Math.abs(s.vx)*.7}if(s.x>353){s.x=353;s.vx=-Math.abs(s.vx)*.7}if(s.y>520){s.y=520;s.vy=0}}
+ for(let i=0;i<st.length;i++)for(let j=i+1;j<st.length;j++){const a=st[i],b=st[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
+  if(d<36){const nx=dx/d,ny=dy/d,o=(36-d)/2,rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
+   if(rel>0){const im=rel*.95;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny}}}
+ return move?null:'stop'}
+// h = {p: puck, m: mallets with target tx/ty, frozen, hit}. A mallet with soft>0 glides to its target, which hides network steps.
+const inX=x=>clamp(x,26,364),inY=y=>clamp(y,40,520);
+function walls(p,bounce){
+ if(p.x<15){p.x=15;if(bounce)p.vx=Math.abs(p.vx)*.9}if(p.x>375){p.x=375;if(bounce)p.vx=-Math.abs(p.vx)*.9}
+ if(p.y<29){p.y=29;if(bounce)p.vy=Math.abs(p.vy)*.9}if(p.y>531){p.y=531;if(bounce)p.vy=-Math.abs(p.vy)*.9}
+ const qx=p.x<105?105:p.x>285?285:0,qy=p.y<119?119:p.y>441?441:0;
+ if(qx&&qy){const dx=p.x-qx,dy=p.y-qy,d=Math.hypot(dx,dy);if(d>90){const nx=dx/d,ny=dy/d,v=p.vx*nx+p.vy*ny;p.x=qx+nx*90;p.y=qy+ny*90;if(bounce&&v>0){p.vx-=1.9*v*nx;p.vy-=1.9*v*ny}}}}
+function hockeyStep(h,dt){const p=h.p;h.now=null;
+ for(const m of h.m){const ox=m.x,oy=m.y;
+  if(m.tx!==undefined){const dx=inX(m.tx)-m.x,dy=inY(m.ty)-m.y,d=Math.hypot(dx,dy),mv=Math.min(1,m.soft?1-Math.exp(-m.soft*dt):1,d?2600*dt/d:1);m.x+=dx*mv;m.y+=dy*mv}
+  if(h.frozen){const dx=m.x-195,dy=m.y-280,d=Math.hypot(dx,dy)||1;if(d<74){m.x=195+dx/d*74;m.y=280+dy/d*74}}
+  m.ox=ox;m.oy=oy}
+ for(let i=0;i<h.m.length;i++)for(let j=i+1;j<h.m.length;j++){const a=h.m[i],b=h.m[j],dx=b.x-a.x||.1,dy=b.y-a.y,d=Math.hypot(dx,dy),o=(52-d)/2;if(o>0){a.x=inX(a.x-dx/d*o);a.y=inY(a.y-dy/d*o);b.x=inX(b.x+dx/d*o);b.y=inY(b.y+dy/d*o)}}
+ for(const m of h.m){const k=.25;m.vx+=((m.x-m.ox)/dt-m.vx)*k;m.vy+=((m.y-m.oy)/dt-m.vy)*k;const v=Math.hypot(m.vx,m.vy);if(v>900){m.vx*=900/v;m.vy*=900/v}}
+ if(h.frozen)return null;
+ const f=Math.exp(-.35*dt);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt;
+ for(const m of h.m){const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy)||.01;if(d<41){const nx=dx/d,ny=dy/d;p.x=m.x+nx*41;p.y=m.y+ny*41;const rel=(p.vx-m.vx)*nx+(p.vy-m.vy)*ny;if(rel<0){p.vx-=1.7*rel*nx;p.vy-=1.7*rel*ny}h.hit=h.now=m.id}}
+ const sp=Math.hypot(p.vx,p.vy);if(sp>660){p.vx*=660/sp;p.vy*=660/sp}
+ if(p.x>125&&p.x<265){if(p.y<29)return'top';if(p.y>531)return'bottom'}
+ walls(p,true);
+ // A puck held against the wall is solid: the mallet gives way instead of overlapping it
+ for(const m of h.m){const dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy)||.01;if(d<41){m.x=p.x+dx/d*41;m.y=p.y+dy/d*41}}
+ return null}
+
+/* ---------- Hockey on a guest's phone: predict locally, correct gently ---------- */
+let HK=null,HKt=0,GH=null,rtt=.08,fastConn=null,seq=0;
+function onFrame(f){if(!Array.isArray(f)||S?.d!=='hockey'||!S.g?.m||(F&&f[0]<=F[0]))return;F=f;const ids=S.g.m;
+ if(!GH||GH.m.length!==ids.length)GH={p:{x:f[1],y:f[2],vx:0,vy:0},m:ids.map((m,i)=>({id:m.id,x:f[5+2*i],y:f[6+2*i],vx:0,vy:0,soft:m.id===ME?0:28})),ex:0,ey:0,own:-1e9,hit:null};
+ ids.forEach((m,i)=>{if(m.id!==ME||!L.my){GH.m[i].tx=f[5+2*i];GH.m[i].ty=f[6+2*i]}});
+ // Right after an own hit the host does not know about it yet, so its older puck is ignored
+ if(now()-GH.own<rtt*1000+70)return;
+ const q={x:f[1],y:f[2],vx:f[3],vy:f[4]};for(let t=Math.min(rtt/2,.12);t>0;t-=1/120){q.x+=q.vx/120;q.y+=q.vy/120;walls(q,true)}
+ const p=GH.p;GH.ex+=p.x-q.x;GH.ey+=p.y-q.y;Object.assign(p,q)}
+function hockeyView(dt){
+ if(role==='host'){if(!HK)return null;const k=S.ph==='hock'?Math.min(.02,(now()-HKt)/1000):0;return{x:HK.p.x+HK.p.vx*k,y:HK.p.y+HK.p.vy*k,m:HK.m}}
+ if(!GH)return null;const h=GH;h.frozen=S.ph==='read';
+ if(S.ph!=='tell'){const me=h.m.find(m=>m.id===ME);if(me&&L.my){me.tx=L.my[0];me.ty=L.my[1]}
+  h.acc=Math.min(.1,(h.acc||0)+dt);while(h.acc>=1/120){h.acc-=1/120;const g=hockeyStep(h,1/120);if(h.now===ME)h.own=now();if(g){h.p.vx=h.p.vy=0;h.p.y=clamp(h.p.y,20,540)}}}
+ const k=Math.exp(-13*dt);h.ex*=k;h.ey*=k;return{x:h.p.x+h.ex,y:h.p.y+h.ey,m:h.m}}
 
 /* ---------- Host: rules ---------- */
 function push(){const s={...HS,left:HS.dl-now()};delete s.dl;const j=JSON.stringify(s);conns.forEach(c=>tx(c,{t:'s',s}));apply(JSON.parse(j))}
-function fast(a){const f=a.map(v=>Math.round(v*10)/10);conns.forEach(c=>tx(c,{t:'f',f}));F=f}
+function fast(a){const f=a.map(v=>Math.round(v*10)/10);conns.forEach((c,id)=>{const q=fasts.get(id);tx(q?.open?q:c,{t:'f',f})})}
 function input(id,m){
- if(m.k==='mal'){if(Array.isArray(m.v))tgt[id]=[fin(m.v[0],195),fin(m.v[1],280)];return}
+ if(m.k==='mal'){const q=Array.isArray(m.v)&&HK?.m.find(q=>q.id===id);if(q){q.tx=fin(m.v[0],195);q.ty=fin(m.v[1],280)}return}
  if(m.pk!==HS.pk)return;
  if(m.k==='prog'){if(HS.g?.p){HS.g.p[id]=clamp(fin(m.v,0)|0,0,HS.g.n);push()}return}
  if(m.k!=='go'||box[id]!==undefined||!HS.ps.some(p=>p.id===id))return;
@@ -279,9 +367,12 @@ function simulate(step){const g=gen;return new Promise((ok,no)=>{let last=now(),
  if(g!==gen){clearInterval(iv);return no('stop')}
  const t=now();acc+=Math.min(.1,(t-last)/1000);last=t;let r=null;
  while(acc>=1/120&&!r){acc-=1/120;r=step(1/120)}
- if(t-sent>33||r){sent=t;fast(frame())}
+ HKt=t-acc*1000;if(frame&&(t-sent>30||r)){sent=t;fast(frame())}
  if(r||t>=HS.dl){clearInterval(iv);ok(r||'time')}},12)})}
-let frame=()=>[];
+let frame=null;
+// Recording of a fall: only blocks that move, cut into messages small enough for the data channel
+function sendRec(rec){const msg=m=>{conns.forEach(c=>tx(c,m));onRec(m)};msg({t:'r',n:1});
+ rec.forEach((a,i)=>{const move=a.some((v,j)=>Math.abs(v-a[j%3])>(j%3===2?4:3));if(!move)a=a.slice(0,3);for(let j=0;j<a.length;j+=900)msg({t:'r',i,a:a.slice(j,j+900)})})}
 const add=(id,k)=>{const p=HS.ps.find(p=>p.id===id);if(p)p.s=Math.max(0,p.s+k)};
 const nameOf=id=>HS.ps.find(p=>p.id===id)?.n||'';
 // Draw a card nobody on this phone has seen recently
@@ -294,7 +385,7 @@ function rankPoints(list){const n=on().length,pts=n<=2?[3,1]:[3,2,1,0],res={};li
 const rotate=(a,k)=>a.map((_,i)=>a[(i+k)%a.length]);
 
 async function runGame(){gen++;HS.ps=HS.ps.filter(p=>p.on);HS.ps.forEach(p=>p.s=0);
- try{const list=ORDER.filter(d=>HS.sel.includes(d));HS.dn=list.length;
+ try{let list=ORDER.filter(d=>HS.sel.includes(d));if(list.includes('tower'))try{await loadPlanck()}catch{if(list.length>1)list=list.filter(d=>d!=='tower')}HS.dn=list.length;
   for(let i=0;i<list.length;i++){HS.d=list[i];HS.di=i+1;HS.g=null;HS.q=null;
    phase('intro',25000);await wait(allIn);
    const before=Object.fromEntries(HS.ps.map(p=>[p.id,p.s]));
@@ -305,28 +396,29 @@ async function runGame(){gen++;HS.ps=HS.ps.filter(p=>p.on);HS.ps.forEach(p=>p.s=
  }catch(e){if(e!=='stop')throw e}}
 
 const DISC={
-async tower(){const n=on().length,rn=n<=2?5:n===3?4:3,g=HS.g={b:[{x:195,w:170,t:170,c:-1}],gone:[],nb:null,turn:null};
- for(let r=0;r<rn;r++){const [t,...o]=draw('mc',MC),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;
+async tower(){const n=on().length,rn=n<=2?5:n===3?4:3,g=HS.g={b:[{x:195,y:505,a:0,w:170,t:170,c:-1}],nb:null,turn:null};
+ for(let r=0;r<rn;r++){const [t,...o]=draw('mc',MC),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;g.tb=null;
   phase('ask',15000,{r:r+1,rn,q:{t,o:opts}});await wait(allIn);
   const ans={...box};on().forEach(p=>{if(ans[p.id]===ci)add(p.id,1)});
-  phase('told',2800,{q:{t,o:opts,c:ci,ans}});await wait();
-  for(const p of rotate(on(),r)){if(!isOn(p.id))continue;
-   const crooked=ans[p.id]!==ci;g.turn=p.id;g.cr={k:crooked?1:0,v:1.5+.07*g.b.length+(crooked?.5:0)};
-   phase('drop',9000);await wait(()=>box[p.id]!==undefined||!isOn(p.id));
-   const late=box[p.id]===undefined,x=late?195+rnd(-60,60):clamp(fin(box[p.id],195),40,350);
-   const nb={x,w:104,t:crooked?62:104,c:p.c},all=[...g.b,nb];
-   // A level holds while the centre of mass above it stays over the contact area
-   let fail=-1,dir=1;for(let i=1;i<all.length&&fail<0;i++){let m=0,cx=0;for(let j=i;j<all.length;j++){const a=all[j].w+all[j].t;m+=a;cx+=a*all[j].x}cx/=m;
-    const lo=Math.max(all[i].x-all[i].w/2,all[i-1].x-all[i-1].t/2),hi=Math.min(all[i].x+all[i].w/2,all[i-1].x+all[i-1].t/2);
-    if(lo>=hi||cx<lo||cx>hi){fail=i;dir=lo>=hi?(all[i].x<all[i-1].x?-1:1):cx<lo?-1:1}}
-   const top=all.length-1;g.nb={...nb,l:top,f:fail>0};g.dir=dir;
-   g.gone=fail>0?g.b.slice(fail).map((b,i)=>({...b,l:fail+i})):[];if(fail>0)g.b=g.b.slice(0,fail);
-   const crash=fail>0&&fail<top;
-   if(crash)add(p.id,-3);else if(fail<0)add(p.id,1);
-   const note=(late?'Zu langsam. ':'')+(crash?p.n+' wirft den Turm um!':fail>0?p.n+' setzt daneben':p.n+' setzt sicher');
-   HS.ph='fell';HS.pk++;HS.dl=now()+(crash?3200:1500);HS.note=note;HS.done=[];box={};push();await wait();
-   if(fail<0)g.b.push(nb);g.nb=null;g.gone=[];
-   if(crash)return}}
+  phase('told',2800,{q:{t,o:opts,c:ci,ans}});
+  const order=rotate(on(),r);
+  // The landing table for the next player is worked out while the last result is still showing
+  const prep=p=>{if(!p)return null;const k=ans[p.id]!==ci?1:0,v=.8+.02*g.b.length+(k?.12:0),nb=blockOf(k,p.c);return{k,v,nb,tb:towerTable(g.b,nb,v)}};
+  let pre=prep(order[0]);await wait();
+  for(let i=0;i<order.length;i++){const p=order[i],{k,v,nb,tb}=pre;if(!isOn(p.id)){pre=prep(order[i+1]);continue}
+   const table=await tb;g.turn=p.id;g.cr={k,v};g.tb=table;
+   phase('drop',16000);await wait(()=>box[p.id]!==undefined||!isOn(p.id));
+   const late=box[p.id]===undefined,slot=late?Math.random()*SLOTS|0:clamp(fin(box[p.id],0)|0,0,SLOTS-1);
+   const a=aim(g.b,slot,v),res=towerSim(g.b,nb,a,true),ok=!res.fell.at(-1),down=res.fell.slice(0,-1).filter(Boolean).length;
+   if(down)add(p.id,-3);else if(ok)add(p.id,1);
+   g.nb={...nb,slot};g.fell=res.fell;g.tb=null;g.dur=res.dur;sendRec(res.rec);
+   HS.ph='fell';HS.pk++;HS.dl=now()+(a.T+res.dur+(down?1.5:.8))*1000;HS.done=[];box={};
+   HS.note=(late?'Zu langsam. ':'')+(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um!':!ok?p.n+' setzt daneben':p.n+(a.perfect?' setzt perfekt':' setzt sicher'));
+   push();
+   // Clear fallen blocks and let the rest of the tower settle; it stays in play
+   let left=res.b.filter((_,j)=>!res.fell[j]);
+   if(res.fell.includes(true))for(let z=0;z<6;z++){const q=towerSim(left);left=q.b.filter((_,j)=>!q.fell[j]);if(!q.fell.includes(true))break}
+   const old=g.b;g.b=left;pre=prep(order[i+1]);g.b=old;await wait();g.b=left;g.nb=null}}
 },
 async curl(){const rn=3;for(let r=0;r<rn;r++){const [t,a,u,lo,hi]=draw('num',NUM),y=430-(a-lo)/(hi-lo)*380,g=HS.g={st:[],lo,hi,u,turn:null};
   const order=rotate(on(),r),q=on().length<=2?[...order,...order]:order;
@@ -334,16 +426,9 @@ async curl(){const rn=3;for(let r=0;r<rn;r++){const [t,a,u,lo,hi]=draw('num',NUM
    phase('aim',14000,{r:r+1,rn,q:{t}});await wait(()=>box[p.id]!==undefined||!isOn(p.id));
    const v=box[p.id];if(!Array.isArray(v))continue;
    // The player picks the resting point; the speed is what friction uses up over exactly that distance
-   const A=260,dx=clamp(fin(v[0],195),57,353)-195,dy=clamp(fin(v[1],240),30,440)-490,m=Math.hypot(dx,dy),V=Math.sqrt(2*A*m)+A/240;
+   const A=FR,dx=clamp(fin(v[0],195),57,353)-195,dy=clamp(fin(v[1],240),30,440)-490,m=Math.hypot(dx,dy),V=Math.sqrt(2*A*m)+A/240;
    g.st.push({c:p.c,id:p.id,x:195,y:490,vx:dx/m*V,vy:dy/m*V});
-   phase('slide',9000);frame=()=>g.st.flatMap(s=>[s.x,s.y]);
-   await simulate(dt=>{let move=false;
-    for(const s of g.st){const sp=Math.hypot(s.vx,s.vy);if(sp>0){const k=Math.max(0,sp-A*dt)/sp;s.vx*=k;s.vy*=k;s.x+=s.vx*dt;s.y+=s.vy*dt;if(k>0)move=true}
-     if(s.x<57){s.x=57;s.vx=Math.abs(s.vx)*.7}if(s.x>353){s.x=353;s.vx=-Math.abs(s.vx)*.7}if(s.y>520){s.y=520;s.vy=0}}
-    for(let i=0;i<g.st.length;i++)for(let j=i+1;j<g.st.length;j++){const a=g.st[i],b=g.st[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
-     if(d<36){const nx=dx/d,ny=dy/d,o=(36-d)/2,rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
-      if(rel>0){const im=rel*.95;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny}}}
-    return move?null:'stop'});
+   frame=null;phase('slide',9000);await simulate(dt=>curlStep(g.st,dt));
    g.st=g.st.filter(s=>s.y>14&&s.y<456).map(s=>({...s,vx:0,vy:0}))}
   const best={};g.st.forEach(s=>{const d=Math.abs(s.y-y);s.val=lo+(430-s.y)/380*(hi-lo);if(!(best[s.id]<d))best[s.id]=d});
   g.turn=null;g.y=y;const pts=rankPoints(Object.entries(best));
@@ -365,23 +450,13 @@ async cable(){const rn=2;for(let r=0;r<rn;r++){const [t,list]=draw('pairs',PAIRS
   const pts=rankPoints(list2);phase('tell',5500,{pts});await wait()}
 },
 async hockey(){const rn=5;for(let r=0;r<rn;r++){const [t,ok,why]=draw('tf',TF),ps=on(),g=HS.g={m:ps.map(p=>({id:p.id,c:p.c})),hit:null};
-  const spot=[[70,280],[320,280],[70,200],[320,360]],ms=ps.map((p,i)=>({id:p.id,x:spot[i][0],y:spot[i][1],vx:0,vy:0}));tgt={};
-  const pk={x:195,y:280,vx:0,vy:0};let still=0,hit=null;frame=()=>[pk.x,pk.y,...ms.flatMap(m=>[m.x,m.y])];
-  phase('read',3800,{r:r+1,rn,q:{t}});fast(frame());await wait();
-  phase('hock',30000);
-  const res=await simulate(dt=>{
-   for(const m of ms){const g=tgt[m.id];if(g){const tx=clamp(g[0],26,364),ty=clamp(g[1],40,520);let dx=tx-m.x,dy=ty-m.y;const d=Math.hypot(dx,dy),mv=Math.min(d,900*dt);if(d>.01){dx*=mv/d;dy*=mv/d}m.x+=dx;m.y+=dy;m.vx+=(dx/dt-m.vx)*.25;m.vy+=(dy/dt-m.vy)*.25}else m.vx=m.vy=0}
-   for(let i=0;i<ms.length;i++)for(let j=i+1;j<ms.length;j++){const a=ms[i],b=ms[j],dx=b.x-a.x||.1,dy=b.y-a.y,d=Math.hypot(dx,dy),o=(52-d)/2;if(o>0){a.x=clamp(a.x-dx/d*o,26,364);a.y=clamp(a.y-dy/d*o,40,520);b.x=clamp(b.x+dx/d*o,26,364);b.y=clamp(b.y+dy/d*o,40,520)}}
-   const f=Math.exp(-.35*dt);pk.vx*=f;pk.vy*=f;pk.x+=pk.vx*dt;pk.y+=pk.vy*dt;
-   for(const m of ms){const dx=pk.x-m.x,dy=pk.y-m.y,d=Math.hypot(dx,dy)||.01;if(d<41){const nx=dx/d,ny=dy/d;pk.x=m.x+nx*41;pk.y=m.y+ny*41;const rel=(pk.vx-m.vx)*nx+(pk.vy-m.vy)*ny;if(rel<0){pk.vx-=1.7*rel*nx;pk.vy-=1.7*rel*ny}hit=m.id}}
-   const sp=Math.hypot(pk.vx,pk.vy);if(sp>640){pk.vx*=640/sp;pk.vy*=640/sp}
-   const inGoal=pk.x>125&&pk.x<265;
-   if(pk.x<15){pk.x=15;pk.vx=Math.abs(pk.vx)*.9}if(pk.x>375){pk.x=375;pk.vx=-Math.abs(pk.vx)*.9}
-   if(pk.y<29){if(inGoal)return'top';pk.y=29;pk.vy=Math.abs(pk.vy)*.9}if(pk.y>531){if(inGoal)return'bottom';pk.y=531;pk.vy=-Math.abs(pk.vy)*.9}
-   const qx=pk.x<105?105:pk.x>285?285:0,qy=pk.y<119?119:pk.y>441?441:0;
-   if(qx&&qy){const dx=pk.x-qx,dy=pk.y-qy,d=Math.hypot(dx,dy);if(d>90){const nx=dx/d,ny=dy/d,v=pk.vx*nx+pk.vy*ny;pk.x=qx+nx*90;pk.y=qy+ny*90;if(v>0){pk.vx-=1.9*v*nx;pk.vy-=1.9*v*ny}}}
-   still=sp<6?still+dt:0;if(still>5){pk.x=195;pk.y=280;pk.vx=pk.vy=0;still=0}
-   return null});
+  const spot=[[70,280],[320,280],[70,200],[320,360]];let still=0;
+  const h=HK={p:{x:195,y:280,vx:0,vy:0},m:ps.map((p,i)=>({id:p.id,x:spot[i][0],y:spot[i][1],vx:0,vy:0,soft:p.id===ME?0:40})),hit:null,frozen:true};
+  frame=()=>[++seq,h.p.x,h.p.y,h.p.vx,h.p.vy,...h.m.flatMap(m=>[m.x,m.y])];
+  phase('read',3800,{r:r+1,rn,q:{t}});await simulate(dt=>hockeyStep(h,dt));
+  h.frozen=false;phase('hock',30000);
+  const res=await simulate(dt=>{const g=hockeyStep(h,dt);if(g)return g;still=Math.hypot(h.p.vx,h.p.vy)<6?still+dt:0;if(still>5){Object.assign(h.p,{x:195,y:280,vx:0,vy:0});still=0}return null});
+  const hit=h.hit;
   const right=res==='time'?null:(res==='top')===!!ok,pts={};
   if(hit&&right!==null){pts[hit]=right?2:-1;add(hit,pts[hit])}
   const who=nameOf(hit),note=right===null?'Kein Tor':!hit?'Tor ohne Schützen':right?who+' trifft ins richtige Tor':who+' trifft ins falsche Tor';
@@ -389,17 +464,20 @@ async hockey(){const rn=5;for(let r=0;r<rn;r++){const [t,ok,why]=draw('tf',TF),p
 }};
 
 /* ---------- View ---------- */
-const cv=$('cv'),cx=cv.getContext('2d');let sc=1,ox=0,oy=0,L={},lastPk=-1;
-function fit(){const r=$('stage').getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;sc=Math.min(r.width/W,r.height/HH);ox=(r.width-W*sc)/2;oy=(r.height-HH*sc)/2;cx.setTransform(d,0,0,d,0,0)}
+const cv=$('cv'),cx=cv.getContext('2d');let fallAt=0,dropX=195,sc=1,ox=0,oy=0,L={},lastPk=-1;
+function fit(){const r=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;sc=Math.min(r.width/W,r.height/HH);ox=(r.width-W*sc)/2;oy=(r.height-HH*sc)/2;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(fit).observe($('stage'));
 const col=id=>COL[S.ps.find(p=>p.id===id)?.c]||'#888',pname=id=>S.ps.find(p=>p.id===id)?.n||'';
 const mine=()=>S.g?.turn===ME;
 
+let REC=[];
+function onRec(m){if(m.n)REC=[];else REC[m.i]=(REC[m.i]||[]).concat(m.a)}
 function apply(s){const old=S;s.endAt=now()+s.left;S=s;lastHost=now();
- if(s.pk!==lastPk){lastPk=s.pk;L={t0:now(),dur:s.left};F=null;
+ if(s.pk!==lastPk){lastPk=s.pk;const keep=s.d==='hockey'&&old?.ph==='read'&&s.ph==='hock'?{d:L.d,c:L.c,my:L.my}:{};L={t0:now(),dur:s.left,...keep};
+  if(s.ph==='read'){GH=F=null}
+  if(s.ph==='fell'&&old?.ph==='drop'&&fallAt){L.fa=fallAt;L.x0=dropX}fallAt=0;
   if(s.ph==='jump')L.p={x:s.g.sx,y:s.g.sy,vx:0,vy:0};
   if(s.ph==='wire'){L.w=[];L.block=0}
-  if(s.ph==='read'||s.ph==='hock')L.my=old?.ph==='read'?null:undefined;
   if(s.ph==='told')(s.q.ans[ME]===s.q.c?good:bad)();
   if((s.ph==='drop'||s.ph==='aim')&&mine())tone(880,.1);
   if(s.ph==='tell'&&s.pts)((s.pts[ME]||0)>0?good:bad)();
@@ -444,33 +522,45 @@ const text=(t,x,y,size,f,al='center')=>{cx.font=`800 ${size}px Nunito,system-ui,
 const tag=(t,x,y,f)=>{cx.font='800 14px Nunito,system-ui,sans-serif';const w=cx.measureText(t).width+16;x=clamp(x,w/2+4,W-w/2-4);rect(x-w/2,y-12,w,24,12,f);text(t,x,y+1,14,'#fff')};
 const line=(pts,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap=cx.lineJoin='round';cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()};
 const dark=c=>{const n=parseInt(c.slice(1),16);return`rgb(${(n>>16)*.72|0},${(n>>8&255)*.72|0},${(n&255)*.72|0})`};
-const craneX=()=>195+118*Math.sin(S.g.cr.v*(now()-L.t0)/1000+(S.pk%2?0:3.14));
+// The block hangs from the crane and swings; it starts at the far left or right
+const theta=()=>S.g.cr.v*(now()-L.t0)/1000+(S.pk%2?1:-1)*Math.PI/2,slotNow=()=>((Math.round(theta()/(2*Math.PI)*SLOTS)%SLOTS)+SLOTS)%SLOTS;
 
 const PAINT={
-tower(t){const g=S.g,B=520,n=g.b.length+g.gone.length,want=Math.max(0,n*30-290);PAINT.cam=(PAINT.cam||0)+(want-(PAINT.cam||0))*.08;const cam=S.r===1&&n<3?PAINT.cam=0:PAINT.cam;
+tower(t){const g=S.g,B=520,fell=S.ph==='fell'&&g.nb,cam1=camOf(g.b),cr=g.cr;
+ const a=fell||L.slot!==undefined?aim(g.b,fell?g.nb.slot:L.slot,cr.v):null,ft=L.fa?(now()-L.fa)/1000:fell?t:0,u=a?ft-a.T:-1;
+ const old=fell&&g.fell.slice(1,-1).includes(true),want=old&&u>.35?Math.min(cam1,20):cam1;
+ PAINT.cam=PAINT.cam===undefined||S.r===1&&g.b.length<2?want:PAINT.cam+(want-PAINT.cam)*(1-Math.exp(-6*L.dt));const cam=PAINT.cam;
  circ(320,150+cam*.1,26,'#fff3b0');[[70,190],[290,250]].forEach(([x,y])=>{y+=cam*.3;circ(x,y,18,'#ffffffb0');circ(x+22,y-8,24,'#ffffffb0');circ(x+46,y,17,'#ffffffb0')});
  cx.fillStyle='#8ed3a0';cx.beginPath();cx.moveTo(-400,470+cam*.6);cx.quadraticCurveTo(80,400+cam*.6,220,460+cam*.6);cx.quadraticCurveTo(320,500+cam*.6,800,430+cam*.6);cx.lineTo(800,1500);cx.lineTo(-400,1500);cx.fill();
  rect(-400,B+cam,1200,900,0,'#4fae6a');
- const block=(b,x,y,rot=0)=>{const f=b.c<0?'#8a5a3b':COL[b.c];cx.save();cx.translate(x,y);cx.rotate(rot);const p=new Path2D;p.moveTo(-b.t/2,-15);p.lineTo(b.t/2,-15);p.lineTo(b.w/2,15);p.lineTo(-b.w/2,15);p.closePath();cx.fillStyle=f;cx.strokeStyle=f;cx.lineJoin='round';cx.lineWidth=3;cx.fill(p);cx.save();cx.clip(p);cx.fillStyle='#0003';cx.fillRect(-100,8,200,10);cx.fillStyle='#fff5';cx.fillRect(-100,-15,200,5);cx.restore();cx.restore()};
- // Wobble grows as the centre of mass nears an edge
- let risk=0;for(let i=1;i<g.b.length;i++){let m=0,c=0;for(let j=i;j<g.b.length;j++){m++;c+=g.b[j].x}risk=Math.max(risk,Math.abs(c/m-g.b[i-1].x)/(g.b[i-1].t/2))}
- const sway=Math.sin(now()/330)*risk*.014*Math.min(1,n/5),fell=S.ph==='fell'&&g.nb,ty=l=>B-15-l*30+cam;
- cx.save();cx.translate(195,B+cam);cx.rotate(sway);cx.translate(-195,-B-cam);
- g.b.forEach((b,i)=>block(b,b.x,ty(i)));
- if(fell){const k=Math.min(1,t/.35),y0=112,after=Math.max(0,t-.35),fall=(b,x,y,l)=>block(b,x+g.dir*(70+l*9)*after,y+520*after*after,g.dir*after*(1.4+l*.12));
-  if(k>=1&&!L.snd){L.snd=1;g.nb.f?bad():tock()}
-  g.gone.forEach(b=>fall(b,b.x,ty(b.l),b.l));
-  const y=y0+(ty(g.nb.l)-y0)*k*k;g.nb.f?fall(g.nb,g.nb.x,y,g.nb.l):block(g.nb,g.nb.x,y)}
- cx.restore();
+ const block=(b,x,y,rot=0)=>{const f=b.c<0?'#8a5a3b':COL[b.c];cx.save();cx.translate(x,y);cx.rotate(rot);const p=new Path2D;p.moveTo(-b.t/2,-15);p.lineTo(b.t/2,-15);p.lineTo(b.w/2,15);p.lineTo(-b.w/2,15);p.closePath();cx.fillStyle=f;cx.strokeStyle=f;cx.lineJoin='round';cx.lineWidth=3;cx.fill(p);cx.stroke(p);cx.save();cx.clip(p);cx.fillStyle='#0003';cx.fillRect(-100,8,200,10);cx.fillStyle='#fff5';cx.fillRect(-100,-15,200,5);cx.restore();cx.restore()};
+ // Replay with interpolation between recorded frames; fallen blocks fade at the end
+ const at=(i,b)=>{const q=REC[i];if(!q||u<=0)return[b.x,b.y,b.a];const m=q.length/3-1,k=Math.min(m,u*30),j=Math.min(m,k|0),e=Math.min(m,j+1),f=k-j,v=o=>q[j*3+o]+(q[e*3+o]-q[j*3+o])*f;
+  if(k<1&&i<g.b.length){const z=k;return[b.x+(q[0]/10-b.x)*z,b.y+(q[1]/10-b.y)*z,b.a+(q[2]/1000-b.a)*z]}return[v(0)/10,v(1)/10,v(2)/1000]};
+ const gone=fell&&S.endAt-now()<450?Math.max(0,(S.endAt-now())/450):1;
+ g.b.forEach((b,i)=>{const[x,y,r]=fell?at(i,b):[b.x,b.y,b.a];cx.globalAlpha=fell&&g.fell[i]?gone:1;block(b,x,y+cam,r)});cx.globalAlpha=1;
+ if(S.ph==='drop'&&L.slot===undefined&&g.tb){const s=theta()/(2*Math.PI)*SLOTS,m=i=>g.tb[((i%SLOTS)+SLOTS)%SLOTS],j=Math.floor(s),p=m(j),q=m(j+1),n=s-j<.5?p:q,h=Math.abs(p[1]-q[1])<12?s-j:n===p?0:1;
+  const x=p[0]+(q[0]-p[0])*h,y=(h<.5?p:q)[1]+cam,f=n[3]?'#0f9d4a':'#d42c39',c=blockOf(cr.k,0);
+  cx.save();cx.translate(x,y);cx.rotate(n[2]);cx.beginPath();cx.moveTo(-c.t/2,-15);cx.lineTo(c.t/2,-15);cx.lineTo(52,15);cx.lineTo(-52,15);cx.closePath();cx.globalAlpha=.5;cx.fillStyle=f;cx.fill();cx.globalAlpha=1;cx.strokeStyle=f;cx.lineWidth=4;cx.lineJoin='round';cx.stroke();cx.restore();
+  // Dotted path of the fall, curved by the swing
+  const o=aim(g.b,slotNow(),cr.v),bx=195+AMP*Math.sin(theta()),pts=[];for(let k=1;k<=12;k++){const z=k/12,yy=o.Y0+(o.y0-o.Y0)*z*z+cam;if(yy>o.Y0+cam+20&&yy<y-20)pts.push([bx+(x-bx)*z,yy])}
+  for(const[X,Y]of pts)circ(X,Y,3,f)}
  rect(-400,20,1200,14,0,'#444b5e');
- if(S.ph==='drop'){const x=L.x??craneX();rect(x-16,14,32,26,6,'#2d3242');line([[x,38],[x,96]],'#2d3242',4);block({w:104,t:g.cr.k?62:104,c:S.ps.find(p=>p.id===g.turn)?.c??0},x,112)}},
+ if(S.ph==='drop'||fell&&u<.5){const c=fell?g.nb:blockOf(cr.k,S.ps.find(p=>p.id===g.turn)?.c??0);
+  if(!a){const s=Math.sin(theta()),x=195+AMP*s,k=195+92*s;rect(k-16,14,32,26,6,'#2d3242');line([[k,38],[x,97]],'#2d3242',4);block(c,x,112,-.07*s)}
+  else{const s=(a.xr-195)/AMP,go=(1-Math.exp(-3*ft))/3*a.vx*.8,k=195+92*s+go;rect(k-16,14,32,26,6,'#2d3242');line([[k,38],[k+(26*s)*Math.exp(-4*ft)*Math.cos(9*ft),38+58*Math.exp(-2.5*ft)+8]],'#2d3242',4);
+   if(u<0){const e=(L.x0??a.xr)-a.xr;block(c,a.xr+a.vx*ft+e*Math.max(0,1-ft/.15),a.Y0+FG*ft*ft/2+cam,-.07*s*Math.max(0,1-ft/a.T))}}}
+ if(fell&&u>=0){const i=g.b.length,[x,y,r]=REC[i]?at(i,{x:a.xl,y:a.y0,a:0}):[a.xl,a.y0,0];cx.globalAlpha=g.fell[i]?gone:1;block(g.nb,x,y+cam,r);cx.globalAlpha=1;
+  if(!L.snd){L.snd=1;tock()}if(!L.sn2&&g.fell.includes(true)&&u>.4){L.sn2=1;bad()}
+  if(u<.4&&a.hit)for(const d of[-1,1])for(let i=0;i<3;i++){cx.globalAlpha=.7*(1-u/.4);circ(a.xl+d*(50+u*(60+i*50)),a.y0+16+cam-u*i*30,5+u*10,'#fff')}cx.globalAlpha=1}},
 
 curl(t){const g=S.g,val=y=>g.lo+(430-y)/380*(g.hi-g.lo),A=S.ph==='tell';
  rect(38,-300,334,1300,0,'#f1fafe');for(let i=0;i<9;i++)line([[60+i*38,-200],[40+i*42,900]],'#dcf0fa',2);line([[38,-300],[38,1000]],'#8db8d2',5);line([[372,-300],[372,1000]],'#8db8d2',5);
  if(A){const k=Math.min(1,t/.5);rect(38,g.y-46*k,334,92*k,0,'#d42c3933');rect(38,g.y-22*k,334,44*k,0,'#d42c3966');line([[38,g.y],[372,g.y]],'#d42c39',4)}
  for(let i=0;i<=4;i++){const y=430-i*95;line([[38,y],[372,y]],'#8db8d288',2);const l=fmt(g.lo+i*(g.hi-g.lo)/4)+(i===4&&g.u?' '+g.u:'');cx.font='800 15px Nunito';const w=cx.measureText(l).width+12;rect(42,y-12,w,24,8,'#1c1730');text(l,42+w/2,y+1,15,'#fff')}
  const stone=(x,y,c)=>{circ(x+2,y+5,18,'#5d87a066');circ(x,y,18,'#5b6474');circ(x,y,16,'#7b8496');circ(x,y,12,c);rect(x-10,y-3,20,7,3.5,'#fff')};
- L.f??=g.st.map(s=>[s.x,s.y]);g.st.forEach((s,i)=>{const p=L.f[i]??=[s.x,s.y];if(S.ph==='slide'&&F&&F.length>=2*i+2){p[0]+=(F[2*i]-p[0])*.4;p[1]+=(F[2*i+1]-p[1])*.4}stone(p[0],p[1],COL[s.c])});
+ if(!L.st){L.st=g.st.map(s=>({...s}));L.acc=0}if(S.ph==='slide'){L.acc=Math.min(.25,L.acc+L.dt);while(L.acc>=1/120){L.acc-=1/120;curlStep(L.st,1/120)}}
+ L.st.forEach(s=>stone(s.x,s.y,COL[s.c]));
  if(A)g.st.forEach((s,i)=>tag(fmt(s.val),s.x,s.y+(s.y>400?-28:28),COL[s.c]));
  if(S.ph==='aim'){const p=mine()&&(L.aim||L.d&&aimAt(L.c));
   if(p){line([[195,490],p],'#1c173040',6);line([[38,p[1]],[372,p[1]]],col(ME),4);cx.globalAlpha=.45;stone(p[0],p[1],col(ME));cx.globalAlpha=1;
@@ -498,19 +588,19 @@ atlas(t){const g=S.g;cx.fillStyle=cx.strokeStyle='#f3dfa2';cx.lineWidth=3;cx.lin
 cable(t){const g=S.g,done=S.done.includes(ME);
  if(S.ph==='tell'){const r=[...S.ps].sort((a,b)=>(S.pts[b.id]||0)-(S.pts[a.id]||0));r.forEach((p,i)=>{rect(45,150+i*66,300,54,14,COL[p.c]);text(p.n,62,178+i*66,20,'#fff','left');text(`${g.p[p.id]||0} von ${g.n}, +${S.pts[p.id]||0}`,328,178+i*66,18,'#fff','right')});return}
  L.w.forEach(w=>{line(w.p,'#1c1730',11);line(w.p,w.c,7)});if(L.d&&L.path)line(L.path,'#fff',7);
- nodes().forEach(n=>{const w=L.w.find(w=>w.a===n.i||w.b===n.i),bad=L.block>now()&&L.bad===n.i;rect(n.x-56,n.y-15,112,38,10,'#0004');rect(n.x-56,n.y-19,112,38,10,bad?'#d42c39':w?w.c:'#fff');let z=16;cx.font='800 16px Nunito';const m=cx.measureText(n.t).width;if(m>102)z=16*102/m;text(n.t,n.x,n.y+1,z,bad?'#fff':'#1c1730')});
+ nodes().forEach(n=>{const w=L.w.find(w=>w.a===n.i||w.b===n.i),bad=L.block>now()&&L.bad===n.i;rect(n.x-48,n.y-15,96,38,10,'#0004');rect(n.x-48,n.y-19,96,38,10,bad?'#d42c39':w?w.c:'#fff');let z=16;cx.font='800 16px Nunito';const m=cx.measureText(n.t).width;if(m>88)z=16*88/m;text(n.t,n.x,n.y+1,z,bad?'#fff':'#1c1730')});
  if(L.block>now()&&L.msg)tag(L.msg,195,HH-14,'#d42c39');
  S.ps.forEach((p,i)=>{for(let k=0;k<g.n;k++)rect(12+i*94+k*16,8,13,8,4,k<(g.p[p.id]||0)?'#ffd23f':'#ffffff40');text(p.n.slice(0,9),12+i*94,25,13,'#fff','left')});
  if(done)tag('Fertig! Licht an',195,HH-14,'#118a45')},
 
-hockey(t){const g=S.g,go=S.ph!=='tell';rect(0,14,W,HH-28,105,'#f7fbff');line([[0,280],[W,280]],'#d42c39',4);cx.strokeStyle='#d42c39';cx.lineWidth=4;cx.beginPath();cx.arc(195,280,48,0,7);cx.stroke();
+hockey(t){const g=S.g;rect(0,14,W,HH-28,105,'#f7fbff');line([[0,280],[W,280]],'#d42c39',4);cx.strokeStyle='#d42c39';cx.lineWidth=4;cx.beginPath();cx.arc(195,280,48,0,7);cx.stroke();
  rect(120,2,150,26,8,'#118a45');text('Stimmt',195,16,16,'#fff');rect(120,532,150,26,8,'#d42c39');text('Quatsch',195,546,16,'#fff');
- if(F){L.f??=[...F];L.f=F.map((v,i)=>L.f[i]+(v-L.f[i])*.5)}const f=L.f||PAINT.hf;if(!f)return;PAINT.hf=f;
- g.m.forEach((m,i)=>{let x=f[2+2*i],y=f[3+2*i];if(x===undefined)return;if(m.id===ME&&L.my&&go){const a=clamp(L.my[0],26,364),b=clamp(L.my[1],40,520);if(Math.hypot(a-x,b-y)<45){x=(x+a)/2;y=(y+b)/2}}const c=COL[m.c];circ(x,y+5,26,'#0002');circ(x,y,26,c);circ(x,y,19,dark(c));circ(x,y-2,12,c);if(m.id===ME){cx.strokeStyle='#1c1730';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,29,0,7);cx.stroke()}});
- circ(f[0],f[1]+4,15,'#0002');circ(f[0],f[1],15,'#1c1730');circ(f[0],f[1]-2,10,'#3a3357');
+ const v=hockeyView(Math.min(.05,L.dt));if(!v)return;PAINT.v=v;
+ g.m.forEach((m,i)=>{const q=v.m[i];if(!q)return;const x=q.x,y=q.y,c=COL[m.c];circ(x,y+5,26,'#0002');circ(x,y,26,c);circ(x,y,19,dark(c));circ(x,y-2,12,c);if(m.id===ME){cx.strokeStyle='#1c1730';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,29,0,7);cx.stroke()}});
+ circ(v.x,v.y+4,15,'#0002');circ(v.x,v.y,15,'#1c1730');circ(v.x,v.y-2,10,'#3a3357');
  if(S.ph==='read')tag('Los in '+Math.max(1,Math.ceil((S.endAt-now())/1000)),195,350,'#1c1730')}};
 const CC=['#ffd23f','#5ee08d','#ff8a70','#6fc3ff','#f3a5ff'];
-function nodes(){const g=S.g,gap=92+(5-g.n)*20;return[...g.L.map((t,i)=>({i,t,x:92,y:92+i*gap})),...g.R.map((t,i)=>({i:10+i,t,x:298,y:92+i*gap}))]}
+function nodes(){const g=S.g,gap=92+(5-g.n)*20;return[...g.L.map((t,i)=>({i,t,x:110,y:92+i*gap})),...g.R.map((t,i)=>({i:10+i,t,x:280,y:92+i*gap}))]}
 
 let lt=now();function loop(){requestAnimationFrame(loop);const n=now();if(!S||S.ph==='lobby'||!S.d){lt=n;return}
  L.dt=(n-lt)/1000;lt=n;const k=clamp((S.endAt-n)/Math.max(L.dur,1),0,1);$('bar').firstChild.style.width=(S.ph==='final'?0:k*100)+'%';
@@ -524,15 +614,16 @@ let pid=null,sentAt=0;
 // Curling target sits above the finger so that it stays visible; null means too close to the start
 const aimAt=p=>p[1]-45>455?null:[clamp(p[0],57,353),clamp(p[1]-45,30,440)];
 const crossing=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
-const nodeAt=(x,y)=>nodes().find(n=>Math.abs(n.x-x)<58&&Math.abs(n.y-y)<21);
+const nodeAt=(x,y)=>nodes().find(n=>Math.abs(n.x-x)<50&&Math.abs(n.y-y)<21);
 function fail(msg,i){L.path=null;L.d=null;L.block=now()+900;L.bad=i;L.msg=msg;bad()}
 cv.addEventListener('pointerdown',e=>{if(!S?.g||pid!==null)return;pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}const p=pos(e);L.d=L.c=p;
- if(S.ph==='drop'&&mine()&&L.x===undefined){L.x=craneX();act('go',L.x);return}
+ if(S.ph==='drop'&&mine()&&L.slot===undefined){if(now()-L.t0<700)return; // ignore a stray tap from before the turn
+  L.x0=dropX=195+AMP*Math.sin(theta());L.fa=fallAt=now();L.slot=slotNow();act('go',L.slot);return}
  if(S.ph==='wire'){L.path=null;if(L.block>now()||S.done.includes(ME))return;const n=nodeAt(...p);if(!n)return;
   const i=L.w.findIndex(w=>w.a===n.i||w.b===n.i);if(i>=0){L.w.splice(i,1);tock();act('prog',L.w.length);return}
   L.from=n;L.path=[[n.x,n.y]]}
  if(S.ph==='hock'||S.ph==='read')mallet(p)});
-function mallet(p){L.my=[p[0],p[1]-34];if(now()-sentAt>28){sentAt=now();act('mal',L.my.map(Math.round))}}
+function mallet(p){L.my=[p[0],p[1]-34];if(role==='host'||now()-sentAt>24){sentAt=now();act('mal',L.my.map(Math.round))}}
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!S?.g||!L.d)return;
  // Coalesced points keep fast cable strokes smooth
  const list=S.ph==='wire'&&e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e];

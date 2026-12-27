@@ -3,7 +3,7 @@
 <body><script>
 // Four real players in one tab, connected through the real network path.
 const N=+(new URLSearchParams(location.search).get('n')||4);
-const fr=[...Array(N)].map((_,i)=>{const f=document.createElement('iframe');f.src='../index.html?t='+i;document.body.append(f);return f});
+const fr=[...Array(N)].map((_,i)=>{const f=document.createElement('iframe');f.src=(new URLSearchParams(location.search).get('src')||'../index.html')+'?t='+i;document.body.append(f);return f});
 const g=(i,code)=>fr[i].contentWindow.eval(code);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const log=[],errs=[];
@@ -25,23 +25,25 @@ function bots(){if(!botsOn)return;
   const age=performance.now()-m.t;
   if((s.ph==='intro'||s.ph==='table')&&age>800&&!m.a){m.a=1;fr[i].contentDocument.querySelector('#panel button').click()}
   if(s.ph==='ask'&&age>900+i*300&&!m.a){m.a=1;const o=g(0,'MC.find(q=>q[0]===S.q.t)[1]');const want=Math.random()<.7?s.q.o.indexOf(o):0;fr[i].contentDocument.querySelectorAll('#ans button')[want].click()}
-  if(s.ph==='drop'&&s.g.turn===me&&!m.a&&age>600){const top=s.g.b.at(-1).x;if(Math.abs(g(i,'craneX()')-top)<22){m.a=1;ptr(i,'pointerdown',200,300);ptr(i,'pointerup',200,300)}}
+  if(s.ph==='drop'&&s.g.turn===me&&!m.a&&age>900){const q=g(i,'S.g.tb[slotNow()]'),top=s.g.b.reduce((a,b)=>b.y<a.y?b:a).x;if(q[3]&&Math.abs(q[0]-top)<30||age>12000){m.a=1;ptr(i,'pointerdown',200,300);ptr(i,'pointerup',200,300)}}
   if(s.ph==='aim'&&s.g.turn===me&&!m.a&&age>700){m.a=1;const [,a,,lo,hi]=g(0,'NUM.find(q=>q[0]===S.q.t)');const y=430-(a-lo)/(hi-lo)*380+(Math.random()-.5)*110;m.x=150+Math.random()*90;m.y=y+45;ptr(i,'pointerdown',195,490);ptr(i,'pointermove',m.x,m.y);m.up=1;m.t2=performance.now()}
   if(m.up&&performance.now()-m.t2>500){m.up=0;ptr(i,'pointerup',m.x,m.y)}
   if(s.ph==='jump'){const c=g(0,'CITY.find(c=>c[0]===S.q.t)'),[tx,ty]=g(i,`[mx(${c[2]}),my(${c[1]})]`),p=g(i,'L.p');if(p&&age>1500){if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}ptr(i,'pointermove',195+(tx-p.x)*1.2+i*12,300+(ty-p.y)*1.2-i*8)}}
   if(s.ph==='wire'&&age>700+i*400&&!s.done.includes(me)&&performance.now()-(m.w||0)>500){m.w=performance.now();solve(i)}
-  if(s.ph==='hock'){const f=g(i,'F');if(f){const ok=g(0,'TF.find(q=>q[0]===S.q.t)[1]'),gy=ok?0:560;if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
+  if(s.ph==='hock'){const f=g(i,'PAINT.v&&[PAINT.v.x,PAINT.v.y]');if(f){const ok=g(0,'TF.find(q=>q[0]===S.q.t)[1]'),gy=ok?0:560;if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
     const dx=f[0]-195,dy=f[1]-gy,d=Math.hypot(dx,dy)||1,behind=(Math.sin(age/300+i)>0)?46:10;ptr(i,'pointermove',f[0]+dx/d*behind,f[1]+dy/d*behind+34)}}
   if(s.ph==='tell'&&fr[i].contentWindow.pid!==null&&!m.b){m.b=1;ptr(i,'pointerup',1,1)}}}
 setInterval(bots,50);
 // Cable bot: breadth-first route on a 6 px grid around labels and existing cables
 function solve(i){const w=fr[i].contentWindow,st=w.eval('({n:nodes(),w:L.w,m:S.g.m,k:S.g.n})');let l=-1;for(let a=0;a<st.k;a++)if(!st.w.some(c=>c.a===a)){l=a;break}if(l<0)return;
  const r=10+st.m.indexOf(l),A=st.n.find(n=>n.i===l),B=st.n.find(n=>n.i===r),q=6,GW=65,GH=93,blk=new Uint8Array(GW*GH);
- for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const X=x*q,Y=y*q;for(const n of st.n)if(n!==A&&n!==B&&Math.abs(n.x-X)<64&&Math.abs(n.y-Y)<27)blk[y*GW+x]=1;
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const X=x*q,Y=y*q;for(const n of st.n)if(n!==A&&n!==B&&Math.abs(n.x-X)<56&&Math.abs(n.y-Y)<27)blk[y*GW+x]=1;
   for(const c of st.w)for(let j=1;j<c.p.length;j++){const p=c.p[j-1],s=c.p[j],k=Math.max(1,Math.ceil(Math.hypot(s[0]-p[0],s[1]-p[1])/4));for(let t=0;t<=k;t++)if(Math.hypot(p[0]+(s[0]-p[0])*t/k-X,p[1]+(s[1]-p[1])*t/k-Y)<7){blk[y*GW+x]=1;break}}}
  const id=(x,y)=>Math.round(y/q)*GW+Math.round(x/q),s=id(A.x,A.y),e=id(B.x,B.y),prev=new Int32Array(GW*GH).fill(-1),Q=[s];prev[s]=s;
  while(Q.length){const c=Q.shift();if(c===e)break;const x=c%GW,y=c/GW|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,n=Y*GW+X;if(X<1||Y<1||X>=GW||Y>=GH||blk[n]||prev[n]>=0)continue;prev[n]=c;Q.push(n)}}
  if(prev[e]<0){const c=st.n.find(n=>n.i===st.w[Math.random()*st.w.length|0]?.a);if(c){ptr(i,'pointerdown',c.x,c.y);ptr(i,'pointerup',c.x,c.y)}return}
  const path=[];for(let c=e;c!==s;c=prev[c])path.push(c);path.reverse();ptr(i,'pointerdown',A.x,A.y);for(const c of path)ptr(i,'pointermove',(c%GW)*q,(c/GW|0)*q);ptr(i,'pointerup',B.x,B.y)}
+// A covered window gets no animation frames: drive the game's own loop by timer instead (test only)
+function timerFrames(){for(const f of fr){const w=f.contentWindow;w.requestAnimationFrame=cb=>w.setTimeout(()=>cb(w.performance.now()),16);w.eval('loop()')}}
 const status=()=>({ph:g(0,'S.ph'),d:g(0,'S.d'),r:g(0,'S.r'),scores:g(0,'S.ps.map(p=>p.n+" "+p.s)'),same:fr.map((_,i)=>g(i,'S&&S.pk')),errs,log});
 </script></body></html>
