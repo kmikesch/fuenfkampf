@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Test mit vier Spielern</title>
+<style>body{margin:0;display:flex;gap:8px;background:#888}iframe{width:390px;height:700px;border:0;flex:none}</style>
+<body><script>
+// Four real players in one tab, connected through the real network path.
+const N=+(new URLSearchParams(location.search).get('n')||4);
+const fr=[...Array(N)].map((_,i)=>{const f=document.createElement('iframe');f.src='../index.html?t='+i;document.body.append(f);return f});
+const g=(i,code)=>fr[i].contentWindow.eval(code);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const log=[],errs=[];
+fr.forEach((f,i)=>f.addEventListener('load',()=>{f.contentWindow.addEventListener('error',e=>errs.push(i+': '+e.message));f.contentWindow.addEventListener('unhandledrejection',e=>errs.push(i+': '+e.reason))}));
+async function setup(sel){
+ for(let i=0;i<N;i++)g(i,`$('name').value=${JSON.stringify(['Anna','Ben','Clara','David'][i])}`);
+ g(0,`$('bHost').click()`);for(let k=0;k<60&&g(0,'S.net')!=='ok';k++)await sleep(250);
+ const code=g(0,'S.code');for(let i=1;i<N;i++)g(i,`$('code').value='${code}';$('bJoin').click()`);
+ for(let k=0;k<60&&g(0,'S.ps.length')<N;k++)await sleep(250);
+ if(sel)g(0,`HS.sel=${JSON.stringify(sel)};push()`);
+ return[code,g(0,'S.net'),g(0,'S.ps.length')]}
+// Pointer event in game coordinates on player i's canvas
+function ptr(i,type,x,y){const w=fr[i].contentWindow;const [cx,cy]=w.eval(`(()=>{const r=cv.getBoundingClientRect();return[r.left+ox+${x}*sc,r.top+oy+${y}*sc]})()`);
+ w.document.getElementById('cv').dispatchEvent(new w.PointerEvent(type,{pointerId:1,clientX:cx,clientY:cy,bubbles:true,isPrimary:true}))}
+// Bots play through the same touch input as people
+const mem=fr.map(()=>({}));let botsOn=false,last='';
+function bots(){if(!botsOn)return;
+ for(let i=0;i<N;i++){const s=g(i,'S');if(!s)continue;const me=g(i,'ME'),m=mem[i];if(m.pk!==s.pk){mem[i]={pk:s.pk,t:performance.now()};if(!i){const k=s.d+':'+s.ph;if(k!==last){last=k;log.push(k)}}continue}
+  const age=performance.now()-m.t;
+  if((s.ph==='intro'||s.ph==='table')&&age>800&&!m.a){m.a=1;fr[i].contentDocument.querySelector('#panel button').click()}
+  if(s.ph==='ask'&&age>900+i*300&&!m.a){m.a=1;const o=g(0,'MC.find(q=>q[0]===S.q.t)[1]');const want=Math.random()<.7?s.q.o.indexOf(o):0;fr[i].contentDocument.querySelectorAll('#ans button')[want].click()}
+  if(s.ph==='drop'&&s.g.turn===me&&!m.a&&age>600){const top=s.g.b.at(-1).x;if(Math.abs(g(i,'craneX()')-top)<22){m.a=1;ptr(i,'pointerdown',200,300);ptr(i,'pointerup',200,300)}}
+  if(s.ph==='aim'&&s.g.turn===me&&!m.a&&age>700){m.a=1;const [,a,,lo,hi]=g(0,'NUM.find(q=>q[0]===S.q.t)');const d=60+(a-lo)/(hi-lo)*380+(Math.random()-.5)*110,len=150*Math.sqrt(Math.max(30,d)/560);ptr(i,'pointerdown',200,300);ptr(i,'pointermove',200+(Math.random()-.5)*16,300+len);m.up=1;m.t2=performance.now()}
+  if(m.up&&performance.now()-m.t2>500){m.up=0;ptr(i,'pointerup',200,300)}
+  if(s.ph==='jump'){const c=g(0,'CITY.find(c=>c[0]===S.q.t)'),[tx,ty]=g(i,`[mx(${c[2]}),my(${c[1]})]`),p=g(i,'L.p');if(p&&age>1500){if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}ptr(i,'pointermove',195+(tx-p.x)*1.2+i*12,300+(ty-p.y)*1.2-i*8)}}
+  if(s.ph==='wire'&&age>700+i*400&&!s.done.includes(me)&&performance.now()-(m.w||0)>500){m.w=performance.now();solve(i)}
+  if(s.ph==='hock'){const f=g(i,'F');if(f){const ok=g(0,'TF.find(q=>q[0]===S.q.t)[1]'),gy=ok?0:560;if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
+    const dx=f[0]-195,dy=f[1]-gy,d=Math.hypot(dx,dy)||1,behind=(Math.sin(age/300+i)>0)?46:10;ptr(i,'pointermove',f[0]+dx/d*behind,f[1]+dy/d*behind+34)}}
+  if(s.ph==='tell'&&fr[i].contentWindow.pid!==null&&!m.b){m.b=1;ptr(i,'pointerup',1,1)}}}
+setInterval(bots,50);
+// Cable bot: breadth-first route on a 6 px grid around labels and existing cables
+function solve(i){const w=fr[i].contentWindow,st=w.eval('({n:nodes(),w:L.w,m:S.g.m,k:S.g.n})');let l=-1;for(let a=0;a<st.k;a++)if(!st.w.some(c=>c.a===a)){l=a;break}if(l<0)return;
+ const r=10+st.m.indexOf(l),A=st.n.find(n=>n.i===l),B=st.n.find(n=>n.i===r),q=6,GW=65,GH=93,blk=new Uint8Array(GW*GH);
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const X=x*q,Y=y*q;for(const n of st.n)if(n!==A&&n!==B&&Math.abs(n.x-X)<64&&Math.abs(n.y-Y)<27)blk[y*GW+x]=1;
+  for(const c of st.w)for(let j=1;j<c.p.length;j++){const p=c.p[j-1],s=c.p[j],k=Math.max(1,Math.ceil(Math.hypot(s[0]-p[0],s[1]-p[1])/4));for(let t=0;t<=k;t++)if(Math.hypot(p[0]+(s[0]-p[0])*t/k-X,p[1]+(s[1]-p[1])*t/k-Y)<7){blk[y*GW+x]=1;break}}}
+ const id=(x,y)=>Math.round(y/q)*GW+Math.round(x/q),s=id(A.x,A.y),e=id(B.x,B.y),prev=new Int32Array(GW*GH).fill(-1),Q=[s];prev[s]=s;
+ while(Q.length){const c=Q.shift();if(c===e)break;const x=c%GW,y=c/GW|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,n=Y*GW+X;if(X<1||Y<1||X>=GW||Y>=GH||blk[n]||prev[n]>=0)continue;prev[n]=c;Q.push(n)}}
+ if(prev[e]<0){const c=st.n.find(n=>n.i===st.w[Math.random()*st.w.length|0]?.a);if(c){ptr(i,'pointerdown',c.x,c.y);ptr(i,'pointerup',c.x,c.y)}return}
+ const path=[];for(let c=e;c!==s;c=prev[c])path.push(c);path.reverse();ptr(i,'pointerdown',A.x,A.y);for(const c of path)ptr(i,'pointermove',(c%GW)*q,(c/GW|0)*q);ptr(i,'pointerup',B.x,B.y)}
+const status=()=>({ph:g(0,'S.ph'),d:g(0,'S.d'),r:g(0,'S.r'),scores:g(0,'S.ps.map(p=>p.n+" "+p.s)'),same:fr.map((_,i)=>g(i,'S&&S.pk')),errs,log});
+</script></body></html>
