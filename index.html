@@ -1980,9 +1980,9 @@ async function runGame(){gen++;HS.ps=HS.ps.filter(p=>p.on);HS.ps.forEach(p=>p.s=
  try{const turn=HS.mode==='turn';let list=HS.mode==='own'?[...HS.sel]:shuffle(ORDER.filter(d=>turn||HS.sel.includes(d)));
   if(list.includes('tower'))try{await loadPlanck()}catch{list=list.filter(d=>d!=='tower');if(list.length<5)list.push(shuffle(ORDER.filter(d=>d!=='tower'&&!list.includes(d)))[0])}
   HS.dn=5;HS.pairs=0;HS.first=Math.random()*4|0;HS.g=HS.q=null;HS.by='';
-  // In turns everybody picks equally often; what is missing to five is drawn
-  const who=rotate(on().map(p=>p.id),HS.first),picks=turn?Math.floor(5/who.length)*who.length:0;
-  for(let i=0;i<HS.dn;i++){HS.di=i+1;HS.by='';const d=i<picks?await choose(who[i%who.length],list):list[0];HS.drawn=turn&&!HS.by;list=list.filter(x=>x!==d);
+  // In turns the players pick all five games, one after the other
+  const who=rotate(on().map(p=>p.id),HS.first);
+  for(let i=0;i<HS.dn;i++){HS.di=i+1;HS.by='';const d=turn?await choose(who[i%who.length],list):list[0];HS.drawn=turn&&!HS.by;list=list.filter(x=>x!==d);
    store.set('fk-disz',JSON.stringify([...playedLast().filter(x=>x!==d),d]));HS.d=d;HS.g=null;HS.q=null;
    phase('intro',25000);await wait(allIn);
    const before=Object.fromEntries(HS.ps.map(p=>[p.id,p.s]));
