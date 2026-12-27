@@ -188,7 +188,7 @@ const COAST=[
 
 const INFO={
 tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage. Dann setzt jeder einen Stein auf den gemeinsamen Turm: Tippe im richtigen Moment. Wer falsch lag, bekommt einen krummen Stein.','Richtige Antwort 1, Stein sitzt 1, Turm umgeworfen minus 3'],
-curl:['Schätz-Curling','#bfe6f7','Jede Antwort ist eine Zahl. Zieh den Finger nach hinten und lass los: Je weiter du ziehst, desto weiter rutscht dein Stein auf der Skala. Rempeln ist erlaubt.','Am nächsten dran 3 Punkte, dann weniger'],
+curl:['Schätz-Curling','#bfe6f7','Jede Antwort ist eine Zahl. Zieh den Finger über die Bahn, bis die Linie deine Zahl zeigt, und lass los. Dein Stein rutscht genau dorthin, wenn kein anderer im Weg liegt. Rempeln ist erlaubt.','Am nächsten dran 3 Punkte, dann weniger'],
 atlas:['Fallschirm-Atlas','#3aa5de','Lande so nah wie möglich an der gesuchten Stadt. Leg den Finger auf die Karte und zieh in die Richtung, in die du fliegen willst. Achte auf den Wind.','Am nächsten dran 3 Punkte, unter 100 km 1 extra'],
 cable:['Kabelsalat','#7a35ad','Zieh Kabel zwischen passenden Paaren. Kabel dürfen sich nicht kreuzen und kein fremdes Feld berühren, also auch mal außen herum. Tippen auf ein verbundenes Feld löst das Kabel.','Schnellster 3 Punkte, dann weniger'],
 hockey:['Wahrheits-Hockey','#7ed957','Stimmt die Behauptung? Dann muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat. Zieh deinen Schläger mit dem Finger.','Richtiges Tor plus 2, falsches Tor minus 1']};
@@ -333,8 +333,9 @@ async curl(){const rn=3;for(let r=0;r<rn;r++){const [t,a,u,lo,hi]=draw('num',NUM
   for(const p of q){if(!isOn(p.id))continue;g.turn=p.id;
    phase('aim',14000,{r:r+1,rn,q:{t}});await wait(()=>box[p.id]!==undefined||!isOn(p.id));
    const v=box[p.id];if(!Array.isArray(v))continue;
-   let vx=fin(v[0],0),vy=fin(v[1],0);const m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m}
-   const A=260,VM=Math.sqrt(2*A*560);g.st.push({c:p.c,id:p.id,x:195,y:490,vx:vx*VM,vy:vy*VM});
+   // The player picks the resting point; the speed is what friction uses up over exactly that distance
+   const A=260,dx=clamp(fin(v[0],195),57,353)-195,dy=clamp(fin(v[1],240),30,440)-490,m=Math.hypot(dx,dy),V=Math.sqrt(2*A*m)+A/240;
+   g.st.push({c:p.c,id:p.id,x:195,y:490,vx:dx/m*V,vy:dy/m*V});
    phase('slide',9000);frame=()=>g.st.flatMap(s=>[s.x,s.y]);
    await simulate(dt=>{let move=false;
     for(const s of g.st){const sp=Math.hypot(s.vx,s.vy);if(sp>0){const k=Math.max(0,sp-A*dt)/sp;s.vx*=k;s.vy*=k;s.x+=s.vx*dt;s.y+=s.vy*dt;if(k>0)move=true}
@@ -419,7 +420,7 @@ function ui(){const s=S;
  if(wide)return panel();
  let q=s.q?.t||'',sub=`${INFO[s.d][0]}, Runde ${s.r} von ${s.rn}`;
  if(s.d==='tower'&&(s.ph==='drop'||s.ph==='fell')){q=s.note||(mine()?'Du bist dran: Tippe zum Loslassen':pname(s.g.turn)+' ist dran');if(s.ph==='drop')sub=s.g.cr.k?'Falsche Antwort, krummer Stein':'Richtige Antwort, gerader Stein'}
- if(s.d==='curl'){if(s.ph==='tell')sub='Richtig ist: '+s.q.a;else sub=mine()&&s.ph==='aim'?'Du bist dran: nach hinten ziehen, loslassen':pname(s.g.turn)+(s.ph==='aim'?' zielt':' schießt')}
+ if(s.d==='curl'){if(s.ph==='tell')sub='Richtig ist: '+s.q.a;else sub=mine()&&s.ph==='aim'?'Du bist dran: Linie auf deine Zahl ziehen, loslassen':pname(s.g.turn)+(s.ph==='aim'?' zielt':' schießt')}
  if(s.d==='atlas'){q='Lande in '+q;if(s.ph==='tell'){const l=s.g.land[ME];sub=l?`Du bist ${l[2]} km entfernt gelandet`:'Nicht gelandet'}}
  if(s.d==='cable'&&s.ph==='tell')sub='Runde vorbei';
  if(s.d==='hockey'){if(s.ph==='tell'){q=s.note||q;sub=s.q.a}else sub=s.ph==='read'?'Oben: Stimmt. Unten: Quatsch. Gleich geht es los':'Oben: Stimmt. Unten: Quatsch'}
@@ -471,10 +472,10 @@ curl(t){const g=S.g,val=y=>g.lo+(430-y)/380*(g.hi-g.lo),A=S.ph==='tell';
  const stone=(x,y,c)=>{circ(x+2,y+5,18,'#5d87a066');circ(x,y,18,'#5b6474');circ(x,y,16,'#7b8496');circ(x,y,12,c);rect(x-10,y-3,20,7,3.5,'#fff')};
  L.f??=g.st.map(s=>[s.x,s.y]);g.st.forEach((s,i)=>{const p=L.f[i]??=[s.x,s.y];if(S.ph==='slide'&&F&&F.length>=2*i+2){p[0]+=(F[2*i]-p[0])*.4;p[1]+=(F[2*i+1]-p[1])*.4}stone(p[0],p[1],COL[s.c])});
  if(A)g.st.forEach((s,i)=>tag(fmt(s.val),s.x,s.y+(s.y>400?-28:28),COL[s.c]));
- if(S.ph==='aim'){let dx=0,dy=0;if(L.d){dx=L.d[0]-L.c[0];dy=L.d[1]-L.c[1];const m=Math.hypot(dx,dy);if(m>150){dx*=150/m;dy*=150/m}}
-  const m=Math.hypot(dx,dy);if(m>12){line([[195,490],[195+dx*.7,490+dy*.7]],'#1c173055',10);const a=Math.atan2(dy,dx),ex=195+dx*.7,ey=490+dy*.7;line([[ex-16*Math.cos(a-.6),ey-16*Math.sin(a-.6)],[ex,ey],[ex-16*Math.cos(a+.6),ey-16*Math.sin(a+.6)]],'#1c1730',8);
-   rect(376,300,10,150,5,'#fff');rect(376,450-m,10,m,5,'#d42c39')}
-  stone(195-dx*.12,490-dy*.12,col(g.turn))}},
+ if(S.ph==='aim'){const p=mine()&&(L.aim||L.d&&aimAt(L.c));
+  if(p){line([[195,490],p],'#1c173040',6);line([[38,p[1]],[372,p[1]]],col(ME),4);cx.globalAlpha=.45;stone(p[0],p[1],col(ME));cx.globalAlpha=1;
+   const l=fmt(val(p[1]))+(g.u?' '+g.u:'');cx.font='800 24px Nunito,system-ui,sans-serif';const w=cx.measureText(l).width+24,hi=p[1]<72,x=hi?(p[0]<205?368-w:112):clamp(p[0]-w/2,112,368-w),y=hi?p[1]:p[1]-46;rect(x,y-20,w,40,14,col(ME));text(l,x+w/2,y+1,24,'#fff')}
+  stone(195,490,col(g.turn))}},
 
 atlas(t){const g=S.g;cx.fillStyle=cx.strokeStyle='#f3dfa2';cx.lineWidth=3;cx.lineJoin='round';
  PAINT.land??=(()=>{const p=new Path2D;COAST.forEach(c=>{for(let i=0;i<c.length;i+=2)p[i?'lineTo':'moveTo'](mx(c[i]),my(c[i+1]));p.closePath()});return p})();
@@ -520,6 +521,8 @@ loop();
 /* ---------- Touch ---------- */
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc]};
 let pid=null,sentAt=0;
+// Curling target sits above the finger so that it stays visible; null means too close to the start
+const aimAt=p=>p[1]-45>455?null:[clamp(p[0],57,353),clamp(p[1]-45,30,440)];
 const crossing=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
 const nodeAt=(x,y)=>nodes().find(n=>Math.abs(n.x-x)<58&&Math.abs(n.y-y)<21);
 function fail(msg,i){L.path=null;L.d=null;L.block=now()+900;L.bad=i;L.msg=msg;bad()}
@@ -544,7 +547,7 @@ function wire(p){const a=L.path.at(-1),dist=Math.hypot(p[0]-a[0],p[1]-a[1]);if(d
    const l=Math.min(n.i,L.from.i),r=Math.max(n.i,L.from.i);if(l>=10||r<10||S.g.m[r-10]!==l)return fail('Passt nicht',n.i);
    L.path.push([n.x,n.y]);const c=CC.find(c=>!L.w.some(w=>w.c===c));L.w.push({a:l,b:r,p:L.path,c});L.path=null;good();act('prog',L.w.length);if(L.w.length===S.g.n)act('go',1);return}}}
 const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!S?.g||!L.d)return;
- if(S.ph==='aim'&&mine()&&e.type==='pointerup'&&!L.shot){const dx=(L.d[0]-L.c[0])/150,dy=(L.d[1]-L.c[1])/150;if(Math.hypot(dx,dy)>.12){L.shot=1;act('go',[dx,dy]);tock()}}
+ if(S.ph==='aim'&&mine()&&e.type==='pointerup'&&!L.aim&&Math.hypot(L.d[0]-L.c[0],L.d[1]-L.c[1])>10){const p=aimAt(L.c);if(p){L.aim=p;act('go',p);tock()}}
  if((S.ph==='hock'||S.ph==='read')&&L.my)act('mal',L.my.map(Math.round));
  L.d=null;L.path=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);

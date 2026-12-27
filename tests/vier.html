@@ -26,8 +26,8 @@ function bots(){if(!botsOn)return;
   if((s.ph==='intro'||s.ph==='table')&&age>800&&!m.a){m.a=1;fr[i].contentDocument.querySelector('#panel button').click()}
   if(s.ph==='ask'&&age>900+i*300&&!m.a){m.a=1;const o=g(0,'MC.find(q=>q[0]===S.q.t)[1]');const want=Math.random()<.7?s.q.o.indexOf(o):0;fr[i].contentDocument.querySelectorAll('#ans button')[want].click()}
   if(s.ph==='drop'&&s.g.turn===me&&!m.a&&age>600){const top=s.g.b.at(-1).x;if(Math.abs(g(i,'craneX()')-top)<22){m.a=1;ptr(i,'pointerdown',200,300);ptr(i,'pointerup',200,300)}}
-  if(s.ph==='aim'&&s.g.turn===me&&!m.a&&age>700){m.a=1;const [,a,,lo,hi]=g(0,'NUM.find(q=>q[0]===S.q.t)');const d=60+(a-lo)/(hi-lo)*380+(Math.random()-.5)*110,len=150*Math.sqrt(Math.max(30,d)/560);ptr(i,'pointerdown',200,300);ptr(i,'pointermove',200+(Math.random()-.5)*16,300+len);m.up=1;m.t2=performance.now()}
-  if(m.up&&performance.now()-m.t2>500){m.up=0;ptr(i,'pointerup',200,300)}
+  if(s.ph==='aim'&&s.g.turn===me&&!m.a&&age>700){m.a=1;const [,a,,lo,hi]=g(0,'NUM.find(q=>q[0]===S.q.t)');const y=430-(a-lo)/(hi-lo)*380+(Math.random()-.5)*110;m.x=150+Math.random()*90;m.y=y+45;ptr(i,'pointerdown',195,490);ptr(i,'pointermove',m.x,m.y);m.up=1;m.t2=performance.now()}
+  if(m.up&&performance.now()-m.t2>500){m.up=0;ptr(i,'pointerup',m.x,m.y)}
   if(s.ph==='jump'){const c=g(0,'CITY.find(c=>c[0]===S.q.t)'),[tx,ty]=g(i,`[mx(${c[2]}),my(${c[1]})]`),p=g(i,'L.p');if(p&&age>1500){if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}ptr(i,'pointermove',195+(tx-p.x)*1.2+i*12,300+(ty-p.y)*1.2-i*8)}}
   if(s.ph==='wire'&&age>700+i*400&&!s.done.includes(me)&&performance.now()-(m.w||0)>500){m.w=performance.now();solve(i)}
   if(s.ph==='hock'){const f=g(i,'F');if(f){const ok=g(0,'TF.find(q=>q[0]===S.q.t)[1]'),gy=ok?0:560;if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
