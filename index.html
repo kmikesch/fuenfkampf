@@ -35,6 +35,8 @@ input{font:800 20px Nunito,system-ui,sans-serif;color:var(--ink);background:#fff
 .icons{font-size:22px;letter-spacing:.32em;margin-right:-.32em;text-align:center;white-space:nowrap}
 .pick button{min-height:44px;font-size:15px;padding:6px 12px;background:#fff;color:var(--ink);border:3px solid var(--ink)}
 .pick button,.pick button:disabled{opacity:.3}.pick button.on,.pick button.on:disabled{opacity:1}.pick .dice{background:var(--ink);color:#fff}
+#how{position:fixed;inset:0;z-index:8;background:#1c1730b0;display:flex;align-items:center;justify-content:center;padding:16px}#how[hidden]{display:none}.pop{background:#fff;color:var(--ink);border-radius:26px;padding:22px 18px;width:100%;max-width:420px;max-height:100%;overflow-y:auto}.pop h2{font-size:26px;line-height:1.15;margin:0 0 14px;text-align:center}#howB{display:flex;flex-direction:column;gap:10px}
+.way{display:grid;grid-template-columns:44px 1fr;column-gap:10px;text-align:left;align-items:center;padding:10px 14px}.way i{font-style:normal;font-size:32px;grid-row:span 2}.way small{font-size:14px;font-weight:600;line-height:1.25;opacity:.85}#howB .plain{background:none;color:var(--ink);box-shadow:none;min-height:44px;font-size:16px}
 #game{height:100%;display:flex;flex-direction:column}
 #top{background:var(--ink);color:#fff;padding:10px 16px 12px;height:92px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:center}
 #q{font-weight:800;font-size:19px;line-height:1.2}#sub{font-size:15px;opacity:.85}
@@ -88,10 +90,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  <div class="codebox"><p>Raumcode</p><p class="big" id="lcode"></p></div>
  <button id="bShare">Einladung teilen</button>
  <div class="who" id="who"></div>
- <p><b>Fünf von neun Disziplinen</b><br>Ausgelost. Blasse sind nicht dabei, Tippen ändert das.</p><div class="pick" id="pick"></div>
  <button id="bStart">Los geht’s</button>
  <p id="lmsg" role="status"></p>
 </div>
+
+<div id="how" hidden><div class="pop" role="dialog" aria-modal="true" aria-labelledby="howT">
+ <h2 id="howT">Wer sucht die Spiele aus?</h2><div id="howB"></div>
+</div></div>
 
 <div id="game" hidden>
  <div id="top"><div id="q"></div><div id="sub"></div></div><div id="bar"><i></i></div>
@@ -833,7 +838,7 @@ atlas:['Fallschirm-Atlas','#3aa5de','Lande so nah wie möglich an der gesuchten 
 cable:['Kabelsalat','#7a35ad','Zieh Kabel zwischen passenden Paaren. Kabel dürfen sich nicht kreuzen und kein fremdes Feld berühren, also auch mal außen herum. Tippen auf ein verbundenes Feld löst das Kabel. Ob deine Paare stimmen, siehst du erst am Ende.','Jedes richtige Paar 2 Punkte. Schnellster ohne Fehler: 2 extra'],
 hockey:['Wahrheits-Hockey','#7ed957','Stimmt die Behauptung? Dann muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat. Zieh deinen Schläger mit dem Finger.','Richtiges Tor plus 4, falsches Tor minus 2'],
 outline:['Umriss-Zeichner','#f0b878','Du bekommst ein Land oder einen Kontinent, das jeder kennt. Male den Umriss in einem Strich aufs Papier. Größe und Platz sind egal, es zählt die Form. Neu ansetzen fängt von vorn an.','Bis zu 5 Punkte, je ähnlicher, desto mehr. Beste Zeichnung: 1 extra'],
-train:['Zeitzug','#8fd0f0','Der Zug fährt vorbei, die Wagen sind nach Jahren geordnet, vorn das Älteste. Wisch deine Karte nach oben in die richtige Lücke. Vor den ersten und hinter den letzten Wagen geht auch. Bei Filmen zählt die Uraufführung.','Jede richtige Karte 2 Punkte. Schnellster ohne Fehler: 1 extra'],
+train:['Zeitzug','#8fd0f0','Der Zug fährt vorbei, die Wagen sind nach Jahren geordnet, vorn das Älteste. Wisch deine Karte nach oben in die richtige Lücke. Vor den ersten und hinter den letzten Wagen geht auch. Bei Filmen zählt die Uraufführung.','Fünf Karten je Zug, jede richtige 1 Punkt. Schnellster ohne Fehler: 2 extra'],
 scale:['Kipp-Waage','#ffd58f','Wie viele Katzen wiegen so viel wie ein Pferd? Kipp dein Handy nach rechts, dann kommen welche dazu, nach links werden es weniger. Mit dem Finger ziehen geht auch.','Bis zu 5 Punkte, je genauer, desto mehr. Am nächsten dran: 1 extra'],
 fish:['Antwort-Angeln','#5cc4e4','Alle angeln im selben Teich. Dein Haken folgt dem Finger. Fang die passenden Fische, bevor es ein anderer tut, und weich den falschen aus.','Richtiger Fisch 2 Punkte, falscher minus 3']};
 const ICON={tower:'🏗️',outline:'✏️',curl:'🥌',train:'🚂',atlas:'🪂',scale:'⚖️',cable:'🔌',fish:'🎣',hockey:'🏒'};
@@ -927,14 +932,14 @@ const trainLen=T=>96+T.cars.reduce((s,c)=>s+(CW+GAP)*c.w,0);
 const carMid=(T,i)=>{let x=T.x+96+GAP;for(let j=0;j<i;j++)x+=(CW+GAP)*T.cars[j].w;return x+CW*T.cars[i].w/2};
 const gapMid=(T,i)=>i<T.cars.length?carMid(T,i)-CW*T.cars[i].w/2-GAP/2:T.x+trainLen(T)+GAP/2;
 const slotAt=(T,x)=>{if(x<T.x+30||x>T.x+trainLen(T)+90)return -1;let i=0;while(i<T.cars.length&&carMid(T,i)<x)i++;return i};
-// Five events that lie close together (at most `span` years, 2 years apart or more), none twice in a game
-const SPAN=[45,28,16];
-function closeEvents(next,deck,span,used){
+// Seven events (two cars, five cards) that lie close together (at most `span` years, 2 years apart or more), none twice in a game
+const SPAN=[55,36,24];
+function closeEvents(next,deck,span,used,n=7){
  for(let k=0;k<deck.length*2;k++){const a=next();if(used.has(a[0]))continue;
   const ev=[a],near=deck.filter(e=>e!==a&&!used.has(e[0])&&Math.abs(e[1]-a[1])<=span).sort(()=>Math.random()-.5);
-  for(const e of near){const y=[...ev,e].map(q=>q[1]);if(ev.length<5&&Math.max(...y)-Math.min(...y)<=span&&ev.every(q=>Math.abs(q[1]-e[1])>1))ev.push(e)}
-  if(ev.length===5){ev.sort(()=>Math.random()-.5).forEach(e=>used.add(e[0]));return ev}}
- return closeEvents(next,deck,span*1.5,used)}
+  for(const e of near){const y=[...ev,e].map(q=>q[1]);if(ev.length<n&&Math.max(...y)-Math.min(...y)<=span&&ev.every(q=>Math.abs(q[1]-e[1])>1))ev.push(e)}
+  if(ev.length===n){ev.sort(()=>Math.random()-.5).forEach(e=>used.add(e[0]));return ev}}
+ return closeEvents(next,deck,span*1.5,used,n)}
 /* ---------- Network: star topology, the host's phone runs the rules ---------- */
 let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
@@ -946,7 +951,7 @@ const tx=(c,m)=>{try{if(c&&c.open)c.send(m)}catch{}};
 function newPlayer(id,n){const used=HS.ps.map(p=>p.c),c=[0,1,2,3].find(i=>!used.includes(i));HS.ps.push({id,n:String(n||'Gast').slice(0,12),c,s:0,on:true})}
 async function hostRoom(){
  role='host';roomCode=[...Array(4)].map(()=>'ABCDEFGHKLMNPRSTUVWXYZ'[Math.random()*22|0]).join('');
- HS={ph:'lobby',code:roomCode,net:'wait',ps:[],sel:fiveOf(),pk:0,done:[],dl:now(),host:ME};newPlayer(ME,myName());push();
+ HS={ph:'lobby',code:roomCode,net:'wait',ps:[],sel:[],own:[],mode:'luck',pk:0,done:[],dl:now(),host:ME};newPlayer(ME,myName());push();
  try{await loadPeer();peer=new Peer(PRE+roomCode);
   peer.on('open',()=>{HS.net='ok';push();wake()});
   peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)try{peer.reconnect()}catch{}},1500));
@@ -1126,15 +1131,24 @@ const QUICK=[4,6,8,11],quick=s=>{const i=QUICK.findIndex(l=>s<l);return i<0?1:5-
 const give=pts=>{for(const id in pts)add(id,pts[id]);return pts};
 const rotate=(a,k)=>a.map((_,i)=>a[(i+k)%a.length]);
 
+// One player picks the next discipline; too slow or gone: drawn
+async function choose(id,left){if(!isOn(id))return left[0];
+ phase('choose',15000,{g:{turn:id,left:ORDER.filter(d=>left.includes(d))}});await wait(()=>box[id]!==undefined||!isOn(id));
+ if(!left.includes(box[id]))return left[0];HS.by=nameOf(id);return box[id]}
 async function runGame(){gen++;HS.ps=HS.ps.filter(p=>p.on);HS.ps.forEach(p=>p.s=0);
- try{let list=shuffle(ORDER.filter(d=>HS.sel.includes(d)));if(list.includes('tower'))try{await loadPlanck()}catch{if(list.length>1)list=list.filter(d=>d!=='tower')}store.set('fk-disz',JSON.stringify([...playedLast().filter(d=>!list.includes(d)),...list]));HS.dn=list.length;HS.usedCats=[];HS.votes={};HS.first=Math.random()*4|0;HS.g=HS.q=null;
+ try{const turn=HS.mode==='turn';let list=shuffle(ORDER.filter(d=>turn||HS.sel.includes(d)));
+  if(list.includes('tower'))try{await loadPlanck()}catch{if(list.length>1)list=list.filter(d=>d!=='tower')}
+  HS.dn=turn?5:list.length;HS.usedCats=[];HS.votes={};HS.first=Math.random()*4|0;HS.g=HS.q=null;HS.by='';
   if(list.some(d=>!FIXED[d]&&!PLAIN.includes(d)))await vote();
-  for(let i=0;i<list.length;i++){HS.d=list[i];HS.di=i+1;HS.g=null;HS.q=null;
+  // In turns everybody picks equally often; what is missing to five is drawn
+  const who=rotate(on().map(p=>p.id),HS.first),picks=turn?Math.floor(5/who.length)*who.length:0;
+  for(let i=0;i<HS.dn;i++){HS.di=i+1;HS.by='';const d=i<picks?await choose(who[i%who.length],list):list[0];list=list.filter(x=>x!==d);
+   store.set('fk-disz',JSON.stringify([...playedLast().filter(x=>x!==d),d]));HS.d=d;HS.g=null;HS.q=null;
    phase('intro',25000);await wait(allIn);
    const before=Object.fromEntries(HS.ps.map(p=>[p.id,p.s]));
    if(PLAIN.includes(HS.d))HS.cat=null;else await spin();await DISC[HS.d]();
    HS.gain=Object.fromEntries(HS.ps.map(p=>[p.id,p.s-(before[p.id]||0)]));
-   if(i<list.length-1){phase('table',20000);await wait(allIn)}}
+   if(i<HS.dn-1){phase('table',20000);await wait(allIn)}}
   phase('final',9e8);
  }catch(e){if(e!=='stop')throw e}}
 
@@ -1204,12 +1218,12 @@ async outline(){const rn=3;for(let r=0;r<rn;r++){const n=draw('umriss',shapes().
 async train(){const rn=3,used=new Set;for(let r=0;r<rn;r++){const ev=closeEvents(()=>draw('zug-'+HS.cat,EVENTS[HS.cat]),EVENTS[HS.cat],SPAN[r],used);
   // Two cars are given, the outer ones never both, so that front and back stay possible
   const base=ev.slice(0,2).sort((a,b)=>a[1]-b[1]),cards=ev.slice(2);
-  phase('zug',50000,{r:r+1,rn,q:{t:'Was kam wann?'},g:{base,cards,v:[125,145,165][r]}});await wait(allIn);
+  phase('zug',75000,{r:r+1,rn,q:{t:'Was kam wann?'},g:{base,cards,v:[125,145,165][r]}});await wait(allIn);
   const got={},pts={};let quick=null;
   on().forEach(p=>{const v=box[p.id];if(!Array.isArray(v))return;const cars=[...base],ok=[];
    cards.forEach((c,k)=>{if(v[k]===undefined||v[k]===null)return ok.push(-1);const at=cars.filter(e=>e[1]<c[1]).length;ok.push(v[k]===at?1:0);cars.splice(at,0,c)});
-   got[p.id]=ok;const n=ok.filter(x=>x===1).length;pts[p.id]=n*2;if(n===cards.length&&(!quick||ftime[p.id]<ftime[quick]))quick=p.id});
-  if(quick)pts[quick]++;Object.entries(pts).forEach(([id,k])=>add(id,k));
+   got[p.id]=ok;const n=ok.filter(x=>x===1).length;pts[p.id]=n;if(n===cards.length&&(!quick||ftime[p.id]<ftime[quick]))quick=p.id});
+  if(quick)pts[quick]+=2;Object.entries(pts).forEach(([id,k])=>add(id,k));
   phase('tell',8000,{g:{base,cards,got},pts});await wait()}
 },
 async scale(){const rn=4;for(let r=0;r<rn;r++){const h=draw('waage',HEAVY),i=HEAVY.indexOf(h),n=h[1]/h[4],max=Math.round(n*Math.exp(rnd(.9,2.4))+4);
@@ -1264,24 +1278,28 @@ function apply(s){const old=S;s.endAt=now()+s.left;if(!old&&role==='guest')try{h
   if(s.ph==='jump')L.p={x:s.g.sx,y:s.g.sy,vx:0,vy:0};
   if(s.ph==='wire'){L.w=[];L.block=0}
   if(s.ph==='told')(s.q.ans[ME]===s.q.c?good:bad)();
-  if((s.ph==='drop'||s.ph==='aim')&&mine())tone(880,.1);
+  if((s.ph==='drop'||s.ph==='aim'||s.ph==='choose')&&mine())tone(880,.1);
   if(s.ph==='tell'&&s.pts)((s.pts[ME]||0)>0?good:bad)();
   if(s.ph==='final')[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*130))}
  ui()}
 
+// The host starts: a short popup asks who picks the disciplines. own = the host's tiles are open
+function how(own){const b=$('howB');b.replaceChildren();$('how').hidden=false;$('howT').textContent=own?'Tipp deine Spiele an':'Wer sucht die Spiele aus?';
+ const start=m=>{$('how').hidden=true;HS.mode=m;if(m==='luck')HS.sel=fiveOf();runGame()};
+ if(!own){for(const[i,n,t,f]of[['👑','Selber wählen','Du suchst alle Spiele aus',()=>how(1)],['🔄','Reihum','Jeder sucht der Reihe nach eins aus',()=>start('turn')],['🎲','Zufall','Fünf Spiele werden ausgelost',()=>start('luck')]]){
+   const q=el('button','way');q.append(el('i','',i),el('span','',n),el('small','',t));q.onclick=()=>{tock();f()};b.append(q)}
+  const c=el('button','plain','Zurück');c.onclick=()=>$('how').hidden=true;b.append(c);return}
+ const k=el('div','pick');ORDER.forEach(d=>{const on=HS.own.includes(d),q=el('button',on?'on':'',ICON[d]+' '+INFO[d][0]);q.setAttribute('aria-pressed',on);q.onclick=()=>{HS.own=on?HS.own.filter(x=>x!==d):[...HS.own,d];tock();how(1)};k.append(q)});
+ const go=el('button','',HS.own.length?`Los geht’s mit ${HS.own.length}`:'Los geht’s'),c=el('button','plain','Zurück');go.disabled=!HS.own.length;go.onclick=()=>{HS.sel=HS.own;start('own')};c.onclick=()=>how();b.append(k,go,c)}
 function show(id){for(const i of['home','lobby','game'])$(i).hidden=i!==id}
 function ui(){const s=S;
  if(s.ph==='lobby'){show('lobby');$('lcode').textContent=s.code;const w=$('who');w.replaceChildren();
   for(let i=0;i<4;i++){const p=s.ps[i],d=el('div',p?'':'empty',p?p.n+(p.id===ME?' (du)':''):'frei');if(p)d.style.background=COL[p.c];w.append(d)}
-  const k=$('pick');k.replaceChildren();ORDER.forEach(d=>{const b=el('button',s.sel.includes(d)?'on':'',ICON[d]+' '+INFO[d][0]);b.setAttribute('aria-pressed',s.sel.includes(d));b.disabled=role!=='host';
-   b.onclick=()=>{HS.own=1;HS.sel=HS.sel.includes(d)?HS.sel.filter(x=>x!==d):[...HS.sel,d];push()};k.append(b)});
-  // Tenth button: draws five new disciplines, and draws again for every new round
-  if(role==='host'){const b=el('button','on dice','🎲 Zufall');b.onclick=()=>{const old=HS.sel.slice().sort().join();do HS.sel=shuffle(ORDER).slice(0,5);while(HS.sel.slice().sort().join()===old);HS.own=0;tock();push()};k.append(b)}
-  $('bStart').hidden=role!=='host';$('bStart').disabled=!s.sel.length;$('bStart').textContent=s.ps.length<2?'Allein üben':'Los geht’s';$('bShare').hidden=s.net!=='ok';
+  $('bStart').hidden=role!=='host';$('bStart').textContent=s.ps.length<2?'Allein üben':'Los geht’s';$('bShare').hidden=s.net!=='ok';
   $('lmsg').textContent=role!=='host'?'Gleich geht es los. '+(s.ps[0]?.n||'')+' startet das Spiel.':s.net==='wait'?'Raum wird geöffnet …':s.net==='fail'?'Mitspieler können hier nicht beitreten: keine Verbindung zur Vermittlung.':'Lass das Spiel auf diesem Handy offen, es leitet die Runde. Zum Einladen reicht auch, den Code zuzurufen.';return}
  show('game');
  const st=$('strip');st.replaceChildren();s.ps.forEach(p=>{const d=el('div',(s.g?.turn===p.id||s.done.includes(p.id)?'act ':'')+(p.on?'':'off'));d.style.background=COL[p.c];d.append(el('span','',p.n),el('span','',p.s));st.append(d)});
- const wide=['vote','intro','spin','table','final'].includes(s.ph);$('panel').hidden=!wide;$('top').hidden=wide;
+ const wide=['vote','choose','intro','spin','table','final'].includes(s.ph);$('panel').hidden=!wide;$('top').hidden=wide;
  if(wide)return panel();
  let q=s.q?.t||'',sub=`${CAT[s.cat]?.[0]||INFO[s.d][0]}, Runde ${s.r} von ${s.rn}`;
  if(s.ph==='ask')sub='Je schneller, desto mehr: 5 bis 1 Punkte';if(s.ph==='told')sub=s.pts?.[ME]?`Richtig nach ${String(s.q.secs[ME]).replace('.',',')} s: +${s.pts[ME]}`:'Leider falsch';
@@ -1300,7 +1318,7 @@ function ui(){const s=S;
    if(s.ph==='told')b.className=i===s.q.c?'ok':my===i?'no':'';else if(my===i)b.className='mine';
    b.onclick=()=>{if(S.ph!=='ask'||L.a!==undefined)return;L.a=i;tock();act('go',i);ui()};a.append(b)})}}
 function panel(){const s=S,p=$('panel');p.replaceChildren();p.classList.toggle('still',!!L.shown);L.shown=1;p.style.background=s.ph==='intro'?INFO[s.d][1]:'#ffd23f';
- if(s.ph==='intro'){const c=el('div','intro');c.append(el('div','big-ico',ICON[s.d]),el('p','step',`Disziplin ${s.di} von ${s.dn}`),el('h2','',INFO[s.d][0]),el('p','',INFO[s.d][2]),el('p','pts',INFO[s.d][3]));p.append(c)}
+ if(s.ph==='intro'){const c=el('div','intro');c.append(el('div','big-ico',ICON[s.d]),el('p','step',`Disziplin ${s.di} von ${s.dn}`+(s.by?', ausgesucht von '+s.by:'')),el('h2','',INFO[s.d][0]),el('p','',INFO[s.d][2]),el('p','pts',INFO[s.d][3]));p.append(c)}
  else if(s.ph==='vote'){const v=L.v??=[],sent=L.a!==undefined,send=()=>{if(L.a===undefined&&S.ph==='vote'){L.a=1;act('go',L.v);ui()}};
   p.append(el('h2','',sent?'Gleich geht’s los':'Eure Themen'),el('p','',sent?'Die anderen wählen noch':`Tipp bis zu drei Themen an, noch ${3-v.length}. Mehr Stimmen, größeres Feld auf dem Rad.`));
   const w=el('div','topics');TOPICS.forEach(c=>{const b=el('button','cat'+(v.includes(c)?' on':''));b.style.background=CAT[c][2];b.append(el('span','ico',CAT[c][1]),el('span','',CAT[c][0]));b.disabled=sent;b.setAttribute('aria-pressed',v.includes(c));
@@ -1308,6 +1326,10 @@ function panel(){const s=S,p=$('panel');p.replaceChildren();p.classList.toggle('
     // Send an unfinished choice shortly before the time is up
     if(!L.tm){const l=L;L.tm=setTimeout(()=>{if(L===l)send()},Math.max(0,S.endAt-now()-600))}ui()};w.append(b)});p.append(w);
   if(!sent&&v.length){const b=el('button','','Fertig');b.onclick=send;p.append(b)}return}
+ else if(s.ph==='choose'){const me=mine(),sent=L.a!==undefined;
+  p.append(el('h2','',me?'Du suchst aus':pname(s.g.turn)+' sucht aus'),el('p','',`Disziplin ${s.di} von ${s.dn}`+(me?': Was spielt ihr als Nächstes?':'')));
+  const w=el('div','topics');s.g.left.forEach(d=>{const b=el('button','cat'+(L.a===d?' on':''));b.style.background='#1c1730';b.append(el('span','ico',ICON[d]),el('span','',INFO[d][0]));b.disabled=!me||sent;
+   b.onclick=()=>{if(L.a!==undefined||S.ph!=='choose')return;L.a=d;tock();act('go',d);ui()};w.append(b)});p.append(w);return}
  else if(s.ph==='spin'){const o=s.g.o,sum=o.reduce((a,q)=>a+q[1],0),run=2900,el0=now()-L.t0,h=el('h2'),say=()=>{h.textContent=CAT[s.cat][1]+' '+CAT[s.cat][0]};let a=0;
   const box=el('div','wheelbox'),w=el('div','wheel');h.style.textAlign='center';
   w.style.background='conic-gradient('+o.map(([c,n])=>{const b=a/sum*360;a+=n;return`${CAT[c][2]} ${b+.8}deg ${a/sum*360-.8}deg,#fff ${a/sum*360-.8}deg ${a/sum*360+.8}deg`}).join()+')';
@@ -1320,7 +1342,7 @@ function panel(){const s=S,p=$('panel');p.replaceChildren();p.classList.toggle('
   p.append(el('h2','',s.ph==='table'?'Zwischenstand':r.length===1?'Geschafft':w.length>1?'Unentschieden':w[0].n+' gewinnt!'));
   r.forEach((q,i)=>{const d=el('div','rank');d.style.background=COL[q.c];const g=s.gain?.[q.id]||0;d.append(el('span','',(r.length>1?['🥇','🥈','🥉','🎈'][r.findIndex(x=>x.s===q.s)]+' ':'')+q.n),el('span','',(g<0?'−':'+')+Math.abs(g)),el('span','big',q.s));p.append(d)});
   if(s.ph==='final'){const box=el('div','confs');p.append(box);for(let i=0;i<26;i++){const c=el('div','conf');c.style.cssText=`left:${(i*37)%100}%;background:${['#d42c39','#1f6fd0','#118a45','#ff8a3d','#fff'][i%5]};animation-delay:${-(i*.53)%3.4}s`;box.append(c)}}
-  if(s.ph==='final'){if(role==='host'){const b=el('button','','Neue Runde');b.onclick=()=>{gen++;phase('lobby',0,{g:null,q:null,sel:HS.own?HS.sel:fiveOf()})};p.append(b)}else p.append(el('p','','Warte auf eine neue Runde …'));return}}
+  if(s.ph==='final'){if(role==='host'){const b=el('button','','Neue Runde');b.onclick=()=>{gen++;phase('lobby',0,{g:null,q:null})};p.append(b)}else p.append(el('p','','Warte auf eine neue Runde …'));return}}
  const did=s.done.includes(ME),b=el('button','',did?`Warte auf die anderen (${s.done.length} von ${s.ps.filter(p=>p.on).length})`:'Bereit');b.disabled=did;b.onclick=()=>{if(S.ph==='intro'&&S.d==='scale')askTilt();act('go',1)};p.append(b)}
 
 /* ---------- Drawing ---------- */
@@ -1453,7 +1475,7 @@ train(t){const g=S.g,A=S.ph==='tell',TY=212;
  hill(196,26,.012,'#a6dba9',1);hill(232,16,.018,'#7fc98c',4);for(let i=0;i<9;i++){const x=(i*61+17)%440-20,y=238+12*Math.sin(i*2);rect(x-2,y,4,12,1,'#7a5230');circ(x,y-5,11,'#3f9c5c');circ(x-3,y-9,7,'#59b374')}
  if(A){ // Solution as a finished timetable board
   const all=[...g.base,...g.cards].sort((a,b)=>a[1]-b[1]),ids=S.ps.filter(p=>g.got[p.id]);cx.save();cx.shadowColor='#0005';cx.shadowBlur=14;cx.shadowOffsetY=5;rect(18,18,354,424,18,'#20283c');cx.restore();text('Fahrplan',195,44,20,'#ffd23f');
-  all.forEach((e,i)=>{const y=92+i*72,k=g.cards.indexOf(e);if(i)line([[56,y-53],[56,y-19]],'#ffd23f',4);circ(56,y,15,'#ffd23f');circ(56,y,8,k<0?'#20283c':'#fff');text(yr(e[1]),84,y-11,20,'#fff','left');cx.font='800 15px Nunito,system-ui,sans-serif';const w=cx.measureText(e[0]).width;text(e[0],84,y+13,Math.min(15,15*272/w),'#cbd4ea','left');
+  all.forEach((e,i)=>{const st=360/all.length,y=56+st/2+i*st,k=g.cards.indexOf(e);if(i)line([[56,y-st+19],[56,y-19]],'#ffd23f',4);circ(56,y,15,'#ffd23f');circ(56,y,8,k<0?'#20283c':'#fff');text(yr(e[1]),84,y-11,20,'#fff','left');cx.font='800 15px Nunito,system-ui,sans-serif';const w=cx.measureText(e[0]).width;text(e[0],84,y+13,Math.min(15,15*272/w),'#cbd4ea','left');
    if(k>=0)ids.forEach((p,j)=>{const x=350-(ids.length-1-j)*28,r=g.got[p.id][k];circ(x,y-12,12,COL[p.c]);text(r===1?'✓':r===0?'✕':'–',x,y-11,14,'#fff')})});
   rect(-400,456,1200,600,0,'#4a5270');results(Object.entries(S.pts||{}).sort((a,b)=>b[1]-a[1]).map(([id])=>[id,`${g.got[id].filter(x=>x===1).length} von ${g.cards.length} richtig, ${plus(id)}`]),HH-16);return}
  rect(-400,300,1200,900,0,grad(300,560,'#c9b390','#a48a63'));
@@ -1563,8 +1585,8 @@ function nodes(){const g=S.g,gap=92+(5-g.n)*20;return[...g.L.map((t,i)=>({i,t,x:
 
 // The time bar shows only where a player can run out of time; in long rounds only for the last stretch (ms).
 // Not while everybody just watches or waits, and not in the parachute jump, where the height is the clock.
-const BAR={vote:20000,ask:15000,drop:6000,aim:14000,sketch:24000,zug:15000,waage:16000,angel:35000,wire:25000,hock:8000};
-let lt=now();function loop(){requestAnimationFrame(loop);const n=now();if(!S||S.ph==='lobby'||!S.d&&S.ph!=='vote'){lt=n;return}
+const BAR={vote:20000,choose:15000,ask:15000,drop:6000,aim:14000,sketch:24000,zug:15000,waage:16000,angel:35000,wire:25000,hock:8000};
+let lt=now();function loop(){requestAnimationFrame(loop);const n=now();if(!S||S.ph==='lobby'||!S.d&&S.ph!=='vote'&&S.ph!=='choose'){lt=n;return}
  L.dt=(n-lt)/1000;lt=n;const left=S.endAt-n,lim=Math.min(BAR[S.ph]||0,L.dur);$('bar').firstChild.style.width=(lim&&left<=lim+50?clamp(left/lim,0,1)*100:0)+'%';
  if(!S.g||!$('panel').hidden)return;
  cx.fillStyle=INFO[S.d][1];cx.fillRect(0,0,cv.width,cv.height);cx.save();cx.translate(ox,oy);cx.scale(sc,sc);PAINT[S.d]((n-L.t0)/1000);cx.restore()}
@@ -1620,7 +1642,7 @@ $('bHost').onclick=()=>{if(role)return;if(!$('name').value.trim()){$('msg').text
 $('bJoin').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(role)return;if(!$('name').value.trim()){$('msg').textContent='Gib erst deinen Namen ein.';$('name').focus();return}
  if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='Der Code hat vier Buchstaben.';return}joinRoom(c)};
 $('bHome').onclick=()=>location.reload();
-$('bStart').onclick=()=>runGame();
+$('bStart').onclick=()=>how();
 $('bShare').onclick=async()=>{const web=location.protocol.startsWith('http'),url=location.href.split('#')[0]+'#'+S.code,data={title:'Fünfkampf',text:'Spiel mit! Raumcode '+S.code};if(web)data.url=url;
  try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.text+(web?' '+url:''));$('lmsg').textContent='Einladung kopiert.'}}catch(e){if(e.name!=='AbortError')$('lmsg').textContent='Teilen geht hier nicht. Sag den anderen einfach den Code.'}};
 if(/^#[A-Za-z]{4}$/.test(location.hash))$('code').value=location.hash.slice(1).toUpperCase();
