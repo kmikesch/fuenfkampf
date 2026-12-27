@@ -51,6 +51,9 @@ ok('quick answers: 5 to 1 points',eq([1,4.5,7,9,14].map(quick),[5,4,3,2,1]));
 {const bad=[];for(const n of[2,3,4])for(const x0 of[-200,-50,30,150]){const T={x:x0,cars:Array.from({length:n},()=>({w:1}))};for(let i=0;i<=n;i++)for(const o of[-60,-26,0,26,60])if(slotAt(T,gapMid(T,i)+o)!==i)bad.push([n,i,o])}
 ok('train: card on a gap counts for that gap',!bad.length,JSON.stringify(bad.slice(0,3)));
 const T={x:0,cars:[{w:1},{w:1}]};ok('train: beside the train is a miss',slotAt(T,0)===-1&&slotAt(T,trainLen(T)+110)===-1)}
-for(const c in EVENTS){const D=EVENTS[c],sp=[[],[],[]],seen=new Set;let bad=0;for(let n=0;n<2000;n++){const used=new Set;SPAN.forEach((m,r)=>{const e=closeEvents(()=>D[Math.floor(Math.random()*D.length)],D,m,used),y=e.map(q=>q[1]).sort((a,b)=>a-b);if(y.length!==7||y.some((v,i)=>i&&v-y[i-1]<2))bad++;e.forEach(q=>seen.add(q[0]));sp[r].push(y[6]-y[0])});if(used.size!==21)bad++}
- ok('train '+c+': 7 different events, no repeats, every round narrow',!bad&&sp.every((v,r)=>v.filter(x=>x>SPAN[r]).length<v.length*.02),D.length+' events, '+seen.size+' used, mean span '+sp.map(v=>Math.round(v.reduce((a,b)=>a+b)/v.length)).join('/')+', max '+sp.map(v=>Math.max(...v)).join('/'))}
+// Per round: number of close pairs, and how far a card is from its nearest car at the moment it is placed
+for(const c in EVENTS){const D=EVENTS[c],sp=[[],[],[]],near=[[],[],[]],seen=new Set;let bad=0,off=0;for(let n=0;n<2000;n++){const used=new Set;MIXED.forEach((m,r)=>{const e=mixedEvents(()=>D[Math.floor(Math.random()*D.length)],D,m,used),y=e.map(q=>q[1]).sort((a,b)=>a-b),g=y.slice(1).map((v,i)=>v-y[i]);
+  if(y.length!==7||Math.min(...g)<3)bad++;if(g.filter(v=>v<=8).length!==m[1]||g.some(v=>v>8&&v<m[0]))off++;
+  for(let k=2;k<7;k++)near[r].push(Math.min(...e.slice(0,k).map(q=>Math.abs(q[1]-e[k][1]))));e.forEach(q=>seen.add(q[0]));sp[r].push(y[6]-y[0])});if(used.size!==21)bad++}
+ ok('train '+c+': 7 different events, no repeats, close and clear gaps mixed',!bad&&off<6000*.03&&seen.size>=D.length*.8,D.length+' events, '+seen.size+' used, off '+off+', mean span '+sp.map(v=>Math.round(v.reduce((a,b)=>a+b)/v.length)).join('/')+', max '+sp.map(v=>Math.max(...v)).join('/')+', safe cards (10+ years) '+near.map(v=>Math.round(100*v.filter(x=>x>=10).length/v.length)+'%').join('/'))}
 process.exit(err?1:0);
