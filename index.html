@@ -2064,7 +2064,7 @@ async outline(){const rn=4;for(let r=0;r<rn;r++){const n=draw('umriss',shapes().
 async train(r0=0,rn=3,len=3){const used=r0&&USED?USED:new Set;USED=used;for(let r=r0;r<r0+len;r++){const ev=closeEvents(()=>draw('zug-'+HS.cat,EVENTS[HS.cat]),EVENTS[HS.cat],SPAN[Math.min(r,2)],used);
   // Two cars are given, the outer ones never both, so that front and back stay possible
   const base=ev.slice(0,2).sort((a,b)=>a[1]-b[1]),cards=ev.slice(2);
-  phase('zug',85000,{r:r+1,rn,q:{t:'Was kam wann?'},g:{base,cards,v:[110,128,145][Math.min(r,2)]}});await wait(allIn);
+  phase('zug',60000,{r:r+1,rn,q:{t:'Was kam wann?'},g:{base,cards,v:[110,128,145][Math.min(r,2)]}});await wait(allIn);
   const got={},pts={};let quick=null;
   on().forEach(p=>{const v=box[p.id];if(!Array.isArray(v))return;const cars=[...base],ok=[];
    cards.forEach((c,k)=>{if(v[k]===undefined||v[k]===null)return ok.push(-1);const at=cars.filter(e=>e[1]<c[1]).length;ok.push(v[k]===at?1:0);cars.splice(at,0,c)});
@@ -2475,7 +2475,7 @@ function nodes(){const g=S.g,gap=92+(5-g.n)*20;return[...g.L.map((t,i)=>({i,t,x:
 
 // The time bar shows only where a player can run out of time; in long rounds only for the last stretch (ms).
 // Not while everybody just watches or waits, and not in the parachute jump, where the height is the clock.
-const BAR={choose:15000,topic:15000,ask:15000,drop:6000,aim:14000,sketch:24000,zug:15000,waage:45000,angel:35000,wire:25000,hock:8000};
+const BAR={choose:15000,topic:15000,ask:15000,drop:6000,aim:14000,sketch:24000,zug:60000,waage:45000,angel:35000,wire:25000,hock:8000};
 let lt=now();function loop(){requestAnimationFrame(loop);const n=now();if(!S||S.ph==='lobby'||!S.d&&S.ph!=='choose'){lt=n;return}
  L.dt=(n-lt)/1000;lt=n;const left=S.endAt-n,lim=Math.min(BAR[S.ph]||0,L.dur);$('bar').firstChild.style.width=(lim&&left<=lim+50?clamp(left/lim,0,1)*100:0)+'%';
  if(!S.g||!$('panel').hidden)return;
