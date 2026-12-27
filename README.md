@@ -1,11 +1,11 @@
 # Fünfkampf
 
-Handyspiel für 2 bis 4 Leute, jeder am eigenen Handy: Wackelturm, Schätz-Curling, Fallschirm-Atlas, Kabelsalat und Wahrheits-Hockey.
+Handyspiel für 2 bis 4 Leute, jeder am eigenen Handy. Neun Disziplinen, fünf davon je Spiel: Wackelturm, Umriss-Zeichner, Schätz-Curling, Zeitzug, Fallschirm-Atlas, Kipp-Waage, Kabelsalat, Antwort-Angeln und Wahrheits-Hockey.
 
 **Spielen:** https://kmikesch.github.io/fuenfkampf/
 
-Einer öffnet einen Raum, die anderen treten mit dem Code bei. Das ganze Spiel steckt in `index.html`. Die Handys verbinden sich direkt (WebRTC), PeerJS vermittelt. Die Turmphysik rechnet planck.js, die Ländergrenzen stammen von Natural Earth (gemeinfrei).
+Einer öffnet einen Raum, die anderen treten mit dem Code bei. Das ganze Spiel steckt in `index.html`. Die Handys verbinden sich direkt (WebRTC), PeerJS vermittelt. Die Turmphysik rechnet planck.js, Ländergrenzen und Umrisse stammen von Natural Earth (gemeinfrei).
 
 **Test:** Ordner mit einem lokalen Webserver öffnen und `tests/vier.html` aufrufen. In der Browser-Konsole: `await setup(); botsOn = true; g(0, "$('bStart').click()")`, danach zeigt `status()` den Verlauf.
 
-Ohne Browser: `node tests/daten-check.js` prüft Fragen und Weltkarte, `node tests/turm-mess.js <planck.min.js>` die Turmphysik.
+Ohne Browser: `node tests/daten-check.js` prüft Fragen, Weltkarte, Umrisse und Skalen, `node tests/turm-mess.js <planck.min.js>` die Turmphysik.

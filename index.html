@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fünfkampf</title>
-<meta name="claude:search" content="Partyspiel fürs Handy für 2 bis 4 Spieler, das Quizfragen mit Geschicklichkeit verbindet. Fünf Disziplinen: Wackelturm, Schätz-Curling, Fallschirm-Atlas, Kabelsalat und Wahrheits-Hockey. Jeder spielt am eigenen Handy und tritt mit einem Raumcode bei.">
+<meta name="claude:search" content="Partyspiel fürs Handy für 2 bis 4 Spieler, das Quizfragen mit Geschicklichkeit verbindet. Neun Disziplinen, fünf je Spiel: Wackelturm, Umriss-Zeichner, Schätz-Curling, Zeitzug, Fallschirm-Atlas, Kipp-Waage, Kabelsalat, Antwort-Angeln und Wahrheits-Hockey. Jeder spielt am eigenen Handy und tritt mit einem Raumcode bei.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fünfkampf"><meta name="theme-color" content="#ffd23f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
@@ -30,7 +30,8 @@ input{font:800 20px Nunito,system-ui,sans-serif;color:var(--ink);background:#fff
 .who div{border-radius:14px;padding:10px 12px;color:#fff;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who .empty{background:none;border:3px dashed #1c173066;color:#1c1730b0}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
-.pick button{min-height:44px;font-size:16px;padding:6px 14px;background:#fff;color:var(--ink);border:3px solid var(--ink)}
+#lobby>*{flex:none}#bStart{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px var(--y)}
+.pick button{min-height:44px;font-size:15px;padding:6px 12px;background:#fff;color:var(--ink);border:3px solid var(--ink)}
 .pick button.on{background:var(--ink);color:#fff}
 #game{height:100%;display:flex;flex-direction:column}
 #top{background:var(--ink);color:#fff;padding:10px 16px 12px;height:92px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:center}
@@ -73,7 +74,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  <div class="codebox"><p>Raumcode</p><p class="big" id="lcode"></p></div>
  <button id="bShare">Einladung teilen</button>
  <div class="who" id="who"></div>
- <p><b>Disziplinen</b></p><div class="pick" id="pick"></div>
+ <p><b>Fünf von neun Disziplinen</b><br>Ausgelost. Tippen ändert die Auswahl.</p><div class="pick" id="pick"></div>
  <button id="bStart">Los geht’s</button>
  <p id="lmsg" role="status"></p>
 </div>
@@ -83,7 +84,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  <div id="stage"><canvas id="cv"></canvas><div id="ans" hidden></div><div id="panel" hidden></div></div>
  <div id="strip"></div>
 </div>
-<div id="lost" hidden>Verbindung verloren. Ich verbinde neu …</div>
+<div id="lost" hidden>Verbindung verloren. Ich verbinde neu …<button id="bHome" hidden>Zum Start</button></div>
 
 <script>
 /* ---------- Question data ---------- */
@@ -117,7 +118,7 @@ Welches Tier ist das größte der Welt?|Blauwal|Elefant|Walhai|Giraffe
 Welches Gas nehmen Pflanzen zum Wachsen auf?|Kohlendioxid|Helium|Methan|Wasserstoff
 Welcher Vogel kann rückwärts fliegen?|Kolibri|Schwalbe|Adler|Spatz
 Welches Tier baut Dämme?|Biber|Dachs|Fischotter|Marder
-Wie heißt das männliche Wildschwein?|Keiler|Bache|Eber|Hirsch
+Wie heißt das männliche Wildschwein?|Keiler|Bache|Rammler|Hirsch
 Welcher Baum trägt Eicheln?|Eiche|Buche|Ahorn|Linde
 Welches Tier ist an Land das schnellste?|Gepard|Löwe|Strauß|Windhund
 Welcher Pilz ist hochgiftig?|Knollenblätterpilz|Steinpilz|Pfifferling|Champignon
@@ -133,7 +134,7 @@ Wie heißt ein weibliches Pferd?|Stute|Hengst|Wallach|Fohlen
 Was fressen Koalas vor allem?|Eukalyptus|Bambus|Gras|Ameisen
 Welches Tier kann seine Farbe wechseln?|Chamäleon|Igel|Dachs|Pinguin
 Welche Blume folgt jung der Sonne?|Sonnenblume|Tulpe|Rose|Krokus
-Welches Tier schläft im Winter?|Igel|Reh|Fuchs|Wildschwein`,
+Welches Tier hält Winterschlaf?|Igel|Reh|Fuchs|Wildschwein`,
 reise:`Wie heißt die Hauptstadt von Kanada?|Ottawa|Toronto|Montreal|Vancouver
 In welcher Stadt steht das Kolosseum?|Rom|Athen|Verona|Neapel
 Welcher Ozean ist der größte?|Pazifik|Atlantik|Indischer Ozean|Arktischer Ozean
@@ -152,7 +153,7 @@ Welche Stadt ist für ihre Gondeln berühmt?|Venedig|Florenz|Pisa|Genua
 An welchem Fluss liegt Köln?|Rhein|Main|Elbe|Donau
 Wie heißt die Hauptstadt von Australien?|Canberra|Sydney|Melbourne|Perth
 Welches Land hat ein Ahornblatt auf der Flagge?|Kanada|Schweiz|Finnland|Irland
-Welche Wüste ist die größte Sandwüste Afrikas?|Sahara|Gobi|Kalahari|Atacama
+Wie heißt die größte Wüste Afrikas?|Sahara|Gobi|Kalahari|Atacama
 In welcher Stadt steht die Freiheitsstatue?|New York|Washington|Boston|Chicago
 Welches Meer liegt zwischen Europa und Afrika?|Mittelmeer|Nordsee|Rotes Meer|Schwarzes Meer
 Welche Insel gehört zu Spanien?|Mallorca|Korsika|Sardinien|Kreta`,
@@ -179,10 +180,10 @@ Wer war der letzte deutsche Kaiser?|Wilhelm II.|Friedrich III.|Wilhelm I.|Franz 
 essen:`Woraus wird Tofu gemacht?|Sojabohnen|Reis|Weizen|Milch
 Welcher Käse gehört auf eine Pizza Margherita?|Mozzarella|Gouda|Feta|Emmentaler
 Was ist die Hauptzutat von Guacamole?|Avocado|Gurke|Erbsen|Paprika
-Aus welchem Land kommt Sushi?|Japan|China|Thailand|Korea
+Welches Land ist für Sushi berühmt?|Japan|China|Thailand|Korea
 Was gibt dem Curry die gelbe Farbe?|Kurkuma|Zimt|Ingwer|Chili
 Woraus macht man Hummus?|Kichererbsen|Linsen|Mais|Kartoffeln
-Welche Nuss steckt in Marzipan?|Mandel|Haselnuss|Walnuss|Erdnuss
+Was steckt in Marzipan?|Mandel|Haselnuss|Walnuss|Erdnuss
 Woraus wird Wein gemacht?|Trauben|Hopfen|Kirschen|Gerste
 Was macht einen Hefeteig locker?|Kohlendioxid|Zucker|Butter|Salz
 Welches Gewürz ist das teuerste der Welt?|Safran|Vanille|Pfeffer|Zimt
@@ -236,7 +237,7 @@ Welche Band sang „Bohemian Rhapsody“?|Queen|ABBA|The Beatles|U2
 Aus welchem Land kommt ABBA?|Schweden|Norwegen|Dänemark|England
 Wie heißt der Hund von Tim aus den Comics?|Struppi|Idefix|Pluto|Snoopy
 Wer schrieb „Die unendliche Geschichte“?|Michael Ende|Otfried Preußler|Cornelia Funke|Janosch`,
-alltag:`Was ist das größte Organ des Menschen?|Haut|Leber|Lunge|Darm
+alltag:`Was ist das schwerste Organ des Menschen?|Haut|Leber|Lunge|Darm
 Welches Vitamin bildet die Haut mit Sonnenlicht?|Vitamin D|Vitamin C|Vitamin A|Vitamin K
 Welcher Knochen ist der längste im Körper?|Oberschenkelknochen|Schienbein|Oberarmknochen|Wadenbein
 Aus welchem Land stammt IKEA?|Schweden|Dänemark|Norwegen|Finnland
@@ -273,7 +274,7 @@ Wie schnell wird ein Gepard?|110|km/h|40|200
 Wie lang wird ein Blauwal höchstens?|33|m|10|60
 Wie viele Tage brütet ein Huhn?|21||5|50
 Wie groß wird eine Giraffe höchstens?|580|cm|200|900
-Wie viele Punkte hat der häufigste Marienkäfer?|7||0|20
+Wie viele Punkte hat der bekannteste Marienkäfer?|7||0|20
 Wie hoch ist der höchste Baum der Welt?|116|m|40|200
 Wie viele Zähne hat ein ausgewachsener Hund?|42||10|70
 Wie viele Arme hat ein Oktopus?|8||2|16
@@ -287,7 +288,7 @@ Wie viele Länder hat Afrika?|54||20|100
 Wie groß ist der Umfang der Erde?|40075|km|10000|80000
 Wie tief ist der Bodensee höchstens?|251|m|50|500
 Wie hoch ist der Burj Khalifa in Dubai?|828|m|300|1200
-Wie lang ist der Nil?|6650|km|2000|10000
+Wie lang ist der Nil etwa?|6650|km|2000|10000
 Wie viele Staaten haben die USA?|50||20|80`,
 zeit:`Wann sank die Titanic?|1912||1880|1940
 Wann fiel die Berliner Mauer?|1989||1960|2010
@@ -343,11 +344,11 @@ Wie viele Buchstaben hat das Alphabet ohne Umlaute?|26||10|45`},a=>[a[0],+a[1],a
 const TF=rows({
 labor:`Diamanten bestehen aus Kohlenstoff|1|Genau wie Bleistiftminen.
 Wasser kocht auf hohen Bergen früher|1|Weil der Luftdruck dort niedriger ist.
-Ein Tag auf der Venus dauert länger als ihr Jahr|1|Sie dreht sich extrem langsam.
+Die Venus dreht sich langsamer um sich selbst als um die Sonne|1|Eine Drehung dauert 243 Tage, ein Umlauf 225.
 Blitze schlagen nie zweimal am selben Ort ein|0|Hohe Türme trifft es viele Male im Jahr.
 Im Weltall hört man Explosionen besonders laut|0|Ohne Luft gibt es dort keinen Schall.
 Licht ist schneller als Schall|1|Fast eine Million Mal so schnell.
-Eis ist schwerer als gleich viel Wasser im Glas|0|Eis hat weniger Dichte, darum schwimmt es.
+Ein Liter Eis wiegt mehr als ein Liter Wasser|0|Eis hat weniger Dichte, darum schwimmt es.
 Die Sonne ist ein Stern|1|Der nächste zur Erde.
 Der Mond leuchtet von selbst|0|Er wirft nur das Licht der Sonne zurück.
 Saturn würde in Wasser schwimmen|1|Seine Dichte ist kleiner als die von Wasser.
@@ -369,7 +370,7 @@ Kamele speichern Wasser in den Höckern|0|Dort sitzt Fett.
 Schnecken können Tausende Zähnchen haben|1|Sie sitzen auf der Raspelzunge.
 Spinnen sind Insekten|0|Sie haben acht Beine, Insekten sechs.
 Giraffen haben mehr Halswirbel als Menschen|0|Beide haben sieben.
-Bienen sterben, wenn sie einen Menschen stechen|1|Der Stachel bleibt in der Haut stecken.
+Honigbienen sterben, wenn sie einen Menschen stechen|1|Der Stachel bleibt in der Haut stecken.
 Regenwürmer werden zu zwei Würmern, wenn man sie teilt|0|Höchstens das Kopfende überlebt.
 Delfine sind Fische|0|Sie sind Säugetiere und atmen Luft.
 Pinguine leben auch in Afrika|1|Der Brillenpinguin lebt in Südafrika und Namibia.`,
@@ -387,7 +388,7 @@ Venedig steht auf Holzpfählen|1|Auf vielen Millionen Stück.
 Die Türkei hat Ankara als Hauptstadt|1|Istanbul ist nur die größte Stadt.
 Portugal grenzt an Frankreich|0|Portugal grenzt nur an Spanien.
 Hawaii ist ein Bundesstaat der USA|1|Seit 1959 der fünfzigste.
-Der Schiefe Turm von Pisa stand anfangs gerade|0|Er kippte schon während des Baus.`,
+Der Turm von Pisa wurde absichtlich schief gebaut|0|Der weiche Boden gab schon beim Bau nach.`,
 zeit:`Napoleon war für seine Zeit sehr klein|0|Er war etwa durchschnittlich groß.
 Wikinger trugen Helme mit Hörnern|0|Das hat vor allem die Oper erfunden.
 Der Hundertjährige Krieg dauerte über 100 Jahre|1|Von 1337 bis 1453.
@@ -401,7 +402,7 @@ Im Mittelalter hielten alle Gelehrten die Erde für flach|0|Die Kugelform war l�
 Die Französische Revolution begann 1789|1|Mit dem Sturm auf die Bastille.
 Julius Caesar war römischer Kaiser|0|Der erste Kaiser war Augustus.
 Kolumbus wollte eigentlich nach Indien|1|Er suchte einen Seeweg nach Asien.
-In der DDR zahlte man mit D-Mark|0|Dort galt die Mark der DDR, bis 1990.
+In der DDR zahlte man 1985 mit der West-Mark|0|Dort galt die Mark der DDR.
 Die ersten Olympischen Spiele fanden in Rom statt|0|Sie fanden in Olympia in Griechenland statt.`,
 essen:`Eine Banane ist botanisch eine Beere|1|Die Erdbeere dagegen ist keine.
 Honig kann Jahrhunderte haltbar sein|1|Er enthält kaum Wasser und ist sauer.
@@ -473,7 +474,7 @@ Forscher und Entdeckung|Newton:Schwerkraft,Curie:Radium,Darwin:Evolution,Einstei
 Stoff und Formel|Wasser:H2O,Kochsalz:NaCl,Ozon:O3,Methan:CH4,Ammoniak:NH3,Rost:Fe2O3`,
 natur:`Tier und Junges|Pferd:Fohlen,Hund:Welpe,Schwein:Ferkel,Schaf:Lamm,Huhn:Küken,Reh:Kitz,Kuh:Kalb,Wildschwein:Frischling
 Tier und Zuhause|Fuchs:Bau,Biene:Stock,Adler:Horst,Biber:Burg,Spinne:Netz,Pferd:Stall,Eichhorn:Kobel
-Baum und Frucht|Eiche:Eichel,Buche:Buchecker,Kiefer:Zapfen,Walnuss:Nuss,Palme:Dattel,Weinstock:Traube,Holunder:Beere
+Pflanze und Frucht|Eiche:Eichel,Buche:Buchecker,Olivenbaum:Olive,Walnuss:Nuss,Palme:Dattel,Weinstock:Traube,Holunder:Beere
 Tier und Laut|Hund:Bellen,Katze:Miauen,Pferd:Wiehern,Wolf:Heulen,Frosch:Quaken,Kuh:Muhen,Schlange:Zischen
 Männchen und Weibchen|Hahn:Henne,Hengst:Stute,Keiler:Bache,Bulle:Kuh,Bock:Ricke,Kater:Katze,Erpel:Ente
 Tier und Gruppe|Frosch:Lurch,Hai:Fisch,Wal:Säugetier,Adler:Vogel,Ameise:Insekt,Schlange:Reptil,Krabbe:Krebstier`,
@@ -484,9 +485,9 @@ Land und Währung|Japan:Yen,Indien:Rupie,Polen:Złoty,Schweden:Krone,Schweiz:Fra
 Sprache und Hallo|Spanisch:Hola,Italienisch:Ciao,Französisch:Salut,Polnisch:Cześć,Schwedisch:Hej,Türkisch:Merhaba,Hawaiisch:Aloha
 Stadt und Fluss|Köln:Rhein,Hamburg:Elbe,London:Themse,Paris:Seine,Rom:Tiber,Berlin:Spree,Kairo:Nil`,
 zeit:`Gott und Aufgabe|Poseidon:Meer,Amor:Liebe,Thor:Donner,Mars:Krieg,Hades:Unterwelt,Bacchus:Wein,Hermes:Botschaften
-Erfinder und Idee|Gutenberg:Buchdruck,Benz:Auto,Edison:Glühlampe,Nobel:Dynamit,Bell:Telefon,Röntgen:Strahlen,Zeppelin:Luftschiff
-Volk und Land heute|Römer:Italien,Inka:Peru,Azteken:Mexiko,Pharaonen:Ägypten,Samurai:Japan,Spartaner:Griechenland
-Person und Land|Napoleon:Frankreich,Kleopatra:Ägypten,Churchill:England,Mandela:Südafrika,Gandhi:Indien,Lincoln:USA,Caesar:Rom
+Bekannt für|Gutenberg:Buchdruck,Benz:Auto,Edison:Glühlampe,Nobel:Dynamit,Bell:Telefon,Röntgen:Strahlen,Zeppelin:Luftschiff
+Volk und Land heute|Römer:Italien,Inka:Peru,Azteken:Mexiko,Kelten:Irland,Wikinger:Norwegen,Spartaner:Griechenland
+Person und Land|Napoleon:Frankreich,Kleopatra:Ägypten,Churchill:England,Mandela:Südafrika,Gandhi:Indien,Lincoln:USA,Mozart:Österreich
 Ereignis und Jahr|Mauerfall:1989,Mondlandung:1969,Titanic:1912,Kolumbus:1492,Mauerbau:1961,Tschernobyl:1986
 Früher und heute|Telegramm:Nachricht,Kutsche:Auto,Schallplatte:Stream,Lexikon:Internet,Feder:Kuli,Kerze:Lampe`,
 essen:`Land und Gericht|Japan:Sushi,Spanien:Paella,Ungarn:Gulasch,Italien:Risotto,Schweiz:Rösti,Mexiko:Tacos,Griechenland:Tsatsiki
@@ -494,29 +495,166 @@ Zutat und Ergebnis|Milch:Käse,Trauben:Wein,Kakao:Schokolade,Kohl:Sauerkraut,Gur
 Stadt und Spezialität|Nürnberg:Lebkuchen,Lübeck:Marzipan,Frankfurt:Grüne Soße,Dresden:Stollen,Wien:Schnitzel,Neapel:Pizza,Berlin:Currywurst
 Käse und Land|Feta:Griechenland,Gouda:Holland,Brie:Frankreich,Mozzarella:Italien,Manchego:Spanien,Cheddar:England,Emmentaler:Schweiz
 Pasta und Form|Spaghetti:Fäden,Farfalle:Schleifen,Fusilli:Spiralen,Lasagne:Platten,Ravioli:Taschen,Penne:Röhren
-Getränk und Grundlage|Bier:Gerste,Wein:Trauben,Cidre:Äpfel,Sake:Reis,Wodka:Kartoffeln,Rum:Zuckerrohr,Met:Honig`,
-sport:`Sport und Gerät|Tennis:Schläger,Hockey:Puck,Fechten:Degen,Billard:Queue,Rudern:Riemen,Turnen:Reck,Biathlon:Gewehr
+Getränk und Grundlage|Bier:Gerste,Wein:Trauben,Cidre:Äpfel,Sake:Reis,Tequila:Agave,Rum:Zuckerrohr,Met:Honig`,
+sport:`Sport und Gerät|Tennis:Schläger,Eishockey:Puck,Fechten:Degen,Billard:Queue,Rudern:Riemen,Turnen:Reck,Biathlon:Gewehr
 Sport und Ort|Boxen:Ring,Schwimmen:Becken,Langlauf:Loipe,Reiten:Parcours,Judo:Matte,Surfen:Welle,Bowling:Bahn
 Sport und Begriff|Fußball:Abseits,Tennis:Ass,Golf:Birdie,Schach:Rochade,Boxen:K. o.,Skat:Grand,Basketball:Dunking
 Sportler und Sport|Federer:Tennis,Messi:Fußball,Bolt:Sprint,Jordan:Basketball,Schumacher:Formel 1,Ali:Boxen,Phelps:Schwimmen
 Spiel und Material|Schach:Figuren,Skat:Karten,Kniffel:Würfel,Puzzle:Teile,Scrabble:Buchstaben,Murmeln:Kugeln,Mikado:Stäbe
 Verein und Stadt|Hertha:Berlin,Schalke:Gelsenkirchen,St. Pauli:Hamburg,Juventus:Turin,Ajax:Amsterdam,Arsenal:London,Real:Madrid`,
 medien:`Buch und Autor|Momo:Ende,Faust:Goethe,Hamlet:Shakespeare,Die Räuber:Schiller,Emil:Kästner,Pippi:Lindgren,Krabat:Preußler
-Figur und Freund|Asterix:Obelix,Batman:Robin,Tom:Jerry,Biene Maja:Willi,Wickie:Halvar,Ernie:Bert,Holmes:Watson
+Figur und Freund|Asterix:Obelix,Batman:Robin,Shrek:Esel,Biene Maja:Willi,Timon:Pumbaa,Ernie:Bert,Holmes:Watson
 Film und Figur|Titanic:Jack,Star Wars:Yoda,Eiskönigin:Elsa,Shrek:Esel,Toy Story:Woody,Matrix:Neo,Dschungelbuch:Balu
 Band und Land|ABBA:Schweden,Beatles:England,U2:Irland,AC/DC:Australien,Rammstein:Deutschland,Nirvana:USA,Daft Punk:Frankreich
 Maler und Werk|Da Vinci:Mona Lisa,Munch:Der Schrei,Picasso:Guernica,Dürer:Feldhase,Monet:Seerosen,Klimt:Der Kuss
 Märchen und Ding|Aschenputtel:Schuh,Rapunzel:Zopf,Frau Holle:Kissen,Rotkäppchen:Korb,Dornröschen:Spindel,Aladdin:Lampe`,
 alltag:`Beruf und Werkzeug|Friseur:Schere,Maurer:Kelle,Maler:Pinsel,Schmied:Amboss,Gärtner:Harke,Koch:Pfanne,Tischler:Hobel
-Zahl und Vieleck|Drei:Dreieck,Vier:Quadrat,Fünf:Pentagon,Sechs:Hexagon,Acht:Oktagon,Keine:Kreis
+Zahl und Vieleck|Drei:Dreieck,Vier:Quadrat,Fünf:Pentagon,Sechs:Hexagon,Acht:Oktagon,Zehn:Dekagon
 Organ und Aufgabe|Herz:Pumpen,Lunge:Atmen,Magen:Verdauen,Niere:Filtern,Ohr:Hören,Auge:Sehen,Gehirn:Denken
 Feiertag und Zeichen|Ostern:Hase,Advent:Kranz,Halloween:Kürbis,Silvester:Rakete,Nikolaus:Stiefel,Fasching:Kostüm
 Farbe und Gegenstand|Gelb:Zitrone,Rot:Feuerwehr,Grün:Gras,Blau:Himmel,Weiß:Schnee,Schwarz:Kohle,Orange:Karotte
 Hochzeit und Jahre|Silber:25,Gold:50,Diamant:60,Holz:5,Rosen:10,Perlen:30
 Gegenteile|Heiß:Kalt,Hell:Dunkel,Laut:Leise,Schnell:Langsam,Schwer:Leicht,Teuer:Billig,Eng:Weit`},a=>a);
 // category: [name, picture, colour]
+// Fishing decks, three per category: task|right ones|wrong ones (6 right and 5 wrong are drawn)
+const FISH=rows({
+labor:`Planeten der Sonne|Merkur,Venus,Mars,Jupiter,Saturn,Uranus,Neptun|Pluto,Sirius,Titan,Mond,Sonne,Orion
+Metalle|Eisen,Kupfer,Gold,Silber,Zink,Blei,Zinn,Nickel|Glas,Schwefel,Holz,Kohle,Quarz,Gummi
+Gase bei Zimmerwärme|Helium,Sauerstoff,Stickstoff,Neon,Argon,Chlor,Methan|Eisen,Schwefel,Brom,Jod,Quecksilber,Silizium`,
+natur:`Vögel|Amsel,Specht,Eule,Pinguin,Strauß,Kolibri,Storch|Fledermaus,Libelle,Maikäfer,Biene,Flughund,Falter
+Säugetiere|Delfin,Wal,Igel,Fledermaus,Biber,Robbe,Maus|Hai,Pinguin,Frosch,Krokodil,Karpfen,Schlange
+Laubbäume|Eiche,Buche,Birke,Ahorn,Linde,Esche,Kastanie|Fichte,Tanne,Kiefer,Eibe,Zeder,Douglasie`,
+reise:`Hauptstädte|Paris,Rom,Madrid,Wien,Berlin,Athen,Lissabon|Mailand,Zürich,München,Barcelona,Istanbul,Sydney
+Länder in der EU|Frankreich,Polen,Italien,Spanien,Irland,Dänemark,Ungarn,Portugal|Norwegen,Schweiz,Island,Türkei,England,Serbien
+Inseln|Kreta,Mallorca,Sylt,Rügen,Island,Sizilien,Malta,Korsika|Florida,Lappland,Tirol,Bretagne,Istrien,Allgäu`,
+zeit:`Bundeskanzler|Adenauer,Brandt,Schmidt,Kohl,Schröder,Merkel,Scholz|Heuss,Weizsäcker,Gauck,Genscher,Rau,Steinmeier
+Was es um 1900 schon gab|Fahrrad,Telefon,Auto,U-Bahn,Foto,Zeitung,Dynamit|Fernseher,Radar,Laser,Internet,Nylon,Computer
+Völker, die es wirklich gab|Römer,Wikinger,Azteken,Inka,Kelten,Maya,Germanen|Jedi,Hobbits,Klingonen,Schlümpfe,Vulkanier,Elfen`,
+essen:`Obst|Apfel,Birne,Kirsche,Mango,Banane,Pflaume,Traube|Karotte,Zwiebel,Kartoffel,Brokkoli,Spinat,Lauch
+Käse|Gouda,Brie,Feta,Emmentaler,Parmesan,Camembert,Mozzarella|Salami,Baguette,Pesto,Nugat,Tofu,Risotto
+Nudelsorten|Spaghetti,Penne,Fusilli,Farfalle,Lasagne,Ravioli,Tagliatelle|Carpaccio,Tiramisu,Pizza,Espresso,Grappa,Bruschetta`,
+sport:`Ballsportarten|Fußball,Handball,Tennis,Golf,Volleyball,Basketball,Rugby|Judo,Rudern,Eishockey,Boxen,Badminton,Fechten
+Deutsche Fußballclubs|Bayern,Dortmund,Schalke,Bremen,HSV,Freiburg,Mainz|Chelsea,Ajax,Juventus,Arsenal,Porto,Real Madrid
+Wintersport|Skispringen,Biathlon,Rodeln,Bob,Curling,Slalom,Eishockey|Surfen,Rudern,Judo,Golf,Segeln,Tennis`,
+medien:`Musikinstrumente|Geige,Flöte,Trompete,Klavier,Harfe,Gitarre,Cello|Tango,Sonate,Oper,Walzer,Ballade,Arie
+Disney-Filme|Dumbo,Bambi,Aladdin,Mulan,Dschungelbuch,Pinocchio,Vaiana|Shrek,Biene Maja,Heidi,Wickie,Asterix,Madagascar
+Figuren aus Harry Potter|Hermine,Ron,Hagrid,Dumbledore,Snape,Draco,Dobby|Gandalf,Frodo,Yoda,Legolas,Momo,Katniss`,
+alltag:`Organe|Herz,Leber,Niere,Lunge,Magen,Milz,Darm|Elle,Speiche,Wade,Ferse,Nagel,Locke
+Knochen|Elle,Speiche,Rippe,Schädel,Becken,Kniescheibe,Steißbein|Bizeps,Sehne,Leber,Zunge,Trizeps,Milz
+Monate mit 31 Tagen|Januar,März,Mai,Juli,August,Oktober,Dezember|April,Juni,September,November,Februar`},
+ q=>[q[0],q[1].split(','),q[2].split(',')]);
+// Events for the train: name|year
+const EVENTS=rows({
+gesch:`Cäsar wird ermordet|-44
+Vesuv verschüttet Pompeji|79
+Karl der Große wird Kaiser|800
+Magna Carta in England|1215
+Kolumbus erreicht Amerika|1492
+Luthers Thesen|1517
+Westfälischer Friede|1648
+USA erklären sich unabhängig|1776
+Sturm auf die Bastille|1789
+Schlacht bei Waterloo|1815
+Deutsches Reich gegründet|1871
+Titanic sinkt|1912
+Erster Weltkrieg beginnt|1914
+Frauen dürfen wählen (D)|1918
+Zweiter Weltkrieg endet|1945
+Bau der Berliner Mauer|1961
+Mondlandung|1969
+Unglück in Tschernobyl|1986
+Fall der Berliner Mauer|1989
+Euro-Bargeld kommt|2002
+Merkel wird Kanzlerin|2005
+Obama wird Präsident|2009
+Unglück in Fukushima|2011
+Corona-Pandemie beginnt|2020`,
+erf:`Gutenbergs Buchdruck|1450
+Fernrohr|1608
+Blitzableiter|1752
+Watts Dampfmaschine|1769
+Heißluftballon|1783
+Laufrad, Urahn des Fahrrads|1817
+Erste Eisenbahn in Deutschland|1835
+Jeans mit Nieten|1873
+Bells Telefon|1876
+Auto von Carl Benz|1886
+Röntgenstrahlen|1895
+Motorflug der Brüder Wright|1903
+Penicillin entdeckt|1928
+Zuses Computer Z3|1941
+Lego-Stein mit Noppen|1958
+Erster Mensch im All|1961
+Erste Herzverpflanzung|1967
+Erstes Handy-Telefonat|1973
+Game Boy|1989
+Erste SMS|1992
+Klonschaf Dolly|1996
+Google|1998
+Wikipedia|2001
+YouTube|2005
+Erstes iPhone|2007
+ChatGPT|2022`,
+pop:`Erste Olympia-Spiele der Neuzeit|1896
+Erste Tour de France|1903
+Micky Maus im Kino|1928
+Erste Fußball-WM|1930
+Schneewittchen von Disney|1937
+Wunder von Bern|1954
+Erster Bond-Film|1962
+Yesterday von den Beatles|1965
+Erster Tatort|1970
+Der weiße Hai im Kino|1975
+Erster Star-Wars-Film|1977
+Pac-Man|1980
+E.T. im Kino|1982
+Becker siegt in Wimbledon|1985
+Jurassic Park im Kino|1993
+Der König der Löwen|1994
+Erster Harry-Potter-Band|1997
+Shrek im Kino|2001
+Findet Nemo|2003
+Sommermärchen, WM in Deutschland|2006
+Avatar im Kino|2009
+Gangnam Style|2012
+Deutschland holt 4. WM-Titel|2014
+Fortnite|2017`},q=>[q[0],+q[1]]);
+// Scale: heavy thing|kg|emoji|light things|kg each|emoji. Typical weights, shown with the result
+const HEAVY=`ein Pferd|500|🐎|Katzen|4.5|🐈
+ein Elefant|5000|🐘|Kühe|700|🐄
+ein Blauwal|150000|🐋|Elefanten|5000|🐘
+ein Auto|1500|🚗|Fahrräder|15|🚲
+ein Mensch|75|🧍|Hühner|2.5|🐔
+ein Löwe|190|🦁|Katzen|4.5|🐈
+ein Fußball|0.43|⚽|Tennisbälle|0.058|🎾
+ein T-Rex|8000|🦖|Menschen|75|🧍
+eine Giraffe|1000|🦒|Kaiserpinguine|30|🐧
+ein leerer Urlaubsflieger|42000|✈️|Autos|1500|🚗
+der Eiffelturm|10100000|🗼|Elefanten|5000|🐘
+ein ICE-Zug|400000|🚄|Autos|1500|🚗
+ein Konzertflügel|480|🎹|Gitarren|2|🎸
+ein Eisbär|450|🐻‍❄️|Schäferhunde|32|🐕
+ein Gorilla|170|🦍|Äpfel|0.18|🍎
+ein Weißer Hai|1100|🦈|Menschen|75|🧍
+eine Katze|4.5|🐈|Mäuse|0.02|🐁
+ein Huhn|2.5|🐔|Eier|0.06|🥚
+ein Nashorn|2300|🦏|Schweine|110|🐖
+ein Motorrad|200|🏍️|Fahrräder|15|🚲
+ein Kürbis|5|🎃|Tomaten|0.1|🍅
+eine Wassermelone|6|🍉|Erdbeeren|0.015|🍓
+ein Traktor|5000|🚜|Schafe|75|🐑
+ein Känguru|60|🦘|Feldhasen|4|🐇
+ein Flusspferd|1800|🦛|Schäferhunde|32|🐕
+ein Kamel|500|🐪|Ziegen|50|🐐
+ein Linienbus|12000|🚌|Pferde|500|🐎
+ein Smartphone|0.19|📱|1-Euro-Münzen|0.0075|🪙
+ein Laib Brot|1|🍞|Brezeln|0.085|🥨
+eine Bowlingkugel|6|🎳|Fußbälle|0.43|⚽`.split('\n').map(l=>{const q=l.split('|');return[q[0],+q[1],q[2],q[3],+q[4],q[5]]});
+// Outlines to draw: Natural Earth 1:50m (public domain), the largest ring first, packed as pairs of digits 0..999
+const OUTLINE='Italien:AcBfAkBkA&BaBDBgBSBXBbBJBZA?BwA9BzBAB%BNB>BRB:BYCGBoCNBkCKBXCcA>CfA4CoA6CvA;C>A+DHBCDMBADEA6DHAuDPAsDgAzDiAVD.AdECAOEKAKEwAJE=AAE;AOFMAlGaA2GDA@GVBHGLBZGTBaGSBqGmB9GbB%GgB8GVBuGJB0F-BuF6B7FUB=FPB;FTB*FEB>FACRFWCrFMC8FEC4FCC)FNDjFiD5GQESGwFWHGF&HzGPIcGOIqGSIpGgIYGtIXG3JdHTJ4HoKKH6KlIFKwIfKmI6KTIvKEIOJ4IKJoICJjH.JYH-JRH>I?IcI*I&I/I;JJJBJeJUJiJ5JdJ%JSJ#I:J=I+KiIzKxIjK@ILK@IFK4ISKsIZKIItKAItJ!ImJ2IgJXIJIqIBIkH8IiHjISHjH=HWH4G.H#HAHzG+HrGzHrGcHCF7G@FtG&FdG7E,GOEyGBEmF9EOFwEDFzEFFlD0E@DmE=DmE1DYEXDTD,DED2C!DvCeDaB/DQB6DXBSD*A!D@A9D+A;DwA.DoAxDrATDYAPDHAdC)AaC5AICwAACiAECaAPCbAgCRAlCDAMBxANBqAcBf|IAK0H4LOHuLtHvL5H3L&HzL+H8MEHvMYHvMnHHMeG6L@GhL=F*LrFyLiFmLiFWLZFPLKFXK*FlK3FxK,F)K3GBK4GDK9GgK;GzK+HEK+HYK5HvK6H;KtIEKvIAK0|C3HkC)H/C4IPC8InCyJpCtJrCOJiCHJ8CBJ&B%J%BwJlBvJLByI)B5I)B5I4BvIxB0IMBgH6BiHhBsHnB7HnB>HdCaHAC2HXCxHfC3Hk~Deutschland:D!MHDhL*DJL,DFL#C=L%C#L2CxL&C1L,C!L+C!L:C0L?ChL=CKMCB8L=B5L)B&LECDKVCcJ*CbJ5B%JtBzJiBRJnBOJeBFJaA.JgA4JCAoI:A0IdAhITAXIGAUH,AaH0ApHpAoHXAaHOAfHEALG%AQGsAAGbAWGMASGCAcF6AcFvAHFGAZE=ApFEA/E.A?E#A-EyBMEhBREKBLECA/EAA*D-A/D5BPD6BdDOBeC0BSCoBXCRBfCECRB@CeCSCZCcCkCfCsCKC5CWC5CmC8B)C)B3DKB8DkB5D)CLEDCRD,CLDsB5DRBwDLBmDLBEDAA>C+BAC,A(DOA5DPAwC.APC-AADLABDnAND+AGD@AKEMAQEWAeEXAqEKA4EhA2EmA&EyA9FBA>FYA+FcBCFYBPFHBcFLBlFgBlF4BuGJBTGjBQG/A5HeA&HoBBH&BUIHBSITB6IgB+IzB:I%C9I8C=IpDSIpDZI.D4JBD-I;ENJGEcJMEyI@FCJLFdJKFrJZFzJiF?JNG3JBGyI;GgI4GbIzGfI8GtH/G,H%HEH7HBHvHHHrHQHdHSHXHdHIHaG,HfGwH7GoHtGhHrGrH,G)IQG5IlHBI@HMJKHVJKHzJpH9J5H/J7IPKEIMKbIHKhIDKkH*KcH7K5HTK?HILLHYLnHTL9HeL%HgL,HdMNHMMEHJL.HCL*G&L.GrL9GpL:GCL@FwMUFbMYFWMXFNMHE5MDEzMcEkMnElMcEaMYESMJEAMAD.MHD!MH~Frankreich:MiKkMnLVMNMUL)L@L.L*L8L!L!LtL2LtL7LhLyLQL5LJLyLCL8K!MKKsMWKuMZKPMgKTMiKk|K%EhKtEyKjEyKeEsKSEwKOE2KVE9J>FLJ#FSJ7FmJqF1JkF*JmGGJdGMJfGUJtGPJyGJJvGBJ9F-KFF/KFGSKWGqKHG1KGG8KfHPKaHfKKHpJ;HrKCH#KUH.KXIEKKIYKMIkKSIwKfI4KvI#K&I7K*I*K2JKK3JTKhJeJ&KAJnKJJSKHJIJ@I+J:I#J!IuJ8ItJ0IVJ7H)JxH3JlHtJoHAJ>G&KZG*K6G=K:G2K.GmK?GlLDGGK;F-LBFzK)FzK5FlK1FgK6FaKwE(KhE7KhE4KwEJKwD-KiDzKlDnKXDKKPDBKHC/KNC+KKC:J/CyJ%CvJ4C6J1C+JoDFITDRIGDMH@DFIJDRHBDjHRDsHuD2H3DvHuDpHQDfHBDJG#DIG5DUG8DMGDC;F@CvF!CaFbCfFJCTE>CZE)CzE-CiE!CIE&B>E!B=E3CDEuB:EoB7EpB9EhB6EeBmEfBgEXBMEWA8EJAfEKAXD=AGD*AeD3ANDrAkDqAaDjADDkADDSAQDKAxDBA/DBBKC,BbC*BrC/B%DSCCDHCbDHCgDOCnDCCtDJC=DHC#C-C!CfCuCCCrB#DEB#DGCCDNCMEBCWEpCGEVCAEZB9E3BtFTBfFeBWFrBFFtAcF(ALGcAAGhAWGtAjGyAnG+AgHBA5HXA#HeBAHwA>H#BGH%BjIJBjIZBRIfBRIaBjIgB0I9B#I=CAJQB>JgCHJwCCJ*CMKCCjKNCfKXCoK0CkK#CtLUC2LUC#K@DIK%D5K6EZK%Eh~Spanien:HhAlHkAuH#A3H6A.H!A=H.A+ICA>IjBGIxBUI.BSJMBgJgBcJ(BgJ-BQKrBgKzB6K-BzLJB7LOB(LfB7L)B*L*B!MGB4MgB7MnB/McB>MiCdMPCvLoC@LWDRKSDpJ/D&KHD=J#EHJTE+I,FpI@GIJNGaJcGhJgGoI2HGIfH!IeH*ImH>IeICH,IEHtIWHHJGHBJJG.JBG8JAGiJMGFJHF!JNFfJIE*JMErJiEXJiEEJqD+J.D!J,D9J@DwKDDPJ)DAJqC=JYC)JUC&JKDBI-C.I.C(JAC6I)CbIqCdIhCUIqB(IsB6ICB#H)CDHmCQHiCWHTCKHUB-G-B=GsCOGYCSGJCEGBB-FuB3FaCJFYCUFMCaE+CPE1ChEjCfD,CYDuC;DADAC+C/C8C2C5C1CkCwCdCGCZCBCiB(CpBZCjBGCrBBCiBHCTA>CJAfCfAcCMArB;AiB:AoB9AiB2AiBlAQBqAZBUAPBTAABCAFA9AdAtA4AtA@AiA?ATBqAAB6ADB>ASCNAWDLASDeAME3AkFwAaGNApGbAgG+AtHRAsHhAl~Großbritannien:EyKOEIKpD+KmDvKRDYKUDiKJDOKAC@KAC7KNCpKACjJ%CoJ4DZJSDpI)DiI8DhIYDQIaC:IlC>IbDWH>D1H7D?H3EFH2EVH%EQHwEXHtEhH7EsH6EhH2EXHjEgHJEZHFEaG+EiG#EmGrEkGmEQGsD+GED)F/D=FxEJFhEZFcD,FdDrFwDfFwDXFoDFFzC&FoC6F6CyFyCpFYCxFYC:EtC-EhC8EWC9EBC&D:DAD:C#D9C(DwC5D%CuD*ClEAClD7CvDsCZD)CbEHCPE5CLE%CDE%CAE5CGEeCSEKCKEICLD9CaDHCoC7CIDFB:DCB)C)B4C&CDCwB:CqCMCTCOCEB>B9CNBwCGBtCCBiCLBJCqBJCYA)CeAwC0AtCuAfCzAKC&AJC.AQDHAJDLAQDxAIEKAAEYAEEUAcENAmDoBADmBMDxBQDjBhDfBsEABdEZBhFKBeFYBoFeB2FNCBE>CvE3DCEGDZEjDVEzDeExDlErDrEdDsEDD%D2D4D(D&EYD.EmD%E2D%FFD?FmElF)F5GZGAG%GtG4G4G?HYG0HJGZHKGyHOG?HoHIH3HOH=G/IZHJIkHQIiHcISH=IXIWIrIcI#IRJkIFJzH/J1H=J*H%J;H2J.HpKBHyKGHyKUHSKgHZKeHkKpHyKsIFKsIEK&H8LAH3LOHqLNHKLgG4LbGRLhF2LSF8LbFvLjFNLmFRLxFML0E-LwE(L0EqLoEbLnEALwD9MOD2MPDbL=C-MIC0MXCsMlClMnCXMdCKMkCIMaCOMTCdMNC7L8DALgDELIDULDDbK%DyK7ESK!E(KAEyKO|ByGwBVG0BVGnBLGiA>GLA%GYA)GfA1GsAUGhAAGGAaF,AQF5AoFxA0FTA!FMA,FRBBFBBhE;B4E>CEFsCEFzB/F7B/F%CNF!CVGACUGHCHF;CIGOCPGPCLGbB>GfB%G0ByGw~Österreich:AAERAND7AADwARDvAeDlA)D5A;D=BJD@BGEPBXEIBfD?BoDqCRDwCfD.CnD/C/D)DFD3DvDkEdDdEgDKE*DaFODTFZDZFfDsF6D4F#DWF8DNFqDJFyC.FyC4FYCUFfCEF(B9GZBsGnBBG%BNG,BJG?BAHCAuHZA8HhA?H:BDIKA/IlA?InA%IyAxI2AsI*AtI=AAJGABJTALJmAFKJAbKZAbK4AwLRAzLfAnLoAoMEA6MNBAMCBoMfCbMnCiMfCqMXC(McDML-DSLuDDLYDSL0DfL5DtLyD!LbD.LdEQLXEaLaEpLhEuLcE*LME+K1FUKtFcKrF0KRFuKAFwJ3F!JaF7I#F(IuGHISGaHFGFF>F/E)F1E3FvEZFCEVE.EfE6EbE1D3E.DXE,C&E:CzFCCgFhCLFhB/FTBtFSBlE=BcE.BAFSAuFCAqE*AIE7ALExAAER~USA (ohne Alaska):K&BPLpBPLsBJL0BJMAApMFAvMQAsMZAyMZA@MfBCMfBJMnBTMUBcMOBaMMBfMHBdMIBYMCBkL!BsL1B!L4B)LxB/L7CGL)CEL&B@L*CHL4CKL3CGLvCLLrCFLoCOLQCQK?CbK?CRK/CgK?CjK=CwK%C&KzC3K7CsKyC0K8C?KsDaKxDIKtC@KmC?KrC:KlC.KtC2KhC8KkC@KfC;KlDFKWC?KZC*KVC:KVDAKmDJKjDOKYDEKnDUKjDXKeDSKkDdKVDWKjDfKrDfKzD3KsDkKuDwKoDtKhDyKeDuKeD0KqDzKqD5KvD2KoD&KZD9KiD)KeD/KYD+KaD.KjD=KTD?KKEPKJEKKIEQJ:EUJ3ErJrEvJsEzJoEwJqE1JjE8JbFCJ1GLJvGrJjGvJmGsJWGZJWGNJTGQJTGHJOGJJHF=JMF*JFF*JIFtI,FXI7FUIqFcIlFPIiFRIWFMIZFKIJFOINFJH;FQH@FPH;FGH/FNH8FMHwFSHlFNHkFUHtFRHvFXHzFUH0FZHuFdH6FmH0FrHmFfHlFpHiFkHcFoHSFlHTFfHIFZHCFfG3FbG2FWG1FcGmFjGqFfGiFcGkFjGdFsGNF2GRFzGGFxGKF3F>F9F.F@F(F=F>GbF/GfFrGSFkF:FEFbE)FYEzFrEgFeEXFID=E#DuE!DtE.C>E.CLEvCNEqBzEuBtEdBdEUBbEOA,ECA-D-AxDrAyDgAmDRAnDMAuDTApDHA3DGAoDEAmDLAeDHAfDDARC)APCxAGCkALCMADB#AKBrAMA*AaA,ALA)AOA7AKA3APA0AKA1AAAWAhAbAkAgAbAsAmAgAlAtAdAxAjAxApArArAeAhAIGfAIGgAAGjAAGpAOG+AQHOAcHZAZHyAeH+AXIxA2I3A#I!A!I&A-I-A-I.A>JKBHJRBuJKB)I@B>JHCHJ,B#J*BwJ:BuKdBtKoBeK&BP~Australien:JVAiJTAsJbA1JjBTJoBWJ1BQJ/BjJ>B;KJCJKOCdKMCuKTC2KUC&KuC=K2DHK@DVLCDaK>DdLKDsLWEALdEDLgD.LrEDLuD@LzEbL;EuMcFQMbFxMnGKMWHFMLHgL:HtL!H#LyIWLiItLcJLLRJRK5JWKgJqKQJrKWJvKVJ3J=JmJ?JeJ&JlJ7JhJ+JaJ#JVJzJbJ6JdJeJuJDJiI6JiIgJVIRJDIQI7H>ImIFInIFIgH6InH(IXH3H@HuIaHaIcHdIUHmIUHpH@H0H#H1HyHwHkHiH&HOH;HBINHDIVG;IUG!ILG,IKG%H:G0H2GqH0GlHpGoHjGEHTF,HUFsHGE,HMEdHbD;HcDhHwDTH,DIH:CrH,CFH:B;IFB9IIBqIWBCIWAtICAtH9A2H&A!H1A!HMAvG9ApGWADFXAEFTAKFgAQFeAHFGANFMANFUARFRAUFZAaFZAZFNAGE2ATD(AXD#AYEBAmD#BHDfBYDhB(DNB?DOChDCC2C0C(CqC9CXC(CNDCB=DQCaDRCMDXCPDYCJDPB?DSB,DYB;DcB-DuB;DlB.DrB9DoB#DlB6DmByDsBsD2BxDwBpD1BlD9BoD4BdD*BRD*BYD>BXD?BJELBOETBDEhBLEzBdEwBuE8BfE.BiE=BpE>BhFHBpFHBhFMBgFABUFLA?FWA-FUA9FfA1FfAvFlAyFvAlFzArF;ArGDAnGCAaF)AVF8AQF%ANG8AoHCAeG=ApHCAnHGAvHKAvHKAnHRAiHbAtHRA5HPA+HCA-HDBIG,BjHXB9HuB-H7CEH?CJIECUIcCfIrCXI5B(I#BnI7BEI!A9I,A5I%AtI-AlI=AHJHABJOAeJVAi~Indien:AAFYATFUAVFHA4FNA@FEBGFKBRFEBEEmA-ElA(EdA)EIAtD@AuD&A=DgBJDsBtDjB9DGCCC/CQCrCfClCiCYC7CDC3B>C4B2DCBoC@BiC9BdC8BUCxBTCwBLCmBECrA.ClA&CuA4CiA0CkAuCeApCkAfCwAbDPAkDtAcEGAAEOABENAJEYAgEuAsElA2EoA/EzBFE2BdEsBiElBaEaBcEmBxEmB.EyB+E(CGFFCLFHCUFiCgFOCyFCDBF#DmF+DlGgD4G7D0G=D7G@D*HQD?HfD=HkEEH)EKH?EGIHENIfEMIlEAIfD&IkDjIzDeI6DhI4DzI9D6I4D#I,D=JLEAJeD:JsD?KGD;KJD7KGD1J/DxJ:DqKZDmKxDKK(DHLPC&LpC;L#C8L:C*L(C:L(DAL=C;MBDFL-DSMSDUMaDZMbDiMLDwMTD&MED5L%D!L4D+LeEJLgEZLOEzLSE9K?FXKzFRK1FyKuF2KtGDKlGMKfGHKaGNKPFeKEFeJ:F4J)FwJ#FzJ6FiJ&FQKCFMKKFEKOE)KWE&KIE4JiE5JNE0JNEcJIESJDEaI>EaI(ELI%ERI7ERIsEFIuENIiEeI#E1IuE4IgE=I4FJIyFfI4FuI#FxI)GYI8GVI4GbI1GHIzGYIpGVIjGZImGHIdF?IkGHIdGSIBGeH/GoH=G7H+G/H4HEH0HDHzHIHdHQHbHJHSHNHQHTHZHSHCHkG7H)GAIeF>IyF8I6FsI6FhI@FWI:FKJBFCJYFLKCFGJ:FDJ?FMKHE,LBE;LDE;LlE5LoEtL&EvL/E8L?EuL=EbMCETMJEPMcD=MnD9MeDsMJDkL+DhL0DpL(DlL0DQK@C+KkCyJtCkJYCgJDCbJBCPI2B@H2CEHoCDHjB?HqB>HmB>HeCDHfB=HcB.HLCAG8B-GjB;GfB-GfCHGVB*GXB/GNB)GNB*GGB>GDB4GCB7GIBzGSB6GdByGrBRG6A?G2AbGBAeF=AmGBA*F-A@F0AzF%AkF9AQFwAJFiAVFYACFiAAFY~Afrika:C0AfDUALD3AGD=AKENAEEgAHE5AAE)AIE>AGE*APE>AdE!ArE&AyFNA!F1A+F8BCGKBJGZBSGoBLGpA-G!A9HbA:HgBAIFBKIhA@IsBAIvBHI=BDJGBdI>B1I#BpI2BWIzBcJSCaJOCcJRCnJhCzJqDRJ5DbJ,D!KND;KqEZKrEfKgEmKoElK4E0K&E1L5EmL(EfL/EhL+E1L:E1L*E2L)E)LbF3KAG:J(HWJ8HpJ,H2J)H:J/IQKFIZKDI4KIJCJ;JZJqJpJbJ5JHJ.JDJ,JMKbJPKaJOK0I5K.I6LJIzLgISL-H!MTHlMdG;McGoMnGYMhGWMdGSMgGSMYGKMOGRMHGPL>F;LnF2LPFsK0FrKcFGJvFGJQFRI#FgItFjIeFXIDFcH/FNHqFYHmFMHmFGHUE4G,EwG3E2G7ErGtE0GqE0GgE9GiE0GeE4GdE1GVE9F;E5F9EvF9EuF2ElFxEmF2EVF0ETF4EQF0ESF5EHF6D@FyEAFpD;FpD?FnD%FdDzFcD2FaDVFgC3FzCmFuCnFrCKFtB6F5BwF2A,FPA7FAA%E?A8E?A1E8AeEqAiElAcEiAiEfAWEiAKEYAPEXALEWALELAdELAPEMANEDAAD/AND7AVDdAODJASC>AJC&AGC*AIC2AXCbAkCPArB:A3B)A%BzBDBtBWBeBdBUBbBCBjA(B)AvCBAWCKAUCTAeCqAbC0Af|LxIxL!JKL6JSLzJML1JaLuJzLQK9K/K-K1K#KqKaKzKGK6J*KzJpK6JWLFJSLGJMLNJILPJLLTJCLUJFLbJALbI(LnI9LnIxLsItLxIx~Südamerika:EGIkEBI%EUJAESJIEbJPEbJYEGJuDtJ3DcJ0DgJ8DbKDDKKHC*KDC,KWC?KbDHKWDKKeC-KeDAKjC)KsC9K&CrK+CiLBCtLPC6LSC7LYC1LcC7LdCjLtCdL8CYL!CSL5COL9CWL#CJL=CNMECHMECWMPCKMOB,MVB(MlB4MmBuMfB3MhB#MXBsMhBlMeBpMWB6MUBqMTBhMbBcMXBkMTBZMVBTMMBoMKBqMQBtMHBkMCBrMIBeMLBVMGBYMABJL.BOL(BaL;BdL,BYL/BVL,BYL*BOL#BYL8BTL3BaL3BYLuBSLzBTLnBXLmBRLlBPLeBgLhBbLZBULeBOLaBVLYBRLWBVLSBTLMBJLLBKLIBCLLBDLOA@LLBKLDBIK?BVK>BYK-BXLBBSLEBbK>BaLJBbK.BmK.BgK)BqK7BiK1BpKYBuKaBoKTBvKMBeKRBYKHBiJ6BcJeBiJbB4I2B8IjB4IJB9H:B6H#B-HYB-G6B@GdB;F%B6FwBIFTA=FIA,E=A.E+A0ElAkD>ATDxACDlAGDgABDMAXC(AVC6APC*AGC9AGCsAPClAMChASCZASCPAiCJAhCDAnCBAnB.AyB(A6BxA2BsA5BkA2BYA6BUAwA?AyA-A2A/A6A)A4A5A%A*A!A6BAAtA@AiBMAUBTAWBSAZBVARBhARB4AAB!ABB%AGB0ANB5AbByAnB5AzB&ApB7AWCCAOB=AICAAECFAOCWATCaAdC1AbC*AkDIAdDAAbDiAZDUAdDWAkDkAqDmAmDxAuDrA6DmA6DqA9D6A6D>A-ECA>D@BLEDBEEJBFEUBOEUBYEXBREmBVEqBRE%BUE6BiE&B3E6B/FBB:FUBqFYBuFfB;FqCCFrCKFXCdFOCwFECzFOCzFdCpFkC6FzC1FvC)F1C4F&CyF*CmGAClGZCwGbC1GfCxGlC2GjC9GpC#GkC=GrC&GrC,G3C#HCC-HXC,H!DVIHDaIPD1IND:IEELH8ElHvE9HnE8HiF2HbF!HZGCHJGbHIGnG?GrG:G1G6GyG5G2GlG3GZG(GGG.F)HKF7HJF%HNF7HXF6H6FtH,FdISFNIfFhIGFXIAFXILFOIUFEIuE#I,EiI/ELI)EDI3EGIk';
 const CAT={labor:['Im Labor','🔬','#6a3fb5'],natur:['Draußen im Grünen','🌳','#1b7a3d'],reise:['Auf Reisen','🧭','#1f6fd0'],zeit:['Zeitreise','⏳','#8a5a3b'],essen:['In der Küche','🍳','#c2410c'],sport:['Sport & Spiel','⚽','#b3173a'],medien:['Kino, Musik, Bücher','🎬','#3b3f8f'],alltag:['Mensch & Alltag','🧠','#0f766e'],
- eu:['Städte in Europa','🏰','#1f6fd0'],welt:['Länder der Welt','🌍','#1b7a3d'],profi:['Länder für Profis','🥇','#8a5a3b']};
+ eu:['Städte in Europa','🏰','#1f6fd0'],welt:['Länder der Welt','🌍','#1b7a3d'],profi:['Länder für Profis','🥇','#8a5a3b'],
+ gesch:['Geschichte','🏛️','#8a5a3b'],erf:['Erfindungen','💡','#1f6fd0'],pop:['Kino, Musik, Sport','🎬','#b3173a']};
 // city: [name, latitude, longitude]
 const CITY=[['Lissabon',38.72,-9.14],['Madrid',40.42,-3.7],['Barcelona',41.39,2.17],['Paris',48.86,2.35],['London',51.51,-.13],['Dublin',53.35,-6.26],['Edinburgh',55.95,-3.19],['Brüssel',50.85,4.35],['Amsterdam',52.37,4.9],['Berlin',52.52,13.4],['München',48.14,11.58],['Hamburg',53.55,9.99],['Kopenhagen',55.68,12.57],['Oslo',59.91,10.75],['Stockholm',59.33,18.07],['Helsinki',60.17,24.94],['Riga',56.95,24.11],['Vilnius',54.69,25.28],['Warschau',52.23,21.01],['Krakau',50.06,19.94],['Prag',50.08,14.44],['Wien',48.21,16.37],['Budapest',47.5,19.04],['Zürich',47.38,8.54],['Mailand',45.46,9.19],['Rom',41.9,12.5],['Neapel',40.85,14.27],['Palermo',38.12,13.36],['Athen',37.98,23.73],['Istanbul',41.01,28.98],['Sofia',42.7,23.32],['Bukarest',44.43,26.1],['Belgrad',44.79,20.45],['Sarajevo',43.86,18.41],['Zagreb',45.81,15.98],['Kiew',50.45,30.52],['Minsk',53.9,27.57],['Marseille',43.3,5.37],['Bergen',60.39,5.32],['Sevilla',37.39,-5.98],['Tirana',41.33,19.82],['Tromsø',69.65,18.96]];
 // Simplified coastlines as longitude,latitude
@@ -535,8 +673,15 @@ tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage. Dann setzt jeder eine
 curl:['Schätz-Curling','#bfe6f7','Jede Antwort ist eine Zahl. Zieh den Finger über die Bahn, bis die Linie deine Zahl zeigt, und lass los. Dein Stein rutscht genau dorthin, wenn kein anderer im Weg liegt. Rempeln ist erlaubt.','Am nächsten dran 6 Punkte, dann weniger'],
 atlas:['Fallschirm-Atlas','#3aa5de','Lande so nah wie möglich an der gesuchten Stadt oder im gesuchten Land. Leg den Finger auf die Karte und zieh in die Richtung, in die du fliegen willst. Achte auf den Wind.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
 cable:['Kabelsalat','#7a35ad','Zieh Kabel zwischen passenden Paaren. Kabel dürfen sich nicht kreuzen und kein fremdes Feld berühren, also auch mal außen herum. Tippen auf ein verbundenes Feld löst das Kabel.','Schnellster 9 Punkte, dann weniger'],
-hockey:['Wahrheits-Hockey','#7ed957','Stimmt die Behauptung? Dann muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat. Zieh deinen Schläger mit dem Finger.','Richtiges Tor plus 4, falsches Tor minus 2']};
-const ORDER=['tower','curl','atlas','cable','hockey'];
+hockey:['Wahrheits-Hockey','#7ed957','Stimmt die Behauptung? Dann muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat. Zieh deinen Schläger mit dem Finger.','Richtiges Tor plus 4, falsches Tor minus 2'],
+outline:['Umriss-Zeichner','#f0b878','Du bekommst ein Land oder einen Kontinent, das jeder kennt. Male den Umriss in einem Strich aufs Papier. Größe und Platz sind egal, es zählt die Form. Neu ansetzen fängt von vorn an.','Bis zu 5 Punkte, je ähnlicher, desto mehr. Beste Zeichnung: 1 extra'],
+train:['Zeitzug','#8fd0f0','Der Zug fährt vorbei, die Wagen sind nach Jahren geordnet, vorn das Älteste. Wisch deine Karte nach oben in die richtige Lücke. Vor den ersten und hinter den letzten Wagen geht auch.','Jede richtige Karte 2 Punkte. Schnellster ohne Fehler: 1 extra'],
+scale:['Kipp-Waage','#ffd58f','Wie viele Katzen wiegen so viel wie ein Pferd? Kipp dein Handy nach rechts, dann kommen welche dazu, nach links werden es weniger. Mit dem Finger ziehen geht auch.','Bis zu 5 Punkte, je genauer, desto mehr. Am nächsten dran: 1 extra'],
+fish:['Antwort-Angeln','#5cc4e4','Alle angeln im selben Teich. Dein Haken folgt dem Finger. Fang die passenden Fische, bevor es ein anderer tut, und weich den falschen aus.','Richtiger Fisch 2 Punkte, falscher minus 1']};
+const ORDER=['tower','outline','curl','train','atlas','scale','cable','fish','hockey'];
+// Five disciplines per game: those not played for the longest time come first
+const playedLast=()=>{try{const u=JSON.parse(store.get('fk-disz'));if(Array.isArray(u))return u}catch{}return shuffle(['tower','curl','atlas','cable','hockey'])};
+const fiveOf=()=>{const u=playedLast();return[...shuffle(ORDER.filter(d=>!u.includes(d))),...u.filter(d=>ORDER.includes(d))].slice(0,5)};
 const COL=['#d42c39','#1f6fd0','#118a45','#b85a00'];
 
 /* ---------- Helpers ---------- */
@@ -553,6 +698,8 @@ if(!ME){ME=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem(KEY
 
 let AC;const tone=(f,d=.12,type='triangle',v=.16,to)=>{if(!AC||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)};
 const good=()=>{tone(660);setTimeout(()=>tone(990,.18),90)},bad=()=>tone(170,.28,'sawtooth',.1,90),tock=()=>tone(240,.07,'square',.08);
+// Back from another app: keep the screen on again and reconnect at once
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!S)return;wake();if(role==='guest'&&now()-lastHost>3000)connect();if(role==='host'&&peer?.disconnected&&!peer.destroyed)try{peer.reconnect()}catch{}});
 addEventListener('pointerdown',()=>{AC??=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();wake()});
 let lock;async function wake(){if(lock||!S||!navigator.wakeLock)return;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch{}}
 for(const e of['gesturestart','dblclick','contextmenu'])addEventListener(e,x=>x.preventDefault());
@@ -573,16 +720,47 @@ const hav=(a,b,c,d)=>{const r=Math.PI/180,h=Math.sin((c-a)*r/2)**2+Math.cos(a*r)
 let LANDS=null;
 function lands(){if(LANDS)return LANDS;const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#%&()*+,-./:;=>?@',N=A.length,H=N>>1,[a,c]=WORLD.split('~'),n=ch=>A.indexOf(ch);
  const arcs=a.split('|').map(s=>{let x=n(s[0])*N+n(s[1]),y=n(s[2])*N+n(s[3]);const o=[[x,y]];for(let i=4;i<s.length;i+=2){x+=n(s[i])-H;y+=n(s[i+1])-H;o.push([x,y])}return o.map(([x,y])=>[x*.2-180,90-y*.2])});
- return LANDS=c.split('|').map(s=>{const k=s.indexOf(':'),rings=s.slice(k+1).split(';').map(r=>r.split(',').flatMap((i,j)=>{i=+i;const p=i<0?[...arcs[~i]].reverse():arcs[i];return j?p.slice(1):p})).map(r=>{ // Rings across the date line run on past 180 degrees instead of jumping back
+ LANDS=c.split('|').map(s=>{const k=s.indexOf(':'),rings=s.slice(k+1).split(';').map(r=>r.split(',').flatMap((i,j)=>{i=+i;const p=i<0?[...arcs[~i]].reverse():arcs[i];return j?p.slice(1):p})).map(r=>{ // Rings across the date line run on past 180 degrees instead of jumping back
    let o=0;const u=r.map((p,i)=>{if(i){const d=p[0]-r[i-1][0];if(d>180)o-=360;else if(d<-180)o+=360}return[p[0]+o,p[1]]}),X=u.map(p=>p[0]),m=(Math.min(...X)+Math.max(...X))/2,k=m>180?-360:m<-180?360:0;return k?u.map(p=>[p[0]+k,p[1]]):u});
   // The largest ring gives the place for the flag and the picture section
   let best=0,box,mid;for(const r of rings){let ar=0,x=0,y=0;r.forEach((p,i)=>{const q=r[(i+1)%r.length],f=p[0]*q[1]-q[0]*p[1];ar+=f;x+=(p[0]+q[0])*f;y+=(p[1]+q[1])*f});if(Math.abs(ar)>best){best=Math.abs(ar);mid=[ux(x/3/ar),uy(y/3/ar)];const X=r.map(p=>ux(p[0])),Y=r.map(p=>uy(p[1]));box=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]}}
-  return{lv:+s[0],n:s.slice(1,k),rings,box,mid}})}
+  return{lv:+s[0],n:s.slice(1,k),rings,box,mid}});
+ const ru=LANDS.find(l=>l.n==='Russland'),k=ru.rings.findIndex(r=>r.every(p=>p[0]>32&&p[0]<37&&p[1]>44&&p[1]<47));if(k>=0)LANDS.find(l=>l.n==='Ukraine').rings.push(...ru.rings.splice(k,1));return LANDS}
 // Distance from a landing point to a country in km, 0 inside it
 function toLand(l,x,y){const lo=x*360/W-180,la=84-y/1.25;let ins=false,d=1e9;
  for(const r of l.rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[c,e]=r[j];if((b>la)!==(e>la)){const q=(c-a)*(la-b)/(e-b)+a;for(const o of[-360,0,360])if(lo+o<q)ins=!ins}
   const k=Math.max(1,Math.ceil(Math.max(Math.abs(a-c),Math.abs(b-e))));for(let z=0;z<k;z++)d=Math.min(d,hav(la,lo,b+(e-b)*z/k,a+(c-a)*z/k))}
  return ins?0:Math.max(1,Math.round(d))}
+
+/* ---------- Outline drawing: compare shapes regardless of place and size ---------- */
+let SHAPES=null;
+// 100 = identical, 50 = no better than a plain circle, so that round countries are not a gift
+const DISK=[...Array(40)].map((_,i)=>[Math.cos(i*Math.PI/20)*.565,Math.sin(i*Math.PI/20)*.565]);
+function like(q,m){const v=iou(q,m),c=iou(DISK,m);return Math.round(v>c?50+50*(v-c)/(1-c):50*v/c)}
+const GN=120,GS=1.8; // raster of 120 x 120 cells over -1.8..1.8, where the shape's area is 1
+function fillGrid(p){const m=new Uint8Array(GN*GN);for(let r=0;r<GN;r++){const y=((r+.5)/GN*2-1)*GS,xs=[];
+  for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a[1]>y!==b[1]>y)xs.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+  xs.sort((a,b)=>a-b);for(let k=0;k+1<xs.length;k+=2){const a=Math.max(0,Math.ceil((xs[k]/GS+1)/2*GN-.5)),b=Math.min(GN-1,Math.floor((xs[k+1]/GS+1)/2*GN-.5));for(let c=a;c<=b;c++)m[r*GN+c]=1}}return m}
+// Moves the centre of gravity to 0,0 and scales the area to 1
+function norm(p){const X=p.map(q=>q[0]),Y=p.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),h=Math.max(x1-x0,y1-y0)/2;if(!(h>8))return null;
+ const z=1.7/h,mx=(x0+x1)/2,my=(y0+y1)/2,g=fillGrid(p.map(q=>[(q[0]-mx)*z,(q[1]-my)*z]));let n=0,sx=0,sy=0;g.forEach((v,i)=>{if(v){n++;sx+=i%GN;sy+=i/GN|0}});if(n<150)return null;
+ const c=2*GS/GN,k=z/Math.sqrt(n*c*c),cx=mx+((sx/n+.5)*c-GS)/z,cy=my+((sy/n+.5)*c-GS)/z,f=q=>[(q[0]-cx)*k,(q[1]-cy)*k];return{f,q:p.map(f)}}
+function iou(a,b){const A=fillGrid(a),B=fillGrid(b);let n=0,u=0;for(let i=0;i<A.length;i++){n+=A[i]&B[i];u+=A[i]|B[i]}return u?n/u:0}
+function shapes(){if(SHAPES)return SHAPES;const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#%&()*+,-./:;=>?@',N=A.length;
+ return SHAPES=OUTLINE.split('~').map(s=>{const k=s.indexOf(':'),rings=s.slice(k+1).split('|').map(q=>{const r=[];for(let i=0;i<q.length;i+=4)r.push([A.indexOf(q[i])*N+A.indexOf(q[i+1]),A.indexOf(q[i+2])*N+A.indexOf(q[i+3])]);return r}).sort((a,b)=>b.length-a.length);
+  const z=norm(rings[0]);return{n:s.slice(0,k),m:z.q,rings:rings.map(r=>r.map(z.f))}})}
+
+/* ---------- Fishing: every phone works out the fish from the time ---------- */
+let POND=null,FH={};
+const fishT=()=>S.ph==='angel'?35-(S.endAt-now())/1000:(now()-L.t0)/1000+35;
+function fishAt(i,t){const[,l,k,d]=S.g.f[i],[v,o]=S.g.lanes[l],w=560,x=((o+k*280+v*t)%w+w)%w-85;return{x:d>0?x:W-x,y:178+l*62+Math.sin(t*1.3+i*2)*5,d}}
+const boatX=i=>W*(i+.5)/S.ps.length;
+
+/* ---------- Scale: tilting the phone pours things in or out ---------- */
+let tilt=null;
+function askTilt(){const D=window.DeviceOrientationEvent;if(!D||askTilt.on)return;const go=()=>{askTilt.on=1;addEventListener('deviceorientation',e=>{if(typeof e.gamma==='number')tilt=clamp(e.gamma,-60,60)})};
+ if(D.requestPermission)D.requestPermission().then(r=>{if(r==='granted')go()}).catch(()=>{});else go()}
+const countOf=(u,max)=>{const n=Math.exp(u*Math.log(max)),s=n<20?1:n<100?1:n<1000?5:n<10000?50:500;return clamp(Math.round(n/s)*s,1,max)};
 
 /* ---------- Network: star topology, the host's phone runs the rules ---------- */
 let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
@@ -595,9 +773,9 @@ const tx=(c,m)=>{try{if(c&&c.open)c.send(m)}catch{}};
 function newPlayer(id,n){const used=HS.ps.map(p=>p.c),c=[0,1,2,3].find(i=>!used.includes(i));HS.ps.push({id,n:String(n||'Gast').slice(0,12),c,s:0,on:true})}
 async function hostRoom(){
  role='host';roomCode=[...Array(4)].map(()=>'ABCDEFGHKLMNPRSTUVWXYZ'[Math.random()*22|0]).join('');
- HS={ph:'lobby',code:roomCode,net:'wait',ps:[],sel:[...ORDER],pk:0,done:[],dl:now(),host:ME};newPlayer(ME,myName());push();
+ HS={ph:'lobby',code:roomCode,net:'wait',ps:[],sel:fiveOf(),pk:0,done:[],dl:now(),host:ME};newPlayer(ME,myName());push();
  try{await loadPeer();peer=new Peer(PRE+roomCode);
-  peer.on('open',()=>{HS.net='ok';push()});
+  peer.on('open',()=>{HS.net='ok';push();wake()});
   peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)try{peer.reconnect()}catch{}},1500));
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();hostRoom()}else if(HS.net!=='ok'){HS.net='fail';push()}});
   peer.on('connection',c=>{let id=null;
@@ -614,21 +792,22 @@ function drop(id){const p=HS.ps.find(p=>p.id===id);if(!p||!p.on)return;
  if(HS.ph==='lobby'){HS.ps=HS.ps.filter(q=>q!==p);conns.delete(id)}else p.on=false;push()}
 setInterval(()=>{
  if(role==='host'){conns.forEach(c=>tx(c,{t:'p'}));HS.ps.forEach(p=>{if(p.id!==ME&&p.on&&now()-seen[p.id]>9000)drop(p.id)})}
- if(role==='guest'&&S){tx(hostConn,{t:'p'});const gone=now()-lastHost>7000;$('lost').hidden=!gone;if(gone&&now()-tryAt>6000)connect()}
+ if(role==='guest'&&S){tx(hostConn,{t:'p'});const gone=now()-lastHost>7000;$('lost').hidden=!gone;$('bHome').hidden=now()-lastHost<30000;if(gone&&now()-tryAt>6000)connect()}
 },2000);
 
 setInterval(()=>{if(role==='guest'&&S?.d==='hockey')tx(fastConn,{t:'q',c:now()})},400);
-let tryAt=0;
+let tryAt=0,joinT=0,joinErr='';
 async function joinRoom(code){role='guest';roomCode=code;$('msg').textContent='Verbinde …';
  try{await loadPeer()}catch{$('msg').textContent='Keine Internetverbindung.';role=null;return}
- connect();setTimeout(()=>{if(!S&&role==='guest'){$('msg').textContent='Raum nicht gefunden. Stimmt der Code?';role=null;peer?.destroy()}},12000)}
+ joinErr='';connect();clearTimeout(joinT);joinT=setTimeout(()=>noJoin(joinErr||'Der Raum antwortet nicht. Geht am besten alle ins selbe WLAN und versucht es noch einmal.'),12000)}
+function noJoin(t){if(S||role!=='guest')return;clearTimeout(joinT);$('msg').textContent=t;role=null;peer?.destroy()}
 function connect(){tryAt=now();peer?.destroy();const me=peer=new Peer();
  me.on('open',()=>{const c=me.connect(PRE+roomCode,{reliable:true,serialization:'json'});hostConn=c;
   c.on('open',()=>{c.send({t:'hi',id:ME,n:myName()});
    const q=fastConn=me.connect(PRE+roomCode,{label:'fast',reliable:false,serialization:'json',metadata:{id:ME}});
    q.on('data',m=>{if(m.t==='f')onFrame(m.f);else if(m.t==='q')rtt+=(clamp((now()-m.c)/1000,.01,.5)-rtt)*.3})});
-  c.on('data',m=>{lastHost=now();if(m.t==='s')apply(m.s);else if(m.t==='r')onRec(m);else if(m.t==='f')onFrame(m.f);else if(m.t==='full')$('msg').textContent='Der Raum ist schon voll.'})});
- me.on('error',e=>{if(!S&&e.type==='peer-unavailable'){$('msg').textContent='Raum nicht gefunden. Stimmt der Code?';role=null}})}
+  c.on('data',m=>{lastHost=now();if(m.t==='s')apply(m.s);else if(m.t==='r')onRec(m);else if(m.t==='f')onFrame(m.f);else if(m.t==='full')noJoin('Der Raum ist schon voll.')})});
+ me.on('error',e=>{if(e.type==='peer-unavailable')noJoin('Raum nicht gefunden. Stimmt der Code?')})}
 // Player input: handled directly on the host, sent over the wire otherwise
 function act(k,v){const m={t:'i',k,v,pk:S.pk};role==='host'?input(ME,m):tx((k==='mal'||k==='hit')&&fastConn?.open?fastConn:hostConn,m)}
 
@@ -687,7 +866,7 @@ function walls(p,bounce){
 // Every phone moves the puck only with its own mallet and reports the hit. Nobody plays against the network delay that way.
 function hockeyStep(h,dt){const p=h.p;h.now=null;
  for(const m of h.m){const ox=m.x,oy=m.y;
-  if(m.tx!==undefined){const dx=inX(m.tx)-m.x,dy=inY(m.ty)-m.y,d=Math.hypot(dx,dy),mv=Math.min(1,m.soft?1-Math.exp(-m.soft*dt):1,d?2600*dt/d:1);m.x+=dx*mv;m.y+=dy*mv}
+  if(m.tx!==undefined&&!h.frozen){const dx=inX(m.tx)-m.x,dy=inY(m.ty)-m.y,d=Math.hypot(dx,dy),mv=Math.min(1,m.soft?1-Math.exp(-m.soft*dt):1,d?2600*dt/d:1);m.x+=dx*mv;m.y+=dy*mv}
   if(h.frozen){const dx=m.x-195,dy=m.y-280,d=Math.hypot(dx,dy)||1;if(d<74){m.x=195+dx/d*74;m.y=280+dy/d*74}}
   m.ox=ox;m.oy=oy}
  for(const m of h.m){const k=.25;m.vx+=((m.x-m.ox)/dt-m.vx)*k;m.vy+=((m.y-m.oy)/dt-m.vy)*k;const v=Math.hypot(m.vx,m.vy);if(v>900){m.vx*=900/v;m.vy*=900/v}}
@@ -703,7 +882,8 @@ function hockeyStep(h,dt){const p=h.p;h.now=null;
 
 /* ---------- Hockey on a guest's phone: predict locally, correct gently ---------- */
 let HK=null,HKt=0,GH=null,rtt=.08,fastConn=null,seq=0;
-function onFrame(f){if(!Array.isArray(f)||S?.d!=='hockey'||!S.g?.m||(F&&f[0]<=F[0]))return;F=f;const ids=S.g.m;
+function onFrame(f){if(Array.isArray(f)&&S?.d==='fish'&&S.g?.m){if(F&&f[0]<=F[0])return;F=f;S.g.m.forEach((id,i)=>FH[id]=[f[1+2*i],f[2+2*i]]);return}
+ if(!Array.isArray(f)||S?.d!=='hockey'||!S.g?.m||(F&&f[0]<=F[0]))return;F=f;const ids=S.g.m;
  if(!GH||GH.m.length!==ids.length)GH={p:{x:f[1],y:f[2],vx:0,vy:0},m:ids.map((m,i)=>({id:m.id,x:f[5+2*i],y:f[6+2*i],vx:0,vy:0,soft:m.id===ME?0:45})),ex:0,ey:0,own:-1e9,hit:null};
  ids.forEach((m,i)=>{if(m.id!==ME||!L.my){GH.m[i].tx=f[5+2*i];GH.m[i].ty=f[6+2*i]}});
  // Right after an own hit the host does not know about it yet, so its older puck is ignored
@@ -720,12 +900,13 @@ function hockeyView(dt){
 
 /* ---------- Host: rules ---------- */
 function push(){const s={...HS,left:HS.dl-now()};delete s.dl;const j=JSON.stringify(s);conns.forEach(c=>tx(c,{t:'s',s}));apply(JSON.parse(j))}
-function fast(a){const f=a.map(v=>Math.round(v*10)/10);conns.forEach((c,id)=>{const q=fasts.get(id);tx(q?.open?q:c,{t:'f',f})})}
+function fast(a){const f=a.map(v=>Math.round(v*10)/10);conns.forEach((c,id)=>{const q=fasts.get(id);tx(q?.open?q:c,{t:'f',f})});if(HS.d==='fish')onFrame(f)}
 function input(id,m){
  if(m.k==='mal'){const q=Array.isArray(m.v)&&HK?.m.find(q=>q.id===id);if(q){q.tx=fin(m.v[0],195);q.ty=fin(m.v[1],280)}return}
  if(m.pk!==HS.pk)return;
  if(m.k==='hit'){const v=m.v;if(HS.ph!=='hock'||!HK||!Array.isArray(v)||v.length!==5||!v.every(x=>typeof x==='number'&&isFinite(x))||!HS.ps.some(p=>p.id===id))return;
   const f=Math.min(1,660/(Math.hypot(v[2],v[3])||1)),q={x:clamp(v[0],15,375),y:clamp(v[1],29,531),vx:v[2]*f,vy:v[3]*f};ahead(q,clamp(v[4],0,.15));Object.assign(HK.p,q);HK.hit=id;return}
+ if(m.k==='catch'){const g=HS.g,i=m.v,p=HS.ps.find(p=>p.id===id);if(HS.ph!=='angel'||!POND||!p||!Number.isInteger(i)||!g.f[i]||g.c[i])return;g.c[i]=[id,POND[i]?1:0];const k=POND[i]?2:-1;const s0=p.s;add(id,k);HS.pts[id]=(HS.pts[id]||0)+p.s-s0;push();return}
  if(m.k==='prog'){if(HS.g?.p){HS.g.p[id]=clamp(fin(m.v,0)|0,0,HS.g.n);push()}return}
  if(m.k!=='go'||box[id]!==undefined||!HS.ps.some(p=>p.id===id))return;
  box[id]=m.v??1;ftime[id]=now();HS.done.push(id);push()}
@@ -740,7 +921,7 @@ function simulate(step){const g=gen;return new Promise((ok,no)=>{let last=now(),
  HKt=t-acc*1000;if(frame&&(t-sent>14||r)){sent=t;fast(frame())}
  if(r||t>=HS.dl){clearInterval(iv);ok(r||'time')}},12)})}
 // One player picks one of three categories
-async function pickCat(i){const ps=on(),turn=ps[(HS.first+i)%ps.length].id,opts=HS.d==='atlas'?['eu','welt','profi']:shuffle(Object.keys(MC).filter(c=>!HS.usedCats.includes(c))).slice(0,3);
+async function pickCat(i){const ps=on(),turn=ps[(HS.first+i)%ps.length].id,opts=HS.d==='atlas'?['eu','welt','profi']:HS.d==='train'?['gesch','erf','pop']:shuffle(Object.keys(MC).filter(c=>!HS.usedCats.includes(c))).slice(0,3);
  phase('pick',15000,{g:{turn,opts}});await wait(()=>box[turn]!==undefined||!isOn(turn));
  HS.cat=opts[clamp(fin(box[turn],Math.random()*3)|0,0,2)];HS.usedCats.push(HS.cat)}
 let frame=null;
@@ -751,7 +932,7 @@ const add=(id,k)=>{const p=HS.ps.find(p=>p.id===id);if(p)p.s=Math.max(0,p.s+k)};
 const nameOf=id=>HS.ps.find(p=>p.id===id)?.n||'';
 // Draw a card nobody on this phone has seen recently
 function draw(deck,arr){let u=[];try{u=JSON.parse(store.get('fk-'+deck)||'[]')}catch{}
- let free=arr.map((_,i)=>i).filter(i=>!u.includes(i));if(!free.length){u=u.slice(-4);free=arr.map((_,i)=>i).filter(i=>!u.includes(i))}
+ let free=arr.map((_,i)=>i).filter(i=>!u.includes(i));if(!free.length){u=u.slice(-Math.min(4,arr.length>>1));free=arr.map((_,i)=>i).filter(i=>!u.includes(i))}
  const i=free[Math.random()*free.length|0];u.push(i);store.set('fk-'+deck,JSON.stringify(u));return arr[i]}
 // list: [[id, value]] with small values best. Ties share the better place.
 function rankPoints(list,f){const n=on().length,pts=(n<=2?[3,1]:[3,2,1,0]).map(p=>p*f),res={};list.sort((a,b)=>a[1]-b[1]);let place=0;
@@ -759,16 +940,21 @@ function rankPoints(list,f){const n=on().length,pts=(n<=2?[3,1]:[3,2,1,0]).map(p
 const rotate=(a,k)=>a.map((_,i)=>a[(i+k)%a.length]);
 
 async function runGame(){gen++;HS.ps=HS.ps.filter(p=>p.on);HS.ps.forEach(p=>p.s=0);
- try{let list=ORDER.filter(d=>HS.sel.includes(d));if(list.includes('tower'))try{await loadPlanck()}catch{if(list.length>1)list=list.filter(d=>d!=='tower')}HS.dn=list.length;HS.usedCats=[];HS.first=Math.random()*4|0;
+ try{let list=shuffle(ORDER.filter(d=>HS.sel.includes(d)));if(list.includes('tower'))try{await loadPlanck()}catch{if(list.length>1)list=list.filter(d=>d!=='tower')}store.set('fk-disz',JSON.stringify([...playedLast().filter(d=>!list.includes(d)),...list]));HS.dn=list.length;HS.usedCats=[];HS.first=Math.random()*4|0;
   for(let i=0;i<list.length;i++){HS.d=list[i];HS.di=i+1;HS.g=null;HS.q=null;
    phase('intro',25000);await wait(allIn);
    const before=Object.fromEntries(HS.ps.map(p=>[p.id,p.s]));
-   await pickCat(i);await DISC[HS.d]();
+   if(HS.d==='outline'||HS.d==='scale')HS.cat=null;else await pickCat(i);await DISC[HS.d]();
    HS.gain=Object.fromEntries(HS.ps.map(p=>[p.id,p.s-(before[p.id]||0)]));
    if(i<list.length-1){phase('table',20000);await wait(allIn)}}
   phase('final',9e8);
  }catch(e){if(e!=='stop')throw e}}
 
+// Shift the curling scale by chance so that the middle of the lane is no safe guess
+function span([,a,u,lo,hi]){const f=rnd(.15,.85),w=hi-lo;
+ if(lo!==0){const st=w%20?1:w/20,l=Math.round((a-f*w)/st)*st;if(l>=0||lo<0)return[l,l+w]}
+ const q=a/Math.max(f,.2)/4;let best=1;for(let e=1;e<1e10;e*=10)for(const k of[1,1.5,2,2.5,3,4,5,6,8]){const v=k*e;if(Number.isInteger(v)&&4*v>a*1.1&&Math.abs(Math.log(v/q))<Math.abs(Math.log(best/q))||4*best<=a*1.1)best=v}
+ return u==='%'&&4*best>100?[0,100]:[0,4*best]}
 const DISC={
 async tower(){const n=on().length,rn=n<=2?5:n===3?4:3,g=HS.g={b:[{x:195,y:505,a:0,w:170,t:170,c:-1}],nb:null,turn:null};
  for(let r=0;r<rn;r++){const [t,...o]=draw('mc-'+HS.cat,MC[HS.cat]),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;g.tb=null;
@@ -784,20 +970,21 @@ async tower(){const n=on().length,rn=n<=2?5:n===3?4:3,g=HS.g={b:[{x:195,y:505,a:
   for(let i=0;i<order.length;i++){const p=order[i],{k,v,nb,tb}=pre;if(!isOn(p.id)){pre=prep(order[i+1]);continue}
    const table=await tb;g.turn=p.id;g.cr={k,v};g.tb=table;
    phase('drop',16000);await wait(()=>box[p.id]!==undefined||!isOn(p.id));
-   const late=box[p.id]===undefined,slot=late?Math.random()*SLOTS|0:clamp(fin(box[p.id],0)|0,0,SLOTS-1);
+   if(box[p.id]===undefined){pre=prep(order[i+1]);continue} // too slow or gone: no block, no penalty
+   const slot=clamp(fin(box[p.id],0)|0,0,SLOTS-1);
    const a=aim(g.b,slot,v),res=towerSim(g.b,nb,a,true),ok=!res.fell.at(-1),down=res.fell.slice(0,-1).filter(Boolean).length;
    if(down)add(p.id,-Math.min(3,down));else if(ok)add(p.id,1);
    g.nb={...nb,slot};g.fell=res.fell;g.tb=null;g.dur=res.dur;sendRec(res.rec);
    HS.ph='fell';HS.pk++;HS.dl=now()+(a.T+res.dur+(down?1.5:.8))*1000;HS.done=[];box={};
-   HS.note=(late?'Zu langsam. ':'')+(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+Math.min(3,down):!ok?p.n+' setzt daneben':p.n+(a.perfect?' setzt perfekt':' setzt sicher'));
+   HS.note=(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+Math.min(3,down):!ok?p.n+' setzt daneben':p.n+(a.perfect?' setzt perfekt':' setzt sicher'));
    push();
    // Clear fallen blocks and let the rest of the tower settle; it stays in play
    let left=res.b.filter((_,j)=>!res.fell[j]);
    if(res.fell.includes(true))for(let z=0;z<6;z++){const q=towerSim(left);left=q.b.filter((_,j)=>!q.fell[j]);if(!q.fell.includes(true))break}
    const old=g.b;g.b=left;pre=prep(order[i+1]);g.b=old;await wait();g.b=left;g.nb=null}}
 },
-async curl(){const rn=3;for(let r=0;r<rn;r++){const [t,a,u,lo,hi]=draw('num-'+HS.cat,NUM[HS.cat]),y=430-(a-lo)/(hi-lo)*380,g=HS.g={st:[],lo,hi,u,turn:null};
-  const order=rotate(on(),r),q=on().length<=2?[...order,...order]:order;
+async curl(){const rn=3;for(let r=0;r<rn;r++){const card=draw('num-'+HS.cat,NUM[HS.cat]),[t,a,u]=card,[lo,hi]=span(card),y=430-(a-lo)/(hi-lo)*380,g=HS.g={st:[],lo,hi,u,turn:null};
+  const order=rotate(on(),r+HS.first),q=on().length<=2?[...order,...order]:order;
   for(const p of q){if(!isOn(p.id))continue;g.turn=p.id;
    phase('aim',14000,{r:r+1,rn,q:{t}});await wait(()=>box[p.id]!==undefined||!isOn(p.id));
    const v=box[p.id];if(!Array.isArray(v))continue;
@@ -820,6 +1007,41 @@ async atlas(){const rn=4,world=HS.cat!=='eu',pool=world?lands().map((l,i)=>[l.n,
   const near=Math.min(...Object.values(got).map(l=>l[2])),lim=world?[0,400,1000,2000,4000]:[50,150,300,600,1200];
   Object.entries(got).forEach(([id,l])=>{const i=lim.findIndex(d=>l[2]<=d);pts[id]=(i<0?0:5-i)+(Object.keys(got).length>1&&l[2]===near?1:0);add(id,pts[id])});
   phase('tell',6500,{g:{w:world?1:0,i:la,x,y,land:got},pts});await wait()}
+},
+async outline(){const rn=3;for(let r=0;r<rn;r++){const n=draw('umriss',shapes().map(s=>s.n)),i=shapes().findIndex(s=>s.n===n),me=shapes()[i].m;
+  phase('sketch',24000,{r:r+1,rn,q:{t:n},g:{i}});await wait(allIn);
+  const got={},pts={};on().forEach(p=>{const v=box[p.id];if(!Array.isArray(v)||v.length<16||v.length>200||!v.every(x=>typeof x==='number'&&isFinite(x)&&Math.abs(x)<2000))return;
+   const q=[];for(let k=0;k+1<v.length;k+=2)q.push([v[k],v[k+1]]);const z=norm(q);if(z)got[p.id]=[like(z.q,me),z.q.map(p=>p.map(v=>Math.round(v*1000)))]});
+  const best=Math.max(...Object.values(got).map(g=>g[0]));
+  Object.entries(got).forEach(([id,[c]])=>{pts[id]=(c>=80?5:c>=72?4:c>=64?3:c>=55?2:c>=40?1:0)+(Object.keys(got).length>1&&c===best&&c>=40?1:0);add(id,pts[id])});
+  phase('tell',8000,{g:{i,got},pts});await wait()}
+},
+async train(){const rn=3;for(let r=0;r<rn;r++){const ev=[];for(let k=0;k<60&&ev.length<5;k++){const e=draw('zug-'+HS.cat,EVENTS[HS.cat]);if(ev.every(f=>Math.abs(f[1]-e[1])>2))ev.push(e)}
+  // Two cars are given, the outer ones never both, so that front and back stay possible
+  const base=ev.slice(0,2).sort((a,b)=>a[1]-b[1]),cards=ev.slice(2);
+  phase('zug',50000,{r:r+1,rn,q:{t:'Was kam wann?'},g:{base,cards,v:[125,145,165][r]}});await wait(allIn);
+  const got={},pts={};let quick=null;
+  on().forEach(p=>{const v=box[p.id];if(!Array.isArray(v))return;const cars=[...base],ok=[];
+   cards.forEach((c,k)=>{if(v[k]===undefined||v[k]===null)return ok.push(-1);const at=cars.filter(e=>e[1]<c[1]).length;ok.push(v[k]===at?1:0);cars.splice(at,0,c)});
+   got[p.id]=ok;const n=ok.filter(x=>x===1).length;pts[p.id]=n*2;if(n===cards.length&&(!quick||ftime[p.id]<ftime[quick]))quick=p.id});
+  if(quick)pts[quick]++;Object.entries(pts).forEach(([id,k])=>add(id,k));
+  phase('tell',8000,{g:{base,cards,got},pts});await wait()}
+},
+async scale(){const rn=4;for(let r=0;r<rn;r++){const h=draw('waage',HEAVY),i=HEAVY.indexOf(h),n=h[1]/h[4],max=Math.round(n*Math.exp(rnd(.9,2.4))+4);
+  phase('waage',16000,{r:r+1,rn,q:{t:`Wie viele ${h[3]} wiegen so viel wie ${h[0]}?`},g:{i,max}});await wait(allIn);
+  const got={},pts={};on().forEach(p=>{const v=box[p.id];if(typeof v==='number'&&v>=1&&v<=max)got[p.id]=Math.round(v)});
+  const f=v=>Math.max(v/n,n/v),best=Math.min(...Object.values(got).map(f));
+  Object.entries(got).forEach(([id,v])=>{const k=f(v),j=[1.12,1.25,1.5,2,3].findIndex(l=>k<=l);pts[id]=(j<0?0:5-j)+(Object.keys(got).length>1&&k===best&&j>=0?1:0);add(id,pts[id])});
+  phase('tell',7000,{g:{i,max,got},pts});await wait()}
+},
+async fish(){const rn=3;for(let r=0;r<rn;r++){const [t,yes,no]=draw('fisch-'+HS.cat,FISH[HS.cat]),y=shuffle(yes).slice(0,6),all=shuffle([...y,...shuffle(no).slice(0,5)]),dir=Math.random()<.5?1:-1;
+  // Two fish share a lane at the same speed; hook positions of all players go out with every tick
+  const f=all.map((w,i)=>{const l=i%6;return[w,l,Math.floor(i/6),i%6%2?dir:-dir]}),lanes=[0,1,2,3,4,5].map(()=>[Math.round(rnd(30,58)+r*6),Math.round(rnd(0,560))]);
+  POND=all.map(w=>y.includes(w));HK={m:on().map(p=>({id:p.id,tx:-1,ty:-1}))};
+  const m=HK.m;phase('angel',35000,{r:r+1,rn,q:{t},g:{f,lanes,c:{},m:m.map(q=>q.id)},pts:{}});
+  await wait(()=>{fast([++seq,...m.flatMap(q=>[q.tx,q.ty])]);return POND.every((k,i)=>!k||HS.g.c[i])});
+  const c=HS.g.c,pts=HS.pts;HK=null;await new Promise(ok=>setTimeout(ok,HS.dl>now()?900:0));if(HS.ph!=='angel')throw'stop';
+  phase('tell',7000,{g:{f,lanes,c,ok:POND.map(Number)},pts});POND=null;await wait()}
 },
 async cable(){const rn=2;for(let r=0;r<rn;r++){const [t,list]=draw('pairs-'+HS.cat,PAIRS[HS.cat]),n=4+r,ps=shuffle(list.split(',').map(s=>s.split(':'))).slice(0,n);
   let right=shuffle(ps.map((_,i)=>i));while(right.every((v,i)=>v===i))right=shuffle(right);
@@ -851,9 +1073,9 @@ const mine=()=>S.g?.turn===ME;
 
 let REC=[];
 function onRec(m){if(m.n)REC=[];else REC[m.i]=(REC[m.i]||[]).concat(m.a)}
-function apply(s){const old=S;s.endAt=now()+s.left;S=s;lastHost=now();
+function apply(s){const old=S;s.endAt=now()+s.left;if(!old&&role==='guest')try{history.replaceState(null,'','#'+s.code)}catch{}S=s;lastHost=now();
  if(s.pk!==lastPk){lastPk=s.pk;const keep=s.d==='hockey'&&old?.ph==='read'&&s.ph==='hock'?{d:L.d,c:L.c,my:L.my}:{};L={t0:now(),dur:s.left,...keep};
-  if(s.ph==='read'){GH=F=null}
+  if(s.ph==='read'){GH=F=null}if(s.ph==='angel'){F=null;FH={}}
   if(s.ph==='fell'&&old?.ph==='drop'&&fallAt){L.fa=fallAt;L.x0=dropX}fallAt=0;
   if(s.ph==='jump')L.p={x:s.g.sx,y:s.g.sy,vx:0,vy:0};
   if(s.ph==='wire'){L.w=[];L.block=0}
@@ -868,9 +1090,9 @@ function ui(){const s=S;
  if(s.ph==='lobby'){show('lobby');$('lcode').textContent=s.code;const w=$('who');w.replaceChildren();
   for(let i=0;i<4;i++){const p=s.ps[i],d=el('div',p?'':'empty',p?p.n+(p.id===ME?' (du)':''):'frei');if(p)d.style.background=COL[p.c];w.append(d)}
   const k=$('pick');k.replaceChildren();ORDER.forEach(d=>{const b=el('button',s.sel.includes(d)?'on':'',INFO[d][0]);b.setAttribute('aria-pressed',s.sel.includes(d));b.disabled=role!=='host';
-   b.onclick=()=>{HS.sel=HS.sel.includes(d)?HS.sel.filter(x=>x!==d):[...HS.sel,d];push()};k.append(b)});
+   b.onclick=()=>{HS.own=1;HS.sel=HS.sel.includes(d)?HS.sel.filter(x=>x!==d):[...HS.sel,d];push()};k.append(b)});
   $('bStart').hidden=role!=='host';$('bStart').disabled=!s.sel.length;$('bStart').textContent=s.ps.length<2?'Allein üben':'Los geht’s';$('bShare').hidden=s.net!=='ok';
-  $('lmsg').textContent=role!=='host'?'Gleich geht es los. '+(s.ps[0]?.n||'')+' startet das Spiel.':s.net==='wait'?'Raum wird geöffnet …':s.net==='fail'?'Mitspieler können hier nicht beitreten: keine Verbindung zur Vermittlung.':'Lass dieses Handy während des Spiels an, es leitet die Runde.';return}
+  $('lmsg').textContent=role!=='host'?'Gleich geht es los. '+(s.ps[0]?.n||'')+' startet das Spiel.':s.net==='wait'?'Raum wird geöffnet …':s.net==='fail'?'Mitspieler können hier nicht beitreten: keine Verbindung zur Vermittlung.':'Lass das Spiel auf diesem Handy offen, es leitet die Runde. Zum Einladen reicht auch, den Code zuzurufen.';return}
  show('game');
  const st=$('strip');st.replaceChildren();s.ps.forEach(p=>{const d=el('div',(s.g?.turn===p.id||s.done.includes(p.id)?'act ':'')+(p.on?'':'off'));d.style.background=COL[p.c];d.append(el('span','',p.n),el('span','',p.s));st.append(d)});
  const wide=['intro','pick','table','final'].includes(s.ph);$('panel').hidden=!wide;$('top').hidden=wide;
@@ -879,9 +1101,13 @@ function ui(){const s=S;
  if(s.ph==='ask')sub='Schnell sein: bis 5 s 3 Punkte, bis 10 s 2, dann 1';if(s.ph==='told')sub=s.pts?.[ME]?'Richtig: +'+s.pts[ME]:'Leider falsch';
  if(s.d==='tower'&&(s.ph==='drop'||s.ph==='fell')){q=s.note||(mine()?'Du bist dran: Tippe zum Loslassen':pname(s.g.turn)+' ist dran');if(s.ph==='drop')sub=s.g.cr.k?'Falsche Antwort, krummer Stein':'Richtige Antwort, gerader Stein'}
  if(s.d==='curl'){if(s.ph==='tell')sub='Richtig ist: '+s.q.a;else sub=mine()&&s.ph==='aim'?'Du bist dran: Linie auf deine Zahl ziehen, loslassen':pname(s.g.turn)+(s.ph==='aim'?' zielt':' schießt')}
- if(s.d==='atlas'){q=(s.g.w?'Lande im Land: ':'Lande in ')+q;if(s.ph==='tell'){const l=s.g.land[ME],n=s.pts?.[ME]||0;sub=l?(l[2]?`${fmt(l[2])} km daneben`:'Genau im Land')+`: +${n}`:'Nicht gelandet'}}
+ if(s.d==='atlas'){q=(s.g.w?'Lande hier: ':'Lande in ')+q;if(s.ph==='tell'){const l=s.g.land[ME],n=s.pts?.[ME]||0;sub=l?(l[2]?`${fmt(l[2])} km daneben`:'Genau im Land')+`: +${n}`:'Nicht gelandet'}}
+ if(s.d==='outline'){q='Zeichne: '+q;sub=s.ph==='tell'?(s.g.got[ME]?`${s.g.got[ME][0]} % getroffen: +${s.pts?.[ME]||0}`:'Nichts abgegeben'):`Runde ${s.r} von ${s.rn}`}
+ if(s.d==='train'){if(s.ph==='tell')sub='So fährt der Zug richtig'}
+ if(s.d==='scale'&&s.ph==='tell')sub=s.g.got[ME]?'Du: '+fmt(s.g.got[ME])+', das gibt +'+(s.pts?.[ME]||0):'Nichts abgegeben';
+ if(s.d==='fish'){q='Angle: '+q;if(s.ph==='tell')sub='Die Kreise zeigen, wer ihn hatte'}
  if(s.d==='cable'&&s.ph==='tell')sub='Runde vorbei';
- if(s.d==='hockey'){if(s.ph==='tell'){q=s.note||q;sub=s.q.a}else sub=s.ph==='read'?'Oben: Stimmt. Unten: Quatsch. Gleich geht es los':'Oben: Stimmt. Unten: Quatsch'}
+ if(s.d==='hockey'){if(s.ph==='tell')sub=s.q.a;else sub=s.ph==='read'?'Oben: Stimmt. Unten: Quatsch. Gleich geht es los':'Oben: Stimmt. Unten: Quatsch'}
  $('q').textContent=q;$('sub').textContent=sub;
  const a=$('ans'),ask=s.ph==='ask'||s.ph==='told';a.hidden=!ask;
  if(ask){a.replaceChildren();s.q.o.forEach((o,i)=>{const b=el('button','',o);const my=s.ph==='told'?s.q.ans[ME]:L.a;
@@ -894,8 +1120,8 @@ function panel(){const s=S,p=$('panel');p.replaceChildren();p.style.background=s
  else{const r=[...s.ps].sort((a,b)=>b.s-a.s),w=r.filter(p=>p.s===r[0].s);
   p.append(el('h2','',s.ph==='table'?'Zwischenstand':r.length===1?'Geschafft':w.length>1?'Unentschieden':w[0].n+' gewinnt!'));
   r.forEach(q=>{const d=el('div','rank');d.style.background=COL[q.c];const g=s.gain?.[q.id]||0;d.append(el('span','',q.n),el('span','',(g<0?'−':'+')+Math.abs(g)),el('span','big',q.s));p.append(d)});
-  if(s.ph==='final'){if(role==='host'){const b=el('button','','Neue Runde');b.onclick=()=>{gen++;phase('lobby',0,{g:null,q:null})};p.append(b)}else p.append(el('p','','Warte auf eine neue Runde …'));return}}
- const did=s.done.includes(ME),b=el('button','',did?`Warte auf die anderen (${s.done.length} von ${s.ps.filter(p=>p.on).length})`:'Bereit');b.disabled=did;b.onclick=()=>act('go',1);p.append(b)}
+  if(s.ph==='final'){if(role==='host'){const b=el('button','','Neue Runde');b.onclick=()=>{gen++;phase('lobby',0,{g:null,q:null,sel:HS.own?HS.sel:fiveOf()})};p.append(b)}else p.append(el('p','','Warte auf eine neue Runde …'));return}}
+ const did=s.done.includes(ME),b=el('button','',did?`Warte auf die anderen (${s.done.length} von ${s.ps.filter(p=>p.on).length})`:'Bereit');b.disabled=did;b.onclick=()=>{if(S.ph==='intro'&&S.d==='scale')askTilt();act('go',1)};p.append(b)}
 
 /* ---------- Drawing ---------- */
 const rect=(x,y,w,h,r,f)=>{cx.fillStyle=f;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()};
@@ -906,6 +1132,23 @@ const line=(pts,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap=cx.lineJoin='r
 const dark=c=>{const n=parseInt(c.slice(1),16);return`rgb(${(n>>16)*.72|0},${(n>>8&255)*.72|0},${(n&255)*.72|0})`};
 // The block hangs from the crane and swings; it starts at the far left or right
 const theta=()=>S.g.cr.v*(now()-L.t0)/1000+(S.pk%2?1:-1)*Math.PI/2,slotNow=()=>((Math.round(theta()/(2*Math.PI)*SLOTS)%SLOTS)+SLOTS)%SLOTS;
+
+const grad=(y0,y1,...c)=>{const g=cx.createLinearGradient(0,y0,0,y1);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));return g};
+const poly=(p,f)=>{cx.fillStyle=f;cx.beginPath();p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill()};
+const emo=(e,x,y,s,flip)=>{cx.save();cx.translate(x,y);if(flip)cx.scale(-1,1);cx.font=s+'px "Apple Color Emoji","Noto Color Emoji",system-ui';cx.fillStyle='#000';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(e,0,s*.06);cx.restore()};
+// Text on up to three lines inside a width; shrinks if one word is too long
+function wrapText(t,x,y,w,size,f,gap=1.12){cx.font=`800 ${size}px Nunito,system-ui,sans-serif`;const L=[];let l='';for(const p of t.split(' ')){const n=l?l+' '+p:p;if(l&&cx.measureText(n).width>w){L.push(l);l=p}else l=n}L.push(l);
+ const m=Math.max(...L.map(l=>cx.measureText(l).width)),s=m>w?size*w/m:size;L.forEach((l,i)=>text(l,x,y+(i-(L.length-1)/2)*size*gap,s,f))}
+const BTN=[95,506,200,46],inBtn=p=>p[0]>BTN[0]&&p[0]<BTN[0]+BTN[2]&&p[1]>BTN[1]-6&&p[1]<BTN[1]+BTN[3]+8;
+const button=(t,on)=>{const[x,y,w,h]=BTN;rect(x,y+4,w,h,16,'#0004');rect(x,y,w,h,16,on?'#1c1730':'#8c8797');text(t,x+w/2,y+h/2+1,19,'#fff')};
+// Result lines of all players at the bottom, best first
+const results=(rows,y=HH-22)=>rows.forEach(([id,t],i)=>tag(`${pname(id)}: ${t}`,195,y-(rows.length-1-i)*28,col(id)));
+const plus=id=>{const k=S.pts?.[id]||0;return(k<0?'−':'+')+Math.abs(k)};
+const yr=y=>y<0?-y+' v. Chr.':String(y);
+const kg=k=>k>=1000?(k/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+' t':k>=1?k.toLocaleString('de-DE',{maximumFractionDigits:1})+' kg':(k*1000).toLocaleString('de-DE',{maximumFractionDigits:1})+' g';
+const card=(e,x,y,k)=>{cx.save();cx.translate(x,y);cx.scale(k,k);cx.save();cx.shadowColor='#0006';cx.shadowBlur=12;cx.shadowOffsetY=5;rect(-74,-46,148,92,12,'#fffaf0');cx.restore();rect(-74,-46,148,24,12,'#ffd23f');rect(-74,-32,148,10,0,'#ffd23f');text('Wann war das?',0,-33,13,'#1c1730');wrapText(e[0],0,12,132,17,'#1c1730');cx.restore()};
+// Send the drawing with at most 90 points
+function sendShape(){if(L.sent||!(L.pts?.length>9))return;L.sent=1;const p=L.pts,n=Math.min(90,p.length),v=[];for(let i=0;i<n;i++){const q=p[Math.floor(i*p.length/n)];v.push(Math.round(q[0]),Math.round(q[1]))}act('go',v);tock()}
 
 const PAINT={
 tower(t){const g=S.g,B=520,fell=S.ph==='fell'&&g.nb,cam1=camOf(g.b),cr=g.cr;
@@ -944,6 +1187,7 @@ curl(t){const g=S.g,val=y=>g.lo+(430-y)/380*(g.hi-g.lo),A=S.ph==='tell';
  if(!L.st){L.st=g.st.map(s=>({...s}));L.acc=0}if(S.ph==='slide'){L.acc=Math.min(.25,L.acc+L.dt);while(L.acc>=1/120){L.acc-=1/120;curlStep(L.st,1/120)}}
  L.st.forEach(s=>stone(s.x,s.y,COL[s.c]));
  if(A)g.st.forEach((s,i)=>tag(fmt(s.val),s.x,s.y+(s.y>400?-28:28),COL[s.c]));
+ if(S.ph==='aim'&&mine()&&L.d&&!L.aim&&S.endAt-now()<350&&Math.hypot(L.d[0]-L.c[0],L.d[1]-L.c[1])>10){const p=aimAt(L.c);if(p){L.aim=p;act('go',p)}}
  if(S.ph==='aim'){const p=mine()&&(L.aim||L.d&&aimAt(L.c));
   if(p){line([[195,490],p],'#1c173040',6);line([[38,p[1]],[372,p[1]]],col(ME),4);cx.globalAlpha=.45;stone(p[0],p[1],col(ME));cx.globalAlpha=1;
    const l=fmt(val(p[1]))+(g.u?' '+g.u:'');cx.font='800 24px Nunito,system-ui,sans-serif';const w=cx.measureText(l).width+24,hi=p[1]<72,x=hi?(p[0]<205?368-w:112):clamp(p[0]-w/2,112,368-w),y=hi?p[1]:p[1]-46;rect(x,y-20,w,40,14,col(ME));text(l,x+w/2,y+1,24,'#fff')}
@@ -978,8 +1222,118 @@ atlas(t){const g=S.g,T=g.w?12:10,ft=t-2.5,h=clamp(1-ft/T,0,1);cx.lineJoin='round
   line([[fx,fy],[fx,fy-34]],'#1c1730',4);cx.fillStyle='#d42c39';cx.beginPath();cx.moveTo(fx+1,fy-36);cx.lineTo(fx+26,fy-27);cx.lineTo(fx+1,fy-18);cx.fill();tag(S.q.t,fx,fy>70?fy-52:fy+24,'#1c1730');
   ls.sort((a,b)=>a[1][2]-b[1][2]).forEach(([id,l],i)=>tag(`${pname(id)}: ${l[2]?fmt(l[2])+' km':'im Land'}  +${S.pts?.[id]||0}`,300,HH-26-(ls.length-1-i)*30,COL[l[3]]))}},
 
+outline(t){const g=S.g,sh=shapes()[g.i],A=S.ph==='tell';
+ // Wooden desk with a sheet of squared paper
+ rect(-400,-400,1200,1500,0,grad(0,HH,'#d99a5b','#b87537'));for(let i=-3;i<12;i++){line([[-400,i*62+20],[800,i*62+20]],'#8f562355',2);line([[-400,i*62+48+6*Math.sin(i*3)],[800,i*62+40]],'#ffffff14',3)}
+ cx.save();cx.shadowColor='#0006';cx.shadowBlur=16;cx.shadowOffsetY=6;rect(16,12,358,480,6,'#fffdf6');cx.restore();
+ cx.save();cx.beginPath();cx.rect(16,12,358,480);cx.clip();for(let i=0;i<20;i++){line([[16+i*20,12],[16+i*20,492]],'#cfe3f2',1);line([[16,12+i*26],[374,12+i*26]],'#cfe3f2',1)}cx.restore();
+ cx.save();cx.translate(195,12);cx.rotate(-.04);rect(-44,-11,88,24,2,'#ffe48ac0');cx.restore();
+ if(!A){const p=L.pts,done=L.sent,c=col(ME);
+  if(p?.length>1){if(L.path===null||done){cx.globalAlpha=.16;poly(p,c);cx.globalAlpha=1;line([...p,p[0]],c,5)}
+   else{line(p,c,5);cx.setLineDash([3,9]);line([p.at(-1),p[0]],c+'80',3);cx.setLineDash([])}}
+  if(!p&&!done){cx.globalAlpha=.75+.25*Math.sin(t*4);text('Male den Umriss in einem Strich',195,232,18,'#5c6b7a');cx.globalAlpha=1;text('Größe und Platz sind egal, die Form zählt',195,258,14,'#5c6b7a')}
+  if(L.d&&L.path){const[x,y]=L.path.at(-1);cx.save();cx.translate(x,y);cx.rotate(.6);poly([[0,0],[-6,-15],[6,-15]],'#f1cf9d');poly([[0,0],[-2.4,-6],[2.4,-6]],c);rect(-6,-73,12,58,1,'#ffc21a');rect(-2,-73,4,58,0,'#e09a00');rect(-6,-80,12,8,0,'#c9ced6');rect(-6,-90,12,11,4,'#f08aa0');cx.restore()}
+  if(done)tag('Abgegeben',195,528,'#118a45');else button('Fertig',p?.length>9);
+  if(p&&!done&&S.endAt-now()<600)sendShape();return}
+ // Solution: the real shape grows onto the sheet, the drawings lie on top of it
+ const R=sh.rings.flat(),X=R.map(p=>p[0]),Y=R.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=Math.min(300/(x1-x0),330/(y1-y0)),e=1-Math.exp(-5*t),f=p=>[195+(p[0]-(x0+x1)/2)*k*e,205+(p[1]-(y0+y1)/2)*k*e];
+ cx.save();cx.shadowColor='#0004';cx.shadowBlur=8;cx.shadowOffsetY=4;sh.rings.forEach(r=>poly(r.map(f),'#74cf8d'));cx.restore();sh.rings.forEach(r=>{const q=r.map(f);poly(q,grad(60,380,'#8fe0a3','#4fb673'));line([...q,q[0]],'#1f6b3d',2.5)});
+ const l=Object.entries(g.got).sort((a,b)=>b[1][0]-a[1][0]);cx.globalAlpha=clamp(t*2-.6,0,1);l.forEach(([id,[,q]])=>{const p=q.map(p=>f([p[0]/1000,p[1]/1000]));line([...p,p[0]],'#ffffffc0',6);line([...p,p[0]],col(id),3.5)});cx.globalAlpha=1;
+ if(l.length)results(l.map(([id,[c]])=>[id,`${c} % getroffen, ${plus(id)}`]),474);else tag('Keiner hat gezeichnet',195,474,'#1c1730')},
+
+train(t){const g=S.g,A=S.ph==='tell',CW=122,GAP=26,TY=212;
+ rect(-400,-400,1200,1500,0,grad(-60,330,'#5bb8ec','#d9f1fb'));circ(322,52,40,'#fff6c440');circ(322,52,27,'#ffe98a');
+ for(const[x,y,k]of[[40,60,1],[210,96,.8],[420,40,1.1]]){const X=((x-t*6*k)%520+520)%520-70;for(const[a,b,r]of[[0,0,15],[20,-9,20],[44,-2,16]])circ(X+a*k,y+b*k,r*k,'#ffffffd8')}
+ const hill=(y,a,f,c,v)=>{cx.fillStyle=c;cx.beginPath();cx.moveTo(-400,700);for(let x=-400;x<=800;x+=20)cx.lineTo(x,y+a*Math.sin(x*f+v)+a*.5*Math.sin(x*f*2.3));cx.lineTo(800,700);cx.fill()};
+ hill(196,26,.012,'#a6dba9',1);hill(232,16,.018,'#7fc98c',4);for(let i=0;i<9;i++){const x=(i*61+17)%440-20,y=238+12*Math.sin(i*2);rect(x-2,y,4,12,1,'#7a5230');circ(x,y-5,11,'#3f9c5c');circ(x-3,y-9,7,'#59b374')}
+ if(A){ // Solution as a finished timetable board
+  const all=[...g.base,...g.cards].sort((a,b)=>a[1]-b[1]),ids=S.ps.filter(p=>g.got[p.id]);cx.save();cx.shadowColor='#0005';cx.shadowBlur=14;cx.shadowOffsetY=5;rect(18,18,354,424,18,'#20283c');cx.restore();text('Fahrplan',195,44,20,'#ffd23f');
+  all.forEach((e,i)=>{const y=92+i*72,k=g.cards.indexOf(e);if(i)line([[56,y-53],[56,y-19]],'#ffd23f',4);circ(56,y,15,'#ffd23f');circ(56,y,8,k<0?'#20283c':'#fff');text(yr(e[1]),84,y-11,20,'#fff','left');cx.font='800 15px Nunito,system-ui,sans-serif';const w=cx.measureText(e[0]).width;text(e[0],84,y+13,Math.min(15,15*272/w),'#cbd4ea','left');
+   if(k>=0)ids.forEach((p,j)=>{const x=350-(ids.length-1-j)*28,r=g.got[p.id][k];circ(x,y-12,12,COL[p.c]);text(r===1?'✓':r===0?'✕':'–',x,y-11,14,'#fff')})});
+  rect(-400,456,1200,600,0,'#4a5270');results(Object.entries(S.pts||{}).sort((a,b)=>b[1]-a[1]).map(([id])=>[id,`${g.got[id].filter(x=>x===1).length} von ${g.cards.length} richtig, ${plus(id)}`]),HH-16);return}
+ rect(-400,300,1200,900,0,grad(300,560,'#c9b390','#a48a63'));
+ // Track
+ rect(-400,TY+56,1200,20,0,'#8f7b5d');for(let x=-20;x<420;x+=22)rect(x,TY+58,12,9,2,'#6b4a2f');rect(-400,TY+53,1200,5,0,'#cfd6df');rect(-400,TY+57,1200,2,0,'#79828f');
+ const T=L.tr??={cars:g.base.map(e=>({e,w:1})),x:150,k:0,v:[]},len=()=>96+T.cars.reduce((s,c)=>s+(CW+GAP)*c.w,0),mid=i=>{let x=T.x+96+GAP;for(let j=0;j<i;j++)x+=(CW+GAP)*T.cars[j].w;return x+CW*T.cars[i].w/2};
+ const dt=Math.min(.05,L.dt);T.x-=g.v*dt;if(T.x+len()<-30)T.x=W+30;T.cars.forEach(c=>c.w+=(1-c.w)*(1-Math.exp(-9*dt)));
+ const wheel=(x,y,r)=>{circ(x,y,r,'#2b3042');circ(x,y,r*.62,'#8d96a8');cx.save();cx.translate(x,y);cx.rotate(T.x/r);line([[-r*.6,0],[r*.6,0]],'#2b3042',2);line([[0,-r*.6],[0,r*.6]],'#2b3042',2);cx.restore()};
+ // Engine
+ {const x=T.x,y=TY;for(let i=0;i<5;i++){const k=(t*1.1+i/5)%1;cx.globalAlpha=.75*(1-k);circ(x+22+k*70,y-46-k*42,6+k*15,'#fff')}cx.globalAlpha=1;
+  rect(x+14,y-42,16,34,3,'#2b3042');rect(x+9,y-48,26,9,3,'#d42c39');rect(x,y-14,70,50,16,grad(y-14,y+36,'#ff6b63','#b71f2c'));rect(x+2,y+26,96,14,4,'#2b3042');rect(x+54,y-44,42,74,6,grad(y-44,y+30,'#e9434c','#a81a27'));rect(x+48,y-52,54,11,5,'#2b3042');rect(x+63,y-32,25,24,4,'#bfe9ff');rect(x+63,y-32,25,8,4,'#ffffff90');circ(x+6,y+4,7,'#fff3a8');poly([[x-12,y+44],[x+6,y+26],[x+14,y+44]],'#ffd23f');wheel(x+20,y+42,12);wheel(x+48,y+42,12);wheel(x+80,y+42,12)}
+ T.cars.forEach((c,i)=>{const m=mid(i),w=CW*c.w,x=m-w/2,y=TY,shake=c.bad&&now()-c.at<500?Math.sin(now()/22)*4:0;rect(x-GAP-2,y+26,GAP+6,5,2,'#2b3042');if(w<20)return;
+  const a=c.bad?['#f0606a','#b71f2c']:c.good?['#3fc177','#118a45']:['#4a92ea','#1d5fb8'];rect(x+shake,y-44,w,78,9,grad(y-44,y+34,...a));rect(x-4+shake,y-50,w+8,11,5,'#2b3042');rect(x+7+shake,y-33,w-14,60,6,'#fffaf0');
+  if(c.w>.8){text(yr(c.e[1]),m+shake,y-19,20,a[1]);wrapText(c.e[0],m+shake,y+8,w-22,13,'#1c1730',1.05)}wheel(x+24,y+42,11);wheel(x+w-24,y+42,11)});
+ // Platform with the next card
+ rect(-400,330,1200,16,0,'#e9e2d2');rect(-400,330,1200,4,0,'#ffd23f');rect(-400,346,1200,900,0,grad(346,560,'#8b93a7','#5f677c'));for(let i=0;i<5;i++)line([[-400,362+i*i*9+i*14],[800,362+i*i*9+i*14]],'#4d556a66',2);for(let i=-9;i<10;i++)line([[195+i*46,346],[195+i*92,900]],'#4d556a66',2);
+ const c=g.cards[T.k],home=[195,444];
+ if(T.fly){const f=T.fly,k=Math.min(1,(now()-f.t0)/320),x=f.x,y=f.y+(TY-10-f.y)*k;card(f.c,x,y,1-.25*k);
+  if(k>=1){T.fly=null;const n=T.cars.length;let at=0;while(at<n&&mid(at)<x)at++;
+   if(x<T.x+30||x>T.x+len()+70){L.msg='Daneben, noch mal';L.mt=now();bad()}
+   else{const r=T.cars.filter(q=>q.e[1]<f.c[1]).length,ok=at===r;T.v[T.k++]=at;T.cars.splice(r,0,{e:f.c,w:0,good:ok,bad:!ok,at:now()});(ok?good:bad)();L.msg=ok?'Richtig!':'Falsch, gehört ins Jahr '+yr(f.c[1]);L.mt=now();if(T.k===g.cards.length)act('go',T.v)}}}
+ else if(c){const p=L.d?[clamp(195+L.c[0]-L.d[0],80,310),clamp(444+L.c[1]-L.d[1],390,470)]:home;cx.setLineDash([2,10]);line([[p[0],p[1]-60],[p[0],TY+48]],'#ffffffc0',4);cx.setLineDash([]);poly([[p[0]-9,TY+66],[p[0]+9,TY+66],[p[0],TY+50]],'#ffd23f');card(c,p[0],p[1],1);
+  if(!L.d)text('Hochwischen, wenn die Lücke kommt',195,536,15,'#fff')}
+ if(L.mt&&now()-L.mt<1500)tag(L.msg,195,130,L.msg[0]==='R'?'#118a45':'#d42c39');
+ if(!c&&!T.fly)tag(T.v.length===g.cards.length?'Alle Wagen dran':'',195,444,'#118a45');
+ if(S.endAt-now()<400&&c&&T.v.length&&!L.sent){L.sent=1;act('go',T.v)}},
+
+scale(t){const g=S.g,h=HEAVY[g.i],A=S.ph==='tell',want=h[1]/h[4];
+ rect(-400,-400,1200,1500,0,grad(-50,430,'#ffe7b8','#ffb877'));cx.save();cx.translate(195,150);cx.rotate(t*.04);for(let i=0;i<14;i++){cx.rotate(Math.PI/7);poly([[0,0],[-55,-700],[55,-700]],'#ffffff26')}cx.restore();
+ rect(-400,408,1200,900,0,grad(408,HH,'#a8643a','#7c4425'));rect(-400,408,1200,8,0,'#c98355');
+ L.u??=.35;L.vis??=L.u;if(!A&&!L.sent&&!S.done.includes(ME)){const dt=Math.min(.05,L.dt);if(tilt!==null&&!L.d&&t>.4){const k=Math.abs(tilt)<5?0:(tilt-Math.sign(tilt)*5)/30;L.u=clamp(L.u+clamp(k,-1,1)*.5*dt,0,1);L.pour=k}else L.pour=0}
+ const n=A?g.got[ME]??0:countOf(L.u,g.max);
+ // The beam only tells the truth in the solution
+ const k=A&&n?clamp(Math.log(n/want)*.22,-.3,.3):A?-.3:0,a=A?k*(1-Math.exp(-3*t)*Math.cos(6*t)):Math.sin(t*1.6)*.02+clamp((L.pour||0),-1,1)*.05;
+ const PX0=195,PY=112,R=122,l=[PX0-R*Math.cos(a),PY-R*Math.sin(a)],r=[PX0+R*Math.cos(a),PY+R*Math.sin(a)],gold=grad(60,400,'#ffe08a','#c98a16');
+ cx.save();cx.shadowColor='#0005';cx.shadowBlur=10;cx.shadowOffsetY=5;rect(135,386,120,24,10,'#8c5a10');rect(155,366,80,26,8,gold);rect(188,PY,14,262,6,gold);cx.restore();rect(191,PY+10,3,250,2,'#fff7');
+ const pan=([x,y],fill)=>{const b=y+172;for(const s of[-54,54])line([[x,y+4],[x+s,b]],'#9a6a12',2.5);fill(x,b);cx.fillStyle=grad(b-4,b+26,'#ffe08a','#b8780f');cx.beginPath();cx.moveTo(x-64,b-2);cx.quadraticCurveTo(x,b+44,x+64,b-2);cx.closePath();cx.fill();rect(x-67,b-6,134,8,4,'#ffeaa8');circ(x,y,7,'#8c5a10')};
+ pan(l,(x,b)=>emo(h[2],x,b-46,88));
+ const m=Math.min(28,n);pan(r,(x,b)=>{ // heap: rows get shorter towards the top
+  let s=m<4?48:m<9?38:m<16?31:23,i=0,row=0;while(i<m){const c=Math.max(1,Math.min(m-i,Math.floor((116-row*s*.3)/(s*.82))));for(let j=0;j<c;j++,i++)emo(h[5],x+(j-(c-1)/2)*s*.82+(row%2?2:-2),b-s*.42-row*s*.68,s)
+   row++}});
+ cx.save();cx.translate(PX0,PY);cx.rotate(a);rect(-R-6,-7,2*R+12,14,7,gold);rect(-R,-5,2*R,3,2,'#fff8');cx.restore();circ(PX0,PY,15,'#8c5a10');circ(PX0,PY,10,'#ffe08a');
+ const big=(s,x,y,f)=>{cx.font='800 26px Nunito,system-ui,sans-serif';const w=cx.measureText(s).width+26;rect(x-w/2,y-20,w,40,14,f);text(s,x,y+1,26,'#fff')};
+ if(!A){big(fmt(n)+' ×',clamp(r[0],70,310),344,col(ME));
+  if(S.done.includes(ME)||L.sent){tag('Abgegeben',195,528,'#118a45')}else{
+   rect(40,452,310,12,6,'#0004');const x=40+310*L.u;rect(40,452,310*L.u,12,6,'#ffd23f');circ(x,460,17,'#0003');circ(x,458,16,'#fff');circ(x,458,9,col(ME));text(h[5]==='🪙'?'weniger':'weniger',40,484,14,'#ffe9cf','left');text('mehr',350,484,14,'#ffe9cf','right');text(tilt!==null?'Handy kippen oder ziehen':'Finger nach links oder rechts ziehen',195,434,15,'#fff');button('Passt!',true);
+   if(S.endAt-now()<400){L.sent=1;act('go',n)}}}
+ else{if(n)big(fmt(n)+' ×',clamp(r[0],70,310),344,col(ME));rect(20,18,350,46,14,'#1c1730');cx.font='800 18px Nunito,system-ui,sans-serif';const s=`Richtig: ${fmt(want)} ${h[3]}`;text(s,195,42,Math.min(20,18*325/cx.measureText(s).width),'#ffd23f');
+  text(`${kg(h[1])} gegen je ${kg(h[4])}`,195,430,15,'#fff');results(Object.entries(g.got).sort((a,b)=>Math.abs(Math.log(a[1]/want))-Math.abs(Math.log(b[1]/want))).map(([id,v])=>[id,`${fmt(v)}, ${plus(id)}`]))}},
+
+fish(t){const g=S.g,A=S.ph==='tell',T=fishT(),SEA=96;
+ rect(-400,-400,1200,500,0,grad(-40,SEA,'#7fd0f5','#e6f8ff'));circ(330,34,20,'#fff0a0');rect(-400,SEA,1200,1400,0,grad(SEA,HH,'#35b6d9','#1779b0','#0b3f73'));
+ cx.save();cx.beginPath();cx.rect(-400,SEA,1200,1400);cx.clip();for(let i=0;i<5;i++){const x=20+i*90+20*Math.sin(t*.3+i);poly([[x,SEA],[x+36,SEA],[x-50,HH],[x-130,HH]],'#ffffff'+(i%2?'12':'1c'))}cx.restore();
+ // Sea bed, plants and bubbles
+ cx.fillStyle='#e3c98a';cx.beginPath();cx.moveTo(-400,900);for(let x=-400;x<=800;x+=20)cx.lineTo(x,536+6*Math.sin(x*.03));cx.lineTo(800,900);cx.fill();
+ for(const[x,h,c]of[[22,70,'#1f8a5b'],[38,50,'#2fae70'],[350,84,'#1f8a5b'],[368,56,'#2fae70'],[208,38,'#1f8a5b']])for(const s of[-1,1]){cx.strokeStyle=c;cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(x+s*4,542);cx.bezierCurveTo(x+s*14,542-h*.4,x-s*10+6*Math.sin(t*1.4+x),542-h*.7,x+s*6+9*Math.sin(t*1.4+x+1),542-h);cx.stroke()}
+ circ(120,546,12,'#8b96a8');circ(138,549,9,'#a5afbf');circ(290,548,11,'#8b96a8');for(let i=0;i<14;i++){const k=(t*(.08+i%4*.03)+i*.37)%1,x=(i*83)%390+5*Math.sin(t*2+i);cx.strokeStyle='#ffffff70';cx.lineWidth=1.5;cx.beginPath();cx.arc(x,535-k*430,2+i%4*1.4,0,7);cx.stroke()}
+ const F=['#ff9d42','#ffd23f','#ff7f92','#c79bff','#7fd8ee','#ffb86b'];
+ const body=(i,x,y,d,c,rot=0)=>{const s=g.f[i][0];cx.font='800 15px Nunito,system-ui,sans-serif';const w=Math.max(40,cx.measureText(s).width/2+17),h=22,wag=Math.sin(t*9+i)*5;cx.save();cx.translate(x,y);cx.rotate(rot);cx.save();cx.scale(d,1);
+  poly([[-w+7,0],[-w-17,-15+wag],[-w-10,wag*.6],[-w-17,15+wag]],dark(c));poly([[-10,-h+3],[8,-h-11],[20,-h+4]],dark(c));poly([[-4,h-4],[-14,h+9],[10,h-4]],dark(c));
+  cx.fillStyle=c;cx.beginPath();cx.ellipse(0,0,w,h,0,0,7);cx.fill();cx.save();cx.clip();cx.fillStyle='#ffffff45';cx.beginPath();cx.ellipse(0,-15,w*.9,12,0,0,7);cx.fill();cx.fillStyle='#0000001c';cx.beginPath();cx.ellipse(0,22,w,13,0,0,7);cx.fill();cx.restore();
+  circ(w-11,-6,5,'#fff');circ(w-9.5,-6,2.6,'#1c1730');cx.restore();text(s,-d*5,1,15,'#1c1730');cx.restore()};
+ const X=i=>boatX(i),me=S.ps.findIndex(p=>p.id===ME),dt=Math.min(.05,L.dt);L.hk??={};L.got??={};
+ if(A){ // All fish line up: right ones on the left, wrong ones on the right, with a badge of who caught them
+  text('Richtig',108,130,18,'#fff');text('Falsch',286,130,18,'#fff');const row=[0,0];g.f.forEach((f,i)=>{const k=g.ok[i]?0:1,e=1-Math.exp(-5*t),x=[108,286][k]+(k?1:-1)*(1-e)*260,y=166+row[k]++*52+2*Math.sin(t*2+i);body(i,x,y,k?-1:1,k?'#b4c0cd':'#5ee08d');const c=g.c[i];if(c){const X=x+(k?1:-1)*62;circ(X,y-14,13,'#fff');circ(X,y-14,11,col(c[0]));text(pname(c[0]).slice(0,1),X,y-13,14,'#fff')}})}
+ else g.f.forEach((f,i)=>{const c=g.c[i];if(!c){const p=fishAt(i,T);body(i,p.x,p.y,p.d,F[f[1]]);return}
+  const q=L.got[i]??=(()=>{if(c[0]===ME)(c[1]?good:bad)();const p=fishAt(i,T);return{t0:now(),x:p.x,y:p.y,d:p.d}})(),k=(now()-q.t0)/800;if(k<1.4){const e=Math.min(1,k),j=S.ps.findIndex(p=>p.id===c[0]),x=q.x+(X(j)-q.x)*e*e,y=q.y+(SEA+6-q.y)*e;line([[X(j)+22,60],[x,y-18]],'#ffffffc0',1.5);cx.globalAlpha=k>1?1-(k-1)/.4:1;body(i,x,y,1,c[1]?'#5ee08d':'#ff6b6b',-1.1*Math.min(1,k*3));tag(c[1]?'+2':'−1',x,y-46,c[1]?'#118a45':'#d42c39');cx.globalAlpha=1}});
+ // Hooks: the own one follows the finger at limited speed, the others come over the fast channel
+ if(!A)S.ps.forEach((p,j)=>{if(!p.on)return;const h=L.hk[p.id]??={x:X(j)+22,y:SEA+34},own=p.id===ME,reel=own&&L.reel>now();let q=own?(L.d&&!reel?[L.c[0],L.c[1]-52]:null):FH[p.id];if(q&&q[0]<0)q=null;q??=[X(j)+22,SEA+34];
+  if(own){const dx=q[0]-h.x,dy=q[1]-h.y,m=Math.hypot(dx,dy),s=Math.min(m,430*dt);if(m>.1){h.x+=dx/m*s;h.y+=dy/m*s}h.x=clamp(h.x,6,384);h.y=clamp(h.y,SEA+24,530);if(now()-sentAt>45&&!reel){sentAt=now();act('mal',[Math.round(h.x),Math.round(h.y)])}
+   if(!reel&&!(L.ask>now()))for(let i=0;i<g.f.length;i++){if(g.c[i])continue;const f=fishAt(i,T);cx.font='800 15px Nunito,system-ui,sans-serif';const w=Math.max(40,cx.measureText(g.f[i][0]).width/2+17);if(((h.x-f.x)/(w-4))**2+((h.y-f.y)/19)**2<1){L.ask=now()+600;L.want=i;act('catch',i);tock();break}}
+   if(L.want!==undefined&&g.c[L.want]?.[0]===ME){L.reel=now()+(g.c[L.want][1]?750:1400);L.want=undefined}}
+  else{const e=1-Math.exp(-14*dt);h.x+=(q[0]-h.x)*e;h.y+=(q[1]-h.y)*e}
+  if(reel)return;const c=COL[p.c];cx.globalAlpha=own?1:.55;cx.strokeStyle='#ffffff';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(X(j)+22,60);cx.quadraticCurveTo((X(j)+22+h.x)/2,(60+h.y)/2+14,h.x,h.y-20);cx.stroke();circ(h.x,h.y-20,7,'#fff');circ(h.x,h.y-20,5.5,c);
+  for(const[w,f]of[[6,'#0b3f73'],[3.2,'#f2f6fb']]){cx.strokeStyle=f;cx.lineWidth=w;cx.beginPath();cx.moveTo(h.x,h.y-13);cx.lineTo(h.x,h.y);cx.arc(h.x-6,h.y,6,0,Math.PI*.95);cx.stroke()}cx.globalAlpha=1});
+ // Boats rock on the waves
+ S.ps.forEach((p,j)=>{const x=X(j),y=SEA-4+2.5*Math.sin(t*1.8+j*2),c=COL[p.c];cx.save();cx.translate(x,y);cx.rotate(.03*Math.sin(t*1.5+j));if(!p.on)cx.globalAlpha=.4;line([[2,-22],[22,-36]],'#6b4a2f',3);rect(-14,-26,17,22,6,c);circ(-5,-34,8,'#f2c199');cx.fillStyle='#e9cf7a';cx.beginPath();cx.ellipse(-5,-39,13,3.5,0,0,7);cx.fill();rect(-12,-48,14,10,4,'#e9cf7a');rect(-12,-41,14,3,0,c);line([[-2,-18],[4,-22]],'#f2c199',5);
+  cx.fillStyle=grad(-10,14,'#a5673c','#6b3d20');cx.beginPath();cx.moveTo(-36,-10);cx.lineTo(36,-10);cx.quadraticCurveTo(30,12,16,12);cx.lineTo(-18,12);cx.quadraticCurveTo(-32,10,-36,-10);cx.fill();rect(-38,-12,76,5,2.5,c);cx.restore()});
+ cx.fillStyle='#ffffff50';cx.beginPath();cx.moveTo(-400,SEA+14);for(let x=-400;x<=800;x+=12)cx.lineTo(x,SEA+4+3*Math.sin(x*.05+t*2));for(let x=800;x>=-400;x-=12)cx.lineTo(x,SEA+9+3*Math.sin(x*.05+t*2));cx.fill();
+ if(A){const r=S.ps.filter(p=>p.on).map(p=>{const m=Object.values(g.c).filter(c=>c[0]===p.id);return[p.id,`${m.filter(c=>c[1]).length} richtig${m.some(c=>!c[1])?', '+m.filter(c=>!c[1]).length+' falsch':''}, ${plus(p.id)}`]});results(r.sort((a,b)=>(S.pts?.[b[0]]||0)-(S.pts?.[a[0]]||0)))}
+ else if(t<2.5&&!L.d)tag('Finger aufs Wasser, der Haken folgt',195,152,'#1c1730')},
+
 cable(t){const g=S.g,done=S.done.includes(ME);
- if(S.ph==='tell'){const r=[...S.ps].sort((a,b)=>(S.pts[b.id]||0)-(S.pts[a.id]||0));r.forEach((p,i)=>{rect(45,150+i*66,300,54,14,COL[p.c]);text(p.n,62,178+i*66,20,'#fff','left');text(`${g.p[p.id]||0} von ${g.n}, +${S.pts[p.id]||0}`,328,178+i*66,18,'#fff','right')});return}
+ if(S.ph==='tell'){const r=[...S.ps].sort((a,b)=>(S.pts[b.id]||0)-(S.pts[a.id]||0));g.R.forEach((t,i)=>{const y=48+i*46;line([[125,y],[265,y]],'#1c1730',9);line([[125,y],[265,y]],CC[i],5);for(const[w,x]of[[g.L[g.m[i]],100],[t,290]]){rect(x-70,y-17,140,34,10,'#fff');cx.font='800 16px Nunito,system-ui,sans-serif';text(w,x,y+1,Math.min(16,16*128/cx.measureText(w).width),'#1c1730')}});
+  r.forEach((p,i)=>{const y=300+i*60;rect(45,y,300,50,14,COL[p.c]);text(p.n,62,y+26,20,'#fff','left');text(`${g.p[p.id]||0} von ${g.n}, +${S.pts[p.id]||0}`,328,y+26,18,'#fff','right')});return}
  L.w.forEach(w=>{line(w.p,'#1c1730',11);line(w.p,w.c,7)});if(L.d&&L.path)line(L.path,'#fff',7);
  nodes().forEach(n=>{const w=L.w.find(w=>w.a===n.i||w.b===n.i),bad=L.block>now()&&L.bad===n.i;rect(n.x-48,n.y-15,96,38,10,'#0004');rect(n.x-48,n.y-19,96,38,10,bad?'#d42c39':w?w.c:'#fff');let z=16;cx.font='800 16px Nunito';const m=cx.measureText(n.t).width;if(m>88)z=16*88/m;text(n.t,n.x,n.y+1,z,bad?'#fff':'#1c1730')});
  if(L.block>now()&&L.msg)tag(L.msg,195,HH-14,'#d42c39');
@@ -991,7 +1345,7 @@ hockey(t){const g=S.g;rect(0,14,W,HH-28,105,'#f7fbff');line([[0,280],[W,280]],'#
  const v=hockeyView(Math.min(.05,L.dt));if(!v)return;PAINT.v=v;
  g.m.forEach((m,i)=>{const q=v.m[i];if(!q)return;const x=q.x,y=q.y,c=COL[m.c];circ(x,y+5,26,'#0002');circ(x,y,26,c);circ(x,y,19,dark(c));circ(x,y-2,12,c);if(m.id===ME){cx.strokeStyle='#1c1730';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,29,0,7);cx.stroke()}});
  circ(v.x,v.y+4,15,'#0002');circ(v.x,v.y,15,'#1c1730');circ(v.x,v.y-2,10,'#3a3357');
- if(S.ph==='read')tag('Los in '+Math.max(1,Math.ceil((S.endAt-now())/1000)),195,350,'#1c1730')}};
+ if(S.ph==='tell'&&S.note)tag(S.note,195,210,'#1c1730');if(S.ph==='read')tag('Los in '+Math.max(1,Math.ceil((S.endAt-now())/1000)),195,350,'#1c1730')}};
 const CC=['#ffd23f','#5ee08d','#ff8a70','#6fc3ff','#f3a5ff'];
 function nodes(){const g=S.g,gap=92+(5-g.n)*20;return[...g.L.map((t,i)=>({i,t,x:110,y:92+i*gap})),...g.R.map((t,i)=>({i:10+i,t,x:280,y:92+i*gap}))]}
 
@@ -1015,14 +1369,18 @@ cv.addEventListener('pointerdown',e=>{if(!S?.g||pid!==null)return;pid=e.pointerI
  if(S.ph==='wire'){L.path=null;if(L.block>now()||S.done.includes(ME))return;const n=nodeAt(...p);if(!n)return;
   const i=L.w.findIndex(w=>w.a===n.i||w.b===n.i);if(i>=0){L.w.splice(i,1);tock();act('prog',L.w.length);return}
   L.from=n;L.path=[[n.x,n.y]]}
+ if(S.ph==='sketch'&&!L.sent){if(L.pts?.length>9&&inBtn(p))sendShape();else if(p[1]<494)L.path=L.pts=[p]}
+ if(S.ph==='waage'){if(inBtn(p)){if(!L.sent&&L.u!==undefined){L.sent=1;act('go',countOf(L.u,S.g.max));tock()}L.d=null}else L.u0=L.u}
  if(S.ph==='hock'||S.ph==='read')mallet(p)});
 function mallet(p){if(!isFinite(p[0]+p[1]))return;L.my=[p[0],p[1]-34];if(role==='host'||now()-sentAt>14){sentAt=now();act('mal',L.my.map(Math.round))}}
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!S?.g)return;
- if(!L.d){if(S.ph!=='read'&&S.ph!=='hock')return;L.d=L.c=pos(e)} // a finger left on the glass keeps the mallet in the next round
+ if(!L.d){if(!['read','hock','jump','angel'].includes(S.ph))return;L.d=L.c=pos(e)} // a finger left on the glass keeps the mallet in the next round
  // Coalesced points keep fast cable strokes smooth
- const list=S.ph==='wire'&&e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e];
+ const list=(S.ph==='wire'||S.ph==='sketch')&&e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e];
  for(const ev of list){const p=pos(ev);L.c=p;
-  if(S.ph==='wire'&&L.path)wire(p);if(S.ph==='hock'||S.ph==='read')mallet(p)}});
+  if(S.ph==='wire'&&L.path)wire(p);if(S.ph==='sketch'&&L.path&&!L.sent){const q=[clamp(p[0],18,372),clamp(p[1],14,490)],a=L.path.at(-1);if(Math.hypot(q[0]-a[0],q[1]-a[1])>3)L.path.push(q)}
+  if(S.ph==='waage'&&L.u0!==undefined&&!L.sent)L.u=clamp(L.u0+(p[0]-L.d[0])/310,0,1);
+  if(S.ph==='hock'||S.ph==='read')mallet(p)}});
 function wire(p){const a=L.path.at(-1),dist=Math.hypot(p[0]-a[0],p[1]-a[1]);if(dist<3)return;
  // Split long moves so that nothing is jumped over
  const steps=Math.ceil(dist/10);for(let k=1;k<=steps;k++){const q0=L.path.at(-1),q=[a[0]+(p[0]-a[0])*k/steps,a[1]+(p[1]-a[1])*k/steps];
@@ -1034,6 +1392,7 @@ function wire(p){const a=L.path.at(-1),dist=Math.hypot(p[0]-a[0],p[1]-a[1]);if(d
 const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!S?.g||!L.d)return;
  if(S.ph==='aim'&&mine()&&e.type==='pointerup'&&!L.aim&&Math.hypot(L.d[0]-L.c[0],L.d[1]-L.c[1])>10){const p=aimAt(L.c);if(p){L.aim=p;act('go',p);tock()}}
  if((S.ph==='hock'||S.ph==='read')&&L.my)act('mal',L.my.map(Math.round));
+ if(S.ph==='zug'&&e.type==='pointerup'&&L.tr&&!L.tr.fly&&S.g.cards[L.tr.k]&&L.d[1]-L.c[1]>30){L.tr.fly={c:S.g.cards[L.tr.k],x:clamp(195+L.c[0]-L.d[0],80,310),y:clamp(444+L.c[1]-L.d[1],390,470),t0:now()};tock()}
  L.d=null;L.path=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
@@ -1044,6 +1403,7 @@ $('name').value=store.get('fk-name')||'';$('name').addEventListener('input',()=>
 $('bHost').onclick=()=>{if(role)return;if(!$('name').value.trim()){$('msg').textContent='Gib erst deinen Namen ein.';$('name').focus();return}hostRoom()};
 $('bJoin').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(role)return;if(!$('name').value.trim()){$('msg').textContent='Gib erst deinen Namen ein.';$('name').focus();return}
  if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='Der Code hat vier Buchstaben.';return}joinRoom(c)};
+$('bHome').onclick=()=>location.reload();
 $('bStart').onclick=()=>runGame();
 $('bShare').onclick=async()=>{const web=location.protocol.startsWith('http'),url=location.href.split('#')[0]+'#'+S.code,data={title:'Fünfkampf',text:'Spiel mit! Raumcode '+S.code};if(web)data.url=url;
  try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.text+(web?' '+url:''));$('lmsg').textContent='Einladung kopiert.'}}catch(e){if(e.name!=='AbortError')$('lmsg').textContent='Teilen geht hier nicht. Sag den anderen einfach den Code.'}};

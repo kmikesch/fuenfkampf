@@ -2,7 +2,7 @@
 // Every question is complete, every scale contains its answer, the world map unpacks cleanly and distances are plausible.
 const fs=require('fs'),path=require('path'),s=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const part=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
-eval((part('// One question per line','// Simplified coast')+part("const WORLD=",'/* ---------- Map projection')+part('const W=390','/* ---------- Network')).replace(/^(const|let) /gm,'var '));
+eval((part('// One question per line','// Simplified coast')+part("const WORLD=",'/* ---------- Map projection')+'\nvar rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n'+part('const W=390','/* ---------- Network')).replace(/^(const|let) /gm,'var '));
 let err=0;const ok=(n,c,x='')=>{if(!c)err++;console.log(c?'ok  ':'FAIL',n,x)};
 const all=o=>Object.values(o).flat(),cats=Object.keys(MC);
 ok('8 categories in every deck',[MC,NUM,TF,PAIRS].every(o=>cats.every(c=>o[c])&&Object.keys(o).length===8));
@@ -19,4 +19,20 @@ ok('no border jumps across the map',L.every(l=>l.rings.every(r=>r.every((p,i)=>M
 ok('countries to guess',L.filter(l=>l.lv).length===79);
 for(const[n,la,lo]of[['Deutschland',52.5,13.4],['USA',39.7,-105],['Japan',36,138.5],['Brasilien',-15.8,-47.9],['Australien',-25,134],['Tschad',15,19],['Russland',66,-173],['Russland',56,93]])ok(n+' contains its point',toLand(find(n),ux(lo),uy(la))===0);
 const d=toLand(find('Frankreich'),ux(13.4),uy(52.5));ok('Berlin to France about 540 km',d>450&&d<620,d);
+// --- v0.6 decks
+ok('fishing: 3 decks per category, 6 right and 5 wrong, no overlap, short names',cats.every(c=>FISH[c].length===3&&FISH[c].every(([,y,n])=>y.length>=6&&n.length>=5&&new Set([...y,...n]).size===y.length+n.length&&[...y,...n].every(w=>w.length<=13))),all(FISH).flatMap(q=>[...q[1],...q[2]]).filter(w=>w.length>13).join());
+ok('train: at least 20 events per deck, sorted, years valid',Object.values(EVENTS).every(d=>d.length>=20&&d.every((e,i)=>Number.isInteger(e[1])&&(!i||e[1]>=d[i-1][1]))));
+ok('scale: 30 pairs, heavy side at least 7 times as heavy',HEAVY.length===30&&HEAVY.every(h=>h.length===6&&h[1]/h[4]>=7),Math.min(...HEAVY.map(h=>h[1]/h[4])).toFixed(1));
+const sh=shapes();ok('outlines: '+sh.map(s=>s.n).join(', '),sh.length===11&&sh.every(s=>s.m.length>60));
+ok('outline compared with itself = 1',sh.every(s=>iou(s.m,s.m)===1));
+ok('place and size do not matter',sh.every(s=>iou(norm(s.m.map(([x,y])=>[x*70+300,y*70+90])).q,s.m)>.96));
+const circle=norm([...Array(40)].map((_,i)=>[200+90*Math.cos(i/6.3662),200+90*Math.sin(i/6.3662)])).q;
+console.log('     a plain circle scores: '+sh.map(s=>s.n+' '+Math.round(100*iou(circle,s.m))).join(', '));
+console.log('     confusion, best wrong country: '+sh.map(s=>s.n+' '+Math.round(100*Math.max(...sh.filter(o=>o!==s).map(o=>iou(o.m,s.m))))).join(', '));
+ok('Crimea counts as Ukraine',toLand(find('Ukraine'),ux(34.3),uy(45.3))===0&&toLand(find('Russland'),ux(34.3),uy(45.3))>0);
+const span=eval('('+part('function span','const DISC={')+')'),pos=[];let out=0;for(const q of all(NUM))for(let i=0;i<40;i++){const [l,h]=span(q),f=(q[1]-l)/(h-l);pos.push(f);if(!(f>.03&&f<.97)||l<0&&q[3]>=0){out++;if(out<4)console.log(q,l,h)}}
+ok('curling scale: answer inside',!out,out);const mid=pos.filter(f=>f>.35&&f<.6).length/pos.length;ok('curling: answer near the middle in less than half of the cases',mid<.5,Math.round(mid*100)+' %');
+// Decks never run dry, not even the smallest one
+const mem={},store={get:k=>mem[k]??null,set:(k,v)=>mem[k]=v},draw=eval('('+part('function draw(','// list: [[id, value]]').trim()+')');
+ok('drawing cards never fails',[2,3,5,11].every(n=>{const a=[...Array(n)].map((_,i)=>[i]);let last=-1;for(let i=0;i<200;i++){const c=draw('t'+n,a);if(!c||c[0]===last)return false;last=c[0]}return true}));
 process.exit(err?1:0);

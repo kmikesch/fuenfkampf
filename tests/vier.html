@@ -31,6 +31,12 @@ function bots(){if(!botsOn)return;
   if(m.up&&performance.now()-m.t2>500){m.up=0;ptr(i,'pointerup',m.x,m.y)}
   if(s.ph==='jump'){const [tx,ty]=g(0,'S.g.w?lands().find(l=>l.n===S.q.t).mid:(c=>[mx(c[2]),my(c[1])])(CITY.find(c=>c[0]===S.q.t))'),zz=s.g.w?6:1,p=g(i,'L.p');if(p&&age>1500){if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}ptr(i,'pointermove',195+(tx-p.x)*1.2*zz+i*12,300+(ty-p.y)*1.2*zz-i*8)}}
   if(s.ph==='wire'&&age>700+i*400&&!s.done.includes(me)&&performance.now()-(m.w||0)>500){m.w=performance.now();solve(i)}
+  if(s.ph==='sketch'&&age>1200&&!m.a){m.a=1;const q=g(i,'shapes()[S.g.i].m').map(([x,y])=>[195+x*110+(Math.random()-.5)*i*30,250+y*110+(Math.random()-.5)*i*30]);ptr(i,'pointerdown',...q[0]);q.forEach(p=>ptr(i,'pointermove',...p));ptr(i,'pointerup',...q.at(-1));m.fin=performance.now()+600}
+  if(m.fin&&performance.now()>m.fin){m.fin=0;ptr(i,'pointerdown',195,528);ptr(i,'pointerup',195,528)}
+  if(s.ph==='zug'&&age>900){const T=g(i,'L.tr'),c=T&&s.g.cards[T.k];if(c&&!T.fly&&!s.done.includes(me)){const at=T.cars.filter(q=>q.e[1]<c[1]).length,x=T.x-s.g.v*.34+96+13+at*148,X=Math.max(85,Math.min(305,x));if(Math.abs(x-X)<20&&Math.random()<.3){const e=Math.random()<.2?60:0;ptr(i,'pointerdown',195,444);ptr(i,'pointermove',X+e,400);ptr(i,'pointerup',X+e,400)}}}
+  if(s.ph==='waage'&&age>1000&&!m.a){m.a=1;const h=g(0,'HEAVY[S.g.i]'),u=Math.log(h[1]/h[4])/Math.log(s.g.max)+(Math.random()-.5)*.1*(i+1),u0=g(i,'L.u');ptr(i,'pointerdown',195,300);ptr(i,'pointermove',195+(u-u0)*310,300);ptr(i,'pointerup',195+(u-u0)*310,300);m.fin=performance.now()+900}
+  if(s.ph==='angel'&&age>600){const h=g(i,'L.hk&&L.hk[ME]');if(h){if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
+    const l=g(i,'S.g.f.map((f,i)=>S.g.c[i]?null:{i,...fishAt(i,fishT()+.3)})').filter(f=>f&&f.x>20&&f.x<370&&g(0,`POND&&POND[${f.i}]`)).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0];if(l)ptr(i,'pointermove',l.x,l.y+52)}}
   if(s.ph==='hock'){const f=g(i,'PAINT.v&&[PAINT.v.x,PAINT.v.y]');if(f){const ok=g(0,'Object.values(TF).flat().find(q=>q[0]===S.q.t)[1]'),gy=ok?0:560;if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
     const dx=f[0]-195,dy=f[1]-gy,d=Math.hypot(dx,dy)||1,behind=(Math.sin(age/300+i)>0)?46:10;ptr(i,'pointermove',f[0]+dx/d*behind,f[1]+dy/d*behind+34)}}
   if(s.ph==='tell'&&fr[i].contentWindow.pid!==null&&!m.b){m.b=1;ptr(i,'pointerup',1,1)}}}
