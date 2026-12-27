@@ -718,7 +718,7 @@ const COAST=[
 ].map(s=>s.split(' ').map(Number));
 
 const INFO={
-tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage. Dann setzt jeder einen Stein auf den gemeinsamen Turm: Dein Stein schwingt am Kran und fliegt mit Schwung weiter, wenn du tippst. Der Schatten zeigt, wo er landet: Grün hält, Rot fällt. Wer falsch lag, bekommt einen krummen Stein.','Richtig: 1 bis 3 Punkte, je nach Tempo. Stein sitzt: 1. Je umgeworfenem Stein minus 1'],
+tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage. Dann setzt jeder einen Stein auf den gemeinsamen Turm: Dein Stein pendelt am Seil und fliegt mit Schwung weiter, wenn du tippst. Die Punkte zeigen nur den Anfang der Flugbahn, den Rest musst du schätzen. Wer falsch lag, bekommt einen krummen Stein.','Richtig: 1 bis 3 Punkte, je nach Tempo. Stein sitzt: 1. Je umgeworfenem Stein minus 1'],
 curl:['Schätz-Curling','#bfe6f7','Jede Antwort ist eine Zahl. Zieh den Finger über die Bahn, bis die Linie deine Zahl zeigt, und lass los. Dein Stein rutscht genau dorthin, wenn kein anderer im Weg liegt. Rempeln ist erlaubt.','Am nächsten dran 6 Punkte, dann weniger'],
 atlas:['Fallschirm-Atlas','#3aa5de','Lande so nah wie möglich an der gesuchten Stadt oder im gesuchten Land. Leg den Finger auf die Karte und zieh in die Richtung, in die du fliegen willst. Achte auf den Wind.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
 cable:['Kabelsalat','#7a35ad','Zieh Kabel zwischen passenden Paaren. Kabel dürfen sich nicht kreuzen und kein fremdes Feld berühren, also auch mal außen herum. Tippen auf ein verbundenes Feld löst das Kabel.','Schnellster 9 Punkte, dann weniger'],
@@ -864,23 +864,27 @@ function act(k,v){const m={t:'i',k,v,pk:S.pk};role==='host'?input(ME,m):tx((k===
 /* ---------- Physics shared by all phones ---------- */
 const FR=260; // curling friction
 // Tower: real rigid bodies (planck.js). The host runs every drop; phones replay the recording, so all see the same fall.
-const PX=100,FG=1700,SLOTS=96,AMP=118,topOf=bs=>Math.min(...bs.map(b=>b.y))-15,camOf=bs=>Math.max(0,230-topOf(bs));
-const blockOf=(k,c)=>({w:104,t:k?62:104,c});
-// Release in one of 96 crane positions per swing. The block keeps the swing's speed while it falls.
-function aim(bs,slot,v){const th=slot*2*Math.PI/SLOTS,xr=195+AMP*Math.sin(th),Y0=112-camOf(bs);let vx=AMP*v*Math.cos(th),y0=501,T=0,xl=xr,hit=false;
- for(let k=0;k<3;k++){T=Math.sqrt(2*(y0-Y0)/FG);xl=xr+vx*T;y0=501;hit=false;
-  for(const b of bs)if(Math.abs(b.x-xl)<52+b.t/2){const y=b.y-34-Math.abs(Math.sin(b.a))*52;if(y<y0){y0=y;hit=true}}}
- T=Math.sqrt(2*(y0-Y0)/FG);xl=xr+vx*T;
- const top=bs.reduce((a,b)=>b.y<a.y?b:a),perfect=Math.abs(xl-top.x)<=11;if(perfect){xl=top.x;vx=(xl-xr)/T}
- return{xr,vx,T,y0,Y0,xl,hit,perfect}}
+const PX=100,FG=800,RAIL=26,ROPE=100,DRIVE=104,topOf=bs=>Math.min(...bs.map(b=>b.y))-15,camOf=bs=>Math.max(0,320-topOf(bs));
+const blockOf=(k,c)=>({w:104,t:k?80:104,c});
+// The crane trolley drives to and fro (195 ± DRIVE); the block hangs on two parallel ropes and stays level.
+// Swinging behind a moving trolley it overshoots when the trolley turns and is then pulled along: off'' = -FG/ROPE*off - trolley''.
+// Steady solution of that equation: off is the sideways lead of the block over the trolley. Returns place and speed at phase th.
+function swing(th,v){const k=v*v*ROPE/FG,lead=DRIVE*k/(1-k),c=195+DRIVE*Math.sin(th),off=lead*Math.sin(th),h=Math.sqrt(ROPE*ROPE-off*off),dOff=lead*v*Math.cos(th);
+ return{c,x:c+off,y:RAIL+h,vx:DRIVE*v*Math.cos(th)+dOff,vy:-off*dOff/h}}
+// Release at phase th: from here on only gravity acts, until the block is about to touch something.
+function aim(bs,th,v){const p=swing(th,v),Y0=p.y-camOf(bs),at=t=>[p.x+p.vx*t,Y0+p.vy*t+FG*t*t/2];let T=0,hit=false;
+ for(let t=1/240;t<4;t+=1/240){const[x,y]=at(t);
+  if(bs.some(b=>Math.abs(b.x-x)<52+b.t/2&&Math.abs(b.y-y)<34+Math.abs(Math.sin(b.a))*52)){hit=true;break}
+  if(y>=504)break;T=t}
+ const[xl,y0]=at(T);return{xr:p.x,vx:p.vx,vy:p.vy,T,y0,Y0,xl,hit}}
 // Runs the tower with an optional new block until it rests. A block has fallen once it sank or tipped clearly.
 function towerSim(bs,nb,a,record){const pl=window.planck,w=new pl.World({gravity:new pl.Vec2(0,FG/PX),allowSleep:true}),mat={friction:.9,restitution:0};
  w.createBody().createFixture({shape:new pl.Box(60,.5,new pl.Vec2(0,5.7),0),...mat});
  const list=nb?[...bs,{...nb,x:a.xl,y:a.y0,a:0}]:bs;
  const bd=list.map((b,i)=>{const o=w.createBody({type:i?'dynamic':'static',position:new pl.Vec2(b.x/PX,b.y/PX),angle:b.a});
   // Higher blocks are a little lighter, which forgives an off-centre block on top
-  o.createFixture({shape:new pl.Polygon([[-b.w,15],[b.w,15],[b.t,-15],[-b.t,-15]].map(([x,y])=>new pl.Vec2(x/2/PX,y/PX))),density:Math.pow(.88,i),...mat});return o});
- if(nb)bd.at(-1).setLinearVelocity(new pl.Vec2(a.perfect?0:a.vx/PX*.5,2.2));
+  o.createFixture({shape:new pl.Polygon([[-b.w,15],[b.w,15],[b.t,-15],[-b.t,-15]].map(([x,y])=>new pl.Vec2(x/2/PX,y/PX))),density:Math.pow(.7,i),...mat});return o});
+ if(nb)bd.at(-1).setLinearVelocity(new pl.Vec2(a.vx/PX,(a.vy+FG*a.T)/PX));
  const fell=list.map(()=>false),rec=record?list.map(()=>[]):null;let still=0,k=0;
  const snapB=(o,i)=>{const p=o.getPosition();return{...list[i],x:p.x*PX,y:p.y*PX,a:o.getAngle()}};
  for(;k<480&&still<30;k++){w.step(1/120,10,8);let mv=0;
@@ -891,12 +895,6 @@ function towerSim(bs,nb,a,record){const pl=window.planck,w=new pl.World({gravity
   if(rec&&k%4===3)bd.forEach((o,i)=>{const p=o.getPosition();rec[i].push(Math.round(p.x*PX*10),Math.round(p.y*PX*10),Math.round(o.getAngle()*1000))});
   if(!record&&nb&&fell.includes(true))break}
  return{fell,rec,dur:k/120,b:bd.map(snapB)}}
-// What happens for every crane position: feeds the green/red landing shadow, so the shadow never lies
-async function towerTable(bs,nb,v){const out=[];let t=now();
- for(let i=0;i<SLOTS;i++){const a=aim(bs,i,v),r=towerSim(bs,nb,a),e=r.b.at(-1),bad=r.fell.includes(true);
-  out.push(bad?[Math.round(a.xl),Math.round(a.y0+3),0,0]:[Math.round(e.x*10)/10,Math.round(e.y*10)/10,Math.round(e.a*1000)/1000,1]);
-  if(now()-t>7){await new Promise(r=>setTimeout(r,6));t=now()}}
- return out}
 function curlStep(st,dt){let move=false;
  for(const s of st){const sp=Math.hypot(s.vx,s.vy);if(sp>0){const k=Math.max(0,sp-FR*dt)/sp;s.vx*=k;s.vy*=k;s.x+=s.vx*dt;s.y+=s.vy*dt;if(k>0)move=true}
   if(s.x<57){s.x=57;s.vx=Math.abs(s.vx)*.7}if(s.x>353){s.x=353;s.vx=-Math.abs(s.vx)*.7}if(s.y>520){s.y=520;s.vy=0}}
@@ -1007,26 +1005,25 @@ function span([,a,u,lo,hi]){const f=rnd(.15,.85),w=hi-lo;
  return u==='%'&&4*best>100?[0,100]:[0,4*best]}
 const DISC={
 async tower(){const n=on().length,rn=n<=2?5:n===3?4:3,g=HS.g={b:[{x:195,y:505,a:0,w:170,t:170,c:-1}],nb:null,turn:null};
- for(let r=0;r<rn;r++){const [t,...o]=draw('mc-'+HS.cat,MC[HS.cat]),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;g.tb=null;
+ for(let r=0;r<rn;r++){const [t,...o]=draw('mc-'+HS.cat,MC[HS.cat]),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;
   phase('ask',15000,{r:r+1,rn,q:{t,o:opts}});const asked=now();await wait(allIn);
   const ans={...box},pts={};
   // The faster the right answer, the more points
   on().forEach(p=>{const s=(ftime[p.id]-asked)/1000;pts[p.id]=ans[p.id]!==ci?0:s<5?3:s<10?2:1;add(p.id,pts[p.id])});
   phase('told',2800,{q:{t,o:opts,c:ci,ans},pts});
   const order=rotate(on(),r);
-  // The landing table for the next player is worked out while the last result is still showing
-  const prep=p=>{if(!p)return null;const k=ans[p.id]!==ci?1:0,v=.8+.02*g.b.length+(k?.12:0),nb=blockOf(k,p.c);return{k,v,nb,tb:towerTable(g.b,nb,v)}};
+  const prep=p=>{if(!p)return null;const k=ans[p.id]!==ci?1:0;return{k,v:.88+.02*g.b.length+(k?.12:0),nb:blockOf(k,p.c)}};
   let pre=prep(order[0]);await wait();
-  for(let i=0;i<order.length;i++){const p=order[i],{k,v,nb,tb}=pre;if(!isOn(p.id)){pre=prep(order[i+1]);continue}
-   const table=await tb;g.turn=p.id;g.cr={k,v};g.tb=table;
+  for(let i=0;i<order.length;i++){const p=order[i],{k,v,nb}=pre;if(!isOn(p.id)){pre=prep(order[i+1]);continue}
+   g.turn=p.id;g.cr={k,v};
    phase('drop',16000);await wait(()=>box[p.id]!==undefined||!isOn(p.id));
    if(box[p.id]===undefined){pre=prep(order[i+1]);continue} // too slow or gone: no block, no penalty
-   const slot=clamp(fin(box[p.id],0)|0,0,SLOTS-1);
-   const a=aim(g.b,slot,v),res=towerSim(g.b,nb,a,true),ok=!res.fell.at(-1),down=res.fell.slice(0,-1).filter(Boolean).length;
+   const th=clamp(fin(box[p.id],0),0,7);
+   const a=aim(g.b,th,v),tx0=g.b.reduce((q,b)=>b.y<q.y?b:q).x,res=towerSim(g.b,nb,a,true),ok=!res.fell.at(-1),down=res.fell.slice(0,-1).filter(Boolean).length;
    if(down)add(p.id,-Math.min(3,down));else if(ok)add(p.id,1);
-   g.nb={...nb,slot};g.fell=res.fell;g.tb=null;g.dur=res.dur;sendRec(res.rec);
+   g.nb={...nb,th};g.fell=res.fell;g.dur=res.dur;sendRec(res.rec);
    HS.ph='fell';HS.pk++;HS.dl=now()+(a.T+res.dur+(down?1.5:.8))*1000;HS.done=[];box={};
-   HS.note=(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+Math.min(3,down):!ok?p.n+' setzt daneben':p.n+(a.perfect?' setzt perfekt':' setzt sicher'));
+   HS.note=(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+Math.min(3,down):!ok?p.n+' setzt daneben':p.n+(Math.abs(res.b.at(-1).x-tx0)<=8?' setzt perfekt':' setzt sicher'));
    push();
    // Clear fallen blocks and let the rest of the tower settle; it stays in play
    let left=res.b.filter((_,j)=>!res.fell[j]);
@@ -1115,7 +1112,7 @@ async hockey(){const rn=5;for(let r=0;r<rn;r++){const [t,ok,why]=draw('tf-'+HS.c
 }};
 
 /* ---------- View ---------- */
-const cv=$('cv'),cx=cv.getContext('2d');let fallAt=0,dropX=195,sc=1,ox=0,oy=0,L={},lastPk=-1;
+const cv=$('cv'),cx=cv.getContext('2d');let fallAt=0,sc=1,ox=0,oy=0,L={},lastPk=-1;
 function fit(){const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;sc=Math.min(r.width/W,r.height/HH);ox=(r.width-W*sc)/2;oy=(r.height-HH*sc)/2;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(fit).observe($('stage'));
 const col=id=>COL[S.ps.find(p=>p.id===id)?.c]||'#888',pname=id=>S.ps.find(p=>p.id===id)?.n||'';
@@ -1126,7 +1123,7 @@ function onRec(m){if(m.n)REC=[];else REC[m.i]=(REC[m.i]||[]).concat(m.a)}
 function apply(s){const old=S;s.endAt=now()+s.left;if(!old&&role==='guest')try{history.replaceState(null,'','#'+s.code)}catch{}S=s;lastHost=now();
  if(s.pk!==lastPk){lastPk=s.pk;const keep=s.d==='hockey'&&old?.ph==='read'&&s.ph==='hock'?{d:L.d,c:L.c,my:L.my}:{};L={t0:now(),dur:s.left,...keep};
   if(s.ph==='read'){GH=F=null}if(s.ph==='angel'){F=null;FH={}}
-  if(s.ph==='fell'&&old?.ph==='drop'&&fallAt){L.fa=fallAt;L.x0=dropX}fallAt=0;
+  if(s.ph==='fell'&&old?.ph==='drop'&&fallAt)L.fa=fallAtfallAt=0;
   if(s.ph==='jump')L.p={x:s.g.sx,y:s.g.sy,vx:0,vy:0};
   if(s.ph==='wire'){L.w=[];L.block=0}
   if(s.ph==='told')(s.q.ans[ME]===s.q.c?good:bad)();
@@ -1182,7 +1179,7 @@ const tag=(t,x,y,f)=>{cx.font='800 14px Nunito,system-ui,sans-serif';const w=cx.
 const line=(pts,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap=cx.lineJoin='round';cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()};
 const dark=c=>{const n=parseInt(c.slice(1),16);return`rgb(${(n>>16)*.72|0},${(n>>8&255)*.72|0},${(n&255)*.72|0})`};
 // The block hangs from the crane and swings; it starts at the far left or right
-const theta=()=>S.g.cr.v*(now()-L.t0)/1000+(S.pk%2?1:-1)*Math.PI/2,slotNow=()=>((Math.round(theta()/(2*Math.PI)*SLOTS)%SLOTS)+SLOTS)%SLOTS;
+const theta=()=>S.g.cr.v*(now()-L.t0)/1000+(S.pk%2?1:-1)*Math.PI/2,phaseNow=()=>{const c=2*Math.PI;return Math.round(((theta()%c)+c)%c*1e4)/1e4};
 
 const grad=(y0,y1,...c)=>{const g=cx.createLinearGradient(0,y0,0,y1);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));return g};
 const poly=(p,f)=>{cx.fillStyle=f;cx.beginPath();p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill()};
@@ -1206,7 +1203,7 @@ const wave=(x,y,w,c)=>{cx.strokeStyle=c;cx.lineWidth=2;cx.lineCap='round';cx.beg
 const ball=(x,y,r,c)=>{circ(x,y,r,c);const g=cx.createRadialGradient(x-r*.4,y-r*.5,r*.1,x,y,r);g.addColorStop(0,'#ffffff70');g.addColorStop(.55,'#ffffff00');g.addColorStop(1,'#00000038');circ(x,y,r,g)};
 const PAINT={
 tower(t){const g=S.g,B=520,fell=S.ph==='fell'&&g.nb,cam1=camOf(g.b),cr=g.cr;
- const a=fell||L.slot!==undefined?aim(g.b,fell?g.nb.slot:L.slot,cr.v):null,ft=L.fa?(now()-L.fa)/1000:fell?t:0,u=a?ft-a.T:-1;
+ const a=fell||L.th!==undefined?aim(g.b,fell?g.nb.th:L.th,cr.v):null,ft=L.fa?(now()-L.fa)/1000:fell?t:0,u=a?ft-a.T:-1;
  const old=fell&&g.fell.slice(1,-1).includes(true),want=old&&u>.35?Math.min(cam1,20):cam1;
  PAINT.cam=PAINT.cam===undefined||S.r===1&&g.b.length<2?want:PAINT.cam+(want-PAINT.cam)*(1-Math.exp(-6*L.dt));const cam=PAINT.cam;
  rect(-400,-400,1200,1500,0,grad(-40,500,'#58b7ea','#e2f5fc'));circ(320,150+cam*.1,42,'#fff6c445');circ(320,150+cam*.1,26,'#ffe98a');
@@ -1217,21 +1214,17 @@ tower(t){const g=S.g,B=520,fell=S.ph==='fell'&&g.nb,cam1=camOf(g.b),cr=g.cr;
  rect(-400,B+cam,1200,900,0,grad(B+cam,B+cam+60,'#5cc07a','#3d9458'));for(let i=0;i<26;i++)line([[-6+i*16,B+cam+2],[-9+i*16+i%3*3,B+cam-6]],'#3d9458',2.5);
  const block=(b,x,y,rot=0)=>{const f=b.c<0?'#8a5a3b':COL[b.c];cx.save();cx.translate(x,y);cx.rotate(rot);const p=new Path2D;p.moveTo(-b.t/2,-15);p.lineTo(b.t/2,-15);p.lineTo(b.w/2,15);p.lineTo(-b.w/2,15);p.closePath();cx.fillStyle=f;cx.strokeStyle=f;cx.lineJoin='round';cx.lineWidth=3;cx.fill(p);cx.stroke(p);cx.save();cx.clip(p);if(b.c<0){for(const q of[-3,4])line([[-90,q],[90,q+1]],'#0000002e',1.5)}else for(let i=-4;i<5;i++){cx.fillStyle='#00000024';cx.fillRect(i*13-1,-9,3,17);cx.fillStyle='#ffffff26';cx.fillRect(i*13+2,-9,2,17)}cx.fillStyle='#0003';cx.fillRect(-100,8,200,10);cx.fillStyle='#fff6';cx.fillRect(-100,-16,200,6);cx.restore();cx.restore()};
  // Replay with interpolation between recorded frames; fallen blocks fade at the end
- const at=(i,b)=>{const q=REC[i];if(!q||u<=0)return[b.x,b.y,b.a];const m=q.length/3-1,k=Math.min(m,u*30),j=Math.min(m,k|0),e=Math.min(m,j+1),f=k-j,v=o=>q[j*3+o]+(q[e*3+o]-q[j*3+o])*f;
-  if(k<1&&i<g.b.length){const z=k;return[b.x+(q[0]/10-b.x)*z,b.y+(q[1]/10-b.y)*z,b.a+(q[2]/1000-b.a)*z]}return[v(0)/10,v(1)/10,v(2)/1000]};
+ const at=(i,b)=>{const q=REC[i];if(!q||u<=0)return[b.x,b.y,b.a];const m=q.length/3-1,k=Math.min(m,u*30-1),j=Math.max(-1,Math.floor(k)),e=Math.min(m,j+1),f=k-j,
+  v=(o,z,s)=>{const p=j<0?s:q[j*3+o]/z;return p+(q[e*3+o]/z-p)*f};return[v(0,10,b.x),v(1,10,b.y),v(2,1000,b.a)]};
  const gone=fell&&S.endAt-now()<450?Math.max(0,(S.endAt-now())/450):1;
  g.b.forEach((b,i)=>{const[x,y,r]=fell?at(i,b):[b.x,b.y,b.a];cx.globalAlpha=fell&&g.fell[i]?gone:1;block(b,x,y+cam,r)});cx.globalAlpha=1;
- if(S.ph==='drop'&&L.slot===undefined&&g.tb){const s=theta()/(2*Math.PI)*SLOTS,m=i=>g.tb[((i%SLOTS)+SLOTS)%SLOTS],j=Math.floor(s),p=m(j),q=m(j+1),n=s-j<.5?p:q,h=Math.abs(p[1]-q[1])<12?s-j:n===p?0:1;
-  const x=p[0]+(q[0]-p[0])*h,y=(h<.5?p:q)[1]+cam,f=n[3]?'#0f9d4a':'#d42c39',c=blockOf(cr.k,0);
-  cx.save();cx.translate(x,y);cx.rotate(n[2]);cx.beginPath();cx.moveTo(-c.t/2,-15);cx.lineTo(c.t/2,-15);cx.lineTo(52,15);cx.lineTo(-52,15);cx.closePath();cx.globalAlpha=.5;cx.fillStyle=f;cx.fill();cx.globalAlpha=1;cx.strokeStyle=f;cx.lineWidth=4;cx.lineJoin='round';cx.stroke();cx.restore();
-  // Dotted path of the fall, curved by the swing
-  const o=aim(g.b,slotNow(),cr.v),bx=195+AMP*Math.sin(theta()),pts=[];for(let k=1;k<=12;k++){const z=k/12,yy=o.Y0+(o.y0-o.Y0)*z*z+cam;if(yy>o.Y0+cam+20&&yy<y-20)pts.push([bx+(x-bx)*z,yy])}
-  for(const[X,Y]of pts)circ(X,Y,3,f)}
  for(let i=-12;i<36;i++)line([[i*22,9],[i*22+11,31],[i*22+22,9]],'#d99a00',2.5);rect(-400,5,1200,5,0,'#ffc21a');rect(-400,29,1200,6,0,'#ffc21a');rect(-400,34,1200,2,0,'#b87f00');
- if(S.ph==='drop'||fell&&u<.5){const c=fell?g.nb:blockOf(cr.k,S.ps.find(p=>p.id===g.turn)?.c??0);
-  if(!a){const s=Math.sin(theta()),x=195+AMP*s,k=195+92*s;rect(k-16,14,32,26,6,'#2d3242');line([[k,38],[x,97]],'#2d3242',4);block(c,x,112,-.07*s)}
-  else{const s=(a.xr-195)/AMP,go=(1-Math.exp(-3*ft))/3*a.vx*.8,k=195+92*s+go;rect(k-16,14,32,26,6,'#2d3242');line([[k,38],[k+(26*s)*Math.exp(-4*ft)*Math.cos(9*ft),38+58*Math.exp(-2.5*ft)+8]],'#2d3242',4);
-   if(u<0){const e=(L.x0??a.xr)-a.xr;block(c,a.xr+a.vx*ft+e*Math.max(0,1-ft/.15),a.Y0+FG*ft*ft/2+cam,-.07*s*Math.max(0,1-ft/a.T))}}}
+ if(S.ph==='drop'||fell){const c=fell?g.nb:blockOf(cr.k,S.ps.find(p=>p.id===g.turn)?.c??0),th=a?(fell?g.nb.th:L.th)+cr.v*ft:theta(),p=swing(th,cr.v),up=a?260*ft*ft:0;
+  // After the release trolley and empty ropes move on; the ropes are wound up
+  if(!a||ft<1){const e=Math.max(.15,1-up/160),X=p.c+(p.x-p.c)*e,Y=RAIL+(p.y-14-RAIL)*e;for(const d of[-34,34])line([[p.c+d,RAIL+8],[X+d,Y]],'#2d3242',3);rect(X-42,Y-6,84,7,3,'#2d3242');rect(p.c-46,16,92,24,6,'#2d3242');for(const d of[-30,30])circ(p.c+d,16,6,'#596079')}
+  if(!a){// Only the beginning of the flight is hinted at and fades out
+   for(let i=1;i<=9;i++){const q=.14+i*.04;cx.globalAlpha=.75*(1-i/10);circ(p.x+p.vx*q,p.y+p.vy*q+FG*q*q/2+12,3.4,'#1c1730')}cx.globalAlpha=1;block(c,p.x,p.y)}
+  else if(u<0)block(c,a.xr+a.vx*ft,a.Y0+a.vy*ft+FG*ft*ft/2+cam)}
  if(fell&&u>=0){const i=g.b.length,[x,y,r]=REC[i]?at(i,{x:a.xl,y:a.y0,a:0}):[a.xl,a.y0,0];cx.globalAlpha=g.fell[i]?gone:1;block(g.nb,x,y+cam,r);cx.globalAlpha=1;
   if(!L.snd){L.snd=1;tock()}if(!L.sn2&&g.fell.includes(true)&&u>.4){L.sn2=1;bad()}
   if(u<.4&&a.hit)for(const d of[-1,1])for(let i=0;i<3;i++){cx.globalAlpha=.7*(1-u/.4);circ(a.xl+d*(50+u*(60+i*50)),a.y0+16+cam-u*i*30,5+u*10,'#fff')}cx.globalAlpha=1}},
@@ -1426,8 +1419,8 @@ const crossing=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*
 const nodeAt=(x,y)=>nodes().find(n=>Math.abs(n.x-x)<50&&Math.abs(n.y-y)<21);
 function fail(msg,i){L.path=null;L.d=null;L.block=now()+900;L.bad=i;L.msg=msg;bad()}
 cv.addEventListener('pointerdown',e=>{if(!S?.g||pid!==null)return;pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}const p=pos(e);L.d=L.c=p;
- if(S.ph==='drop'&&mine()&&L.slot===undefined){if(now()-L.t0<700)return; // ignore a stray tap from before the turn
-  L.x0=dropX=195+AMP*Math.sin(theta());L.fa=fallAt=now();L.slot=slotNow();act('go',L.slot);return}
+ if(S.ph==='drop'&&mine()&&L.th===undefined){if(now()-L.t0<700)return; // ignore a stray tap from before the turn
+  L.fa=fallAt=now();L.th=phaseNow();act('go',L.th);return}
  if(S.ph==='wire'){L.path=null;if(L.block>now()||S.done.includes(ME))return;const n=nodeAt(...p);if(!n)return;
   const i=L.w.findIndex(w=>w.a===n.i||w.b===n.i);if(i>=0){L.w.splice(i,1);tock();act('prog',L.w.length);return}
   L.from=n;L.path=[[n.x,n.y]]}

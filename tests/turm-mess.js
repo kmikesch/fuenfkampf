@@ -1,22 +1,32 @@
 // Tower physics without a browser: node tests/turm-mess.js <planck.min.js>
-// Checks that good drops hold, bad ones fall, the table matches the real drop, and how often a human-like player fails.
+// Checks one continuous motion (pendulum, free flight, impact) and how often an inaccurate player fails.
 const fs=require('fs'),path=require('path'),src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const planck=require(path.resolve(process.argv[2])),window={planck},now=()=>performance.now(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 eval(src.slice(src.indexOf('const PX=100'),src.indexOf('function curlStep(')).replace(/^const /gm,'var '));
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
 const base=()=>[{x:195,y:505,a:0,w:170,t:170,c:-1}];let err=0;const check=(n,c,x='')=>{if(!c)err++;console.log(c?'ok  ':'FAIL',n,x)};
-(async()=>{
- // Straight tower of 12 stands still
- let bs=base();for(let i=0;i<12;i++){const nb=blockOf(0,0),a=aim(bs,0,.8);a.xl=bs.at(-1).x;a.perfect=true;const r=towerSim(bs,nb,a);if(r.fell.includes(true))check('straight '+i,false);bs=r.b}
- check('straight tower of 12 stands',bs.length===13&&bs.every(b=>Math.abs(b.a)<.01&&Math.abs(b.x-195)<1),'top y '+bs.at(-1).y.toFixed(1));
- const t0=now();const tb=await towerTable(bs,blockOf(0,0),1);console.log('     table for 12 blocks',(now()-t0).toFixed(0),'ms, green',tb.filter(q=>q[3]).length,'of',SLOTS);
- // Table and recorded drop agree
- let same=true;for(let i=0;i<SLOTS;i+=3){const r=towerSim(bs,blockOf(0,0),aim(bs,i,1),true);if(r.fell.includes(true)===!!tb[i][3])same=false}check('shadow equals real result',same);
- // Players tap for the middle with a timing error (sigma in s); one in three blocks is crooked
- for(const sig of[.05,.1,.15,.2]){let miss=0,crash=0,n=0,H=0;const G=40;
-  for(let q=0;q<G;q++){bs=base();for(let i=0;i<10;i++){const k=Math.random()<.33?1:0,v=.8+.02*bs.length+(k?.12:0),nb=blockOf(k,0),top=bs.reduce((a,b)=>b.y<a.y?b:a).x;
-   let best=0,d=1e9;for(let s=0;s<SLOTS;s++){const e=Math.abs(aim(bs,s,v).xl-top);if(e<d){d=e;best=s}}
-   const sl=((Math.round(best+gauss()*sig*v/6.283*SLOTS)%SLOTS)+SLOTS)%SLOTS,r=towerSim(bs,nb,aim(bs,sl,v),true);n++;
-   if(r.fell.slice(0,-1).includes(true))crash++;else if(r.fell.at(-1))miss++;bs=r.b.filter((_,j)=>!r.fell[j])}H+=bs.length-1}
-  console.log(`     timing error ${sig*1000} ms: missed ${(100*miss/n).toFixed(1)} %, knocked over ${(100*crash/n).toFixed(1)} %, height after 10 drops ${(H/G).toFixed(1)}`)}
- process.exit(err?1:0)})();
+const topX=bs=>bs.reduce((a,b)=>b.y<a.y?b:a).x;
+// Phase whose landing point is closest to x
+const phaseFor=(bs,v,x)=>{let best=0,d=1e9;for(let s=0;s<120;s++){const th=s*Math.PI/60,e=Math.abs(aim(bs,th,v).xl-x);if(e<d){d=e;best=th}}return best};
+// 1. The formula against an independent simulation of a real rope pendulum below a driving trolley (nonlinear, small steps)
+{let worst=0,dv=0;for(const v of[.9,1.05,1.25]){let off=0,vo=swing(0,v).vx-DRIVE*v,t=0;const dt=1e-4;
+ for(;t<4*Math.PI/v;t+=dt){const phi=Math.asin(off/ROPE),acc=DRIVE*v*v*Math.sin(v*t),w=vo/ROPE/Math.cos(phi),ph2=(-FG*Math.sin(phi)+acc*Math.cos(phi))/ROPE;
+  const phi1=phi+(w+ph2*dt)*dt;vo=ROPE*Math.cos(phi1)*(w+ph2*dt);off=ROPE*Math.sin(phi1);
+  const q=swing(v*(t+dt),v);worst=Math.max(worst,Math.abs(195+DRIVE*Math.sin(v*(t+dt))+off-q.x))}
+ for(let th=0;th<6.28;th+=.1){const e=1e-4,q=swing(th,v),b=swing(th-e,v),c=swing(th+e,v);dv=Math.max(dv,Math.hypot((c.x-b.x)*v/2/e-q.vx,(c.y-b.y)*v/2/e-q.vy))}}
+ check('swing matches a simulated rope pendulum over two swings',worst<3,worst.toFixed(2)+' px');check('no jump in speed at the release',dv<.05,dv.toFixed(4)+' px/s');
+ const o=swing(1,.95),i=swing(Math.PI-1,.95);check('released outwards it flies outwards, on the way back inwards',o.vx>0&&i.vx<0&&Math.abs(o.x-i.x)<1e-6);
+ for(const [n,th]of[['outwards',.6],['centre',0],['on the way back',Math.PI-.6]]){const a=aim(base(),th,.9);console.log(`     released at x ${a.xr.toFixed(0)} ${n}: lands at x ${a.xl.toFixed(0)}, flight ${a.T.toFixed(2)} s`)}}
+// 2. The simulation takes over with the speed of the flight; the replay starts where the flight ends
+let jump=0,pos=0;for(let th=0;th<6.28;th+=.2){const a=aim(base(),th,.9),r=towerSim(base(),blockOf(0,0),a,true),q=r.rec.at(-1);pos=Math.max(pos,Math.hypot(q[0]/10-a.xl-a.vx/30,Math.max(0,q[1]/10-a.y0-(a.vy+FG*a.T)/30)));
+ const w=towerSim([{x:195,y:5000,a:0,w:1,t:1}],blockOf(0,0),{...a,y0:100},true).rec.at(-1);jump=Math.max(jump,Math.abs((w[4]-w[1])/10*30-(a.vy+FG*a.T)-FG/20))}
+check('no jump in speed before the impact',jump<12,jump.toFixed(1)+' px/s of about 750');check('replay joins the flight',pos<6,pos.toFixed(1)+' px');
+// 3. Twelve centred drops stand
+let bs=base();for(let i=0;i<12;i++){const th=phaseFor(bs,.8,topX(bs)),r=towerSim(bs,blockOf(0,0),aim(bs,th,.8));if(r.fell.includes(true))check('centred drop '+i,false);bs=r.b.filter((_,j)=>!r.fell[j])}
+check('tower of 12 centred drops stands',bs.length===13,'max tilt '+Math.max(...bs.map(b=>Math.abs(b.a))).toFixed(3));
+// 4. Players miss the middle by sigma px; one in three blocks is crooked
+for(const sig of (process.argv[3]||'10,20,30,40').split(',').map(Number)){let miss=0,crash=0,lost=0,n=0,H=0;const G=24;
+ for(let q=0;q<G;q++){bs=base();for(let i=0;i<10;i++){const k=Math.random()<.33?1:0,v=.88+.02*bs.length+(k?.12:0),r=towerSim(bs,blockOf(k,0),aim(bs,phaseFor(bs,v,topX(bs)+gauss()*sig),v),true),down=r.fell.slice(0,-1).filter(Boolean).length;n++;
+  if(down){crash++;lost+=down}else if(r.fell.at(-1))miss++;bs=r.b.filter((_,j)=>!r.fell[j])}H+=bs.length-1}
+ console.log(`     landing error ${sig} px: missed ${(100*miss/n).toFixed(1)} %, knocked over ${(100*crash/n).toFixed(1)} % (${(lost/Math.max(1,crash)).toFixed(1)} blocks each), height after 10 drops ${(H/G).toFixed(1)}`)}
+process.exit(err?1:0);
