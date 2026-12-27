@@ -24,9 +24,9 @@ function bots(){if(!botsOn)return;
  for(let i=0;i<N;i++){const s=g(i,'S');if(!s)continue;const me=g(i,'ME'),m=mem[i];if(m.pk!==s.pk){mem[i]={pk:s.pk,t:performance.now()};if(!i){const k=s.d+':'+s.ph;if(k!==last){last=k;log.push(k)}}continue}
   const age=performance.now()-m.t;
   if((s.ph==='intro'||s.ph==='table')&&age>800&&!m.a){m.a=1;fr[i].contentDocument.querySelector('#panel button').click()}
-  if(s.ph==='pick'&&s.g.turn===me&&age>900&&!m.a){m.a=1;fr[i].contentDocument.querySelectorAll('#panel button')[window.wantCat??(Math.random()*3|0)].click()}
+  if(s.ph==='vote'&&age>700+i*300&&(m.n||0)<3&&performance.now()-(m.vt||0)>250){m.vt=performance.now();m.n=(m.n||0)+1;const b=[...fr[i].contentDocument.querySelectorAll('.topics .cat:not(.on)')];b[Math.random()*b.length|0]?.click()}
   if(s.ph==='ask'&&age>900+i*300&&!m.a){m.a=1;const o=g(0,'Object.values(MC).flat().find(q=>q[0]===S.q.t)[1]');const want=Math.random()<.7?s.q.o.indexOf(o):0;fr[i].contentDocument.querySelectorAll('#ans button')[want].click()}
-  if(s.ph==='drop'&&s.g.turn===me&&!m.a&&age>900){const q=g(i,'(()=>{const a=aim(S.g.b,phaseNow(),S.g.cr.v);return[a.xl,0,0,a.hit]})()'),top=s.g.b.reduce((a,b)=>b.y<a.y?b:a).x;if(q[3]&&Math.abs(q[0]-top)<(m.off??16)||age>12000){m.a=1;ptr(i,'pointerdown',200,300);ptr(i,'pointerup',200,300)}}
+  if(s.ph==='drop'&&s.g.turn===me&&!m.a&&age>900){const q=g(i,'(()=>{const a=aim(S.g.b,phaseNow(),S.g.cr);return[a.xl,0,0,a.hit]})()'),top=s.g.b.reduce((a,b)=>b.y<a.y?b:a).x;if(q[3]&&Math.abs(q[0]-top)<(m.off??16)||age>12000){m.a=1;ptr(i,'pointerdown',200,300);ptr(i,'pointerup',200,300)}}
   if(s.ph==='aim'&&s.g.turn===me&&!m.a&&age>700){m.a=1;const [,a,,lo,hi]=g(0,'Object.values(NUM).flat().find(q=>q[0]===S.q.t)');const y=430-(a-lo)/(hi-lo)*380+(Math.random()-.5)*110;m.x=150+Math.random()*90;m.y=y+45;ptr(i,'pointerdown',195,490);ptr(i,'pointermove',m.x,m.y);m.up=1;m.t2=performance.now()}
   if(m.up&&performance.now()-m.t2>500){m.up=0;ptr(i,'pointerup',m.x,m.y)}
   if(s.ph==='jump'){const [tx,ty]=g(0,'S.g.w?lands().find(l=>l.n===S.q.t).mid:(c=>[mx(c[2]),my(c[1])])(CITY.find(c=>c[0]===S.q.t))'),zz=s.g.w?6:1,p=g(i,'L.p');if(p&&age>1500){if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}ptr(i,'pointermove',195+(tx-p.x)*1.2*zz+i*12,300+(ty-p.y)*1.2*zz-i*8)}}
@@ -42,8 +42,10 @@ function bots(){if(!botsOn)return;
   if(s.ph==='tell'&&fr[i].contentWindow.pid!==null&&!m.b){m.b=1;ptr(i,'pointerup',1,1)}}}
 setInterval(bots,50);
 // Cable bot: breadth-first route on a 6 px grid around labels and existing cables
-function solve(i){const w=fr[i].contentWindow,st=w.eval('({n:nodes(),w:L.w,m:S.g.m,k:S.g.n})');let l=-1;for(let a=0;a<st.k;a++)if(!st.w.some(c=>c.a===a)){l=a;break}if(l<0)return;
- const r=10+st.m.indexOf(l),A=st.n.find(n=>n.i===l),B=st.n.find(n=>n.i===r),q=6,GW=65,GH=93,blk=new Uint8Array(GW*GH);
+function solve(i){const w=fr[i].contentWindow,st=w.eval('({n:nodes(),w:L.w,m:S.g.m,k:S.g.n})');let l=-1;for(let a=0;a<st.k;a++)if(!st.w.some(c=>c.a===a)){l=a;break}if(l<0){ptr(i,'pointerdown',195,528);ptr(i,'pointerup',195,528);return}
+ // Player 2 mixes up the first two pairs on purpose
+ const sw=i===1&&l<2?1-l:l;
+ const r=10+st.m.indexOf(sw),A=st.n.find(n=>n.i===l),B=st.n.find(n=>n.i===r),q=6,GW=65,GH=93,blk=new Uint8Array(GW*GH);
  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const X=x*q,Y=y*q;for(const n of st.n)if(n!==A&&n!==B&&Math.abs(n.x-X)<56&&Math.abs(n.y-Y)<27)blk[y*GW+x]=1;
   for(const c of st.w)for(let j=1;j<c.p.length;j++){const p=c.p[j-1],s=c.p[j],k=Math.max(1,Math.ceil(Math.hypot(s[0]-p[0],s[1]-p[1])/4));for(let t=0;t<=k;t++)if(Math.hypot(p[0]+(s[0]-p[0])*t/k-X,p[1]+(s[1]-p[1])*t/k-Y)<7){blk[y*GW+x]=1;break}}}
  const id=(x,y)=>Math.round(y/q)*GW+Math.round(x/q),s=id(A.x,A.y),e=id(B.x,B.y),prev=new Int32Array(GW*GH).fill(-1),Q=[s];prev[s]=s;

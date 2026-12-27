@@ -6,12 +6,12 @@ window.hockeyMess = async (delay = 80, jitter = 40) => {
   for (const i of [0, 1]) g(i, `for(const l of Object.values(peer.connections))for(const c of l){const o=c.send.bind(c);let last=0;c.send=m=>{let at=performance.now()+${delay}+Math.random()*${jitter};if(c.label!=='fast')at=last=Math.max(at,last+.01);setTimeout(()=>c.open&&o(m),at-performance.now())}}`);
   g(0, "$('bStart').click()"); await sleep(700);
   fr.forEach((_, i) => fr[i].contentDocument.querySelector('#panel button').click());
-  for (let k = 0; k < 80 && g(1, 'S.ph') !== 'read'; k++) await sleep(50);
-  // Finger goes down during the countdown and circles; host's finger keeps hitting the puck
+  for (let k = 0; k < 80 && g(1, 'S.ph') !== 'hock'; k++) await sleep(50);
+  // Finger goes down at the start and circles; host's finger keeps hitting the puck
   const t0 = performance.now(), F = t => [195 + 110 * Math.sin(t * 3.1), 330 + 90 * Math.cos(t * 2.3)];
   ptr(1, 'pointerdown', ...F(0)); ptr(0, 'pointerdown', 70, 280);
   const rows = []; let n = 0;
-  while (performance.now() - t0 < 14000 && ['read', 'hock'].includes(g(1, 'S.ph'))) {
+  while (performance.now() - t0 < 14000 && g(1, 'S.ph') === 'hock') {
     await new Promise(r => fr[1].contentWindow.requestAnimationFrame(r));
     const t = (performance.now() - t0) / 1000, f = F(t); ptr(1, 'pointermove', ...f);
     if (n++ % 2 === 0) ptr(0, 'pointermove', 195 + 130 * Math.sin(t * 2), 250 + 110 * Math.cos(t * 3.7));
