@@ -20,9 +20,9 @@ ok('countries to guess',L.filter(l=>l.lv).length===79);
 for(const[n,la,lo]of[['Deutschland',52.5,13.4],['USA',39.7,-105],['Japan',36,138.5],['Brasilien',-15.8,-47.9],['Australien',-25,134],['Tschad',15,19],['Russland',66,-173],['Russland',56,93]])ok(n+' contains its point',toLand(find(n),ux(lo),uy(la))===0);
 const d=toLand(find('Frankreich'),ux(13.4),uy(52.5));ok('Berlin to France about 540 km',d>450&&d<620,d);
 // --- v0.6 decks
-ok('fishing: 3 decks per category, 6 right and 5 wrong, no overlap, short names',cats.every(c=>FISH[c].length===3&&FISH[c].every(([,y,n])=>y.length>=6&&n.length>=5&&new Set([...y,...n]).size===y.length+n.length&&[...y,...n].every(w=>w.length<=13))),all(FISH).flatMap(q=>[...q[1],...q[2]]).filter(w=>w.length>13).join());
+ok('fishing: 6 decks per category, 6 right and 5 wrong, no overlap, short names',cats.every(c=>FISH[c].length===6&&FISH[c].every(([,y,n])=>y.length>=6&&n.length>=5&&new Set([...y,...n]).size===y.length+n.length&&[...y,...n].every(w=>w.length<=13))),all(FISH).flatMap(q=>[...q[1],...q[2]]).filter(w=>w.length>13).join());
 ok('train: at least 20 events per deck, sorted, years valid',Object.values(EVENTS).every(d=>d.length>=20&&d.every((e,i)=>Number.isInteger(e[1])&&(!i||e[1]>=d[i-1][1]))));
-ok('scale: 30 pairs, heavy side at least 7 times as heavy',HEAVY.length===30&&HEAVY.every(h=>h.length===6&&h[1]/h[4]>=7),Math.min(...HEAVY.map(h=>h[1]/h[4])).toFixed(1));
+ok('scale: 44 pairs, heavy side at least 7 times as heavy',HEAVY.length===44&&HEAVY.every(h=>h.length===6&&h[1]/h[4]>=7),Math.min(...HEAVY.map(h=>h[1]/h[4])).toFixed(1));
 const sh=shapes();ok('outlines: '+sh.map(s=>s.n).join(', '),sh.length===11&&sh.every(s=>s.m.length>60));
 ok('outline compared with itself = 1',sh.every(s=>iou(s.m,s.m)===1));
 ok('place and size do not matter',sh.every(s=>iou(norm(s.m.map(([x,y])=>[x*70+300,y*70+90])).q,s.m)>.96));
