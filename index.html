@@ -2018,8 +2018,9 @@ async tower(no=0){
    const a=aim(g.b,th,cr),tx0=g.b.reduce((q,b)=>b.y<q.y?b:q).x,res=towerSim(g.b,nb,a,true),ok=!res.fell.at(-1),down=res.fell.slice(0,-1).filter(Boolean).length,exact=ok&&!down&&Math.abs(res.b.at(-1).x-tx0)<=8;
    if(down)add(p.id,-Math.min(3,down));else if(ok)add(p.id,exact?2:1);
    g.nb={...nb,th};g.fell=res.fell;g.dur=res.dur;sendRec(res.rec);
-   HS.ph='fell';HS.pk++;HS.dl=now()+(a.T+res.dur+(down?2.5:.8))*1000;HS.done=[];box={};
-   HS.note=(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+Math.min(3,down)+'. Turm vorbei!':!ok?p.n+' setzt daneben':p.n+(exact?' setzt perfekt: +2':' setzt sicher: +1'));
+   const over=down||r===rn-1&&i===order.length-1; // leave time to look at the finished or fallen tower
+   HS.ph='fell';HS.pk++;HS.dl=now()+(a.T+res.dur+(over?4:.8))*1000;HS.done=[];box={};
+   HS.note=(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+Math.min(3,down)+'. Turm vorbei!':!ok?p.n+' setzt daneben':p.n+(exact?' setzt perfekt: +2':' setzt sicher: +1'))+(over&&!down?'. Turm fertig!':'');
    push();
    if(down){await wait();return} // the tower fell: the round is over
    // Clear fallen blocks and let the rest of the tower settle; it stays in play
@@ -2221,10 +2222,14 @@ function panel(){const s=S,p=$('panel');p.replaceChildren();p.classList.toggle('
   const w=el('div','topics');s.g.left.forEach(d=>{const b=el('button','cat'+(L.a===d?' on':'')),[n,ico]=tp?CAT[d]:[INFO[d][0],ICON[d]];b.style.background=tp?CAT[d][2]:'#1c1730';b.append(el('span','ico',ico),el('span','',n));b.disabled=!me||sent;
    b.onclick=()=>{if(L.a!==undefined||S.ph!==ph)return;L.a=d;tock();act('go',d);ui()};w.append(b)});p.append(w);return}
  else{const r=[...s.ps].sort((a,b)=>b.s-a.s),w=r.filter(p=>p.s===r[0].s);
+  if(s.ph==='final')p.append(el('p','step','Endergebnis nach '+s.dn+' Spielen'));
   p.append(el('h2','',s.ph==='table'?'Zwischenstand':r.length===1?'Geschafft':w.length>1?'Unentschieden':w[0].n+' gewinnt!'));
   r.forEach((q,i)=>{const d=el('div','rank');d.style.background=COL[q.c];const g=s.gain?.[q.id]||0;d.append(el('span','',(r.length>1?['🥇','🥈','🥉','🎈'][r.findIndex(x=>x.s===q.s)]+' ':'')+q.n),el('span','',(g<0?'−':'+')+Math.abs(g)),el('span','big',q.s));p.append(d)});
   if(s.ph==='final'){const box=el('div','confs');p.append(box);for(let i=0;i<26;i++){const c=el('div','conf');c.style.cssText=`left:${(i*37)%100}%;background:${['#d42c39','#1f6fd0','#118a45','#ff8a3d','#fff'][i%5]};animation-delay:${-(i*.53)%3.4}s`;box.append(c)}}
-  if(s.ph==='final'){if(role==='host'){const b=el('button','','Neue Runde');b.onclick=()=>{gen++;phase('lobby',0,{g:null,q:null})};p.append(b)}else p.append(el('p','','Warte auf eine neue Runde …'));return}}
+  if(s.ph==='final'){if(role==='host'){const b=el('button','','Neue Partie'),rest=8000-(now()-L.t0);
+   // Locked at first, so that a hasty tap cannot wipe the result for everybody
+   if(rest>0){b.disabled=true;setTimeout(()=>b.disabled=false,rest)}
+   b.onclick=()=>{gen++;phase('lobby',0,{g:null,q:null})};p.append(b)}else p.append(el('p','','Warte auf eine neue Partie …'));return}}
  const did=s.done.includes(ME),b=el('button','',did?`Warte auf die anderen (${s.done.length} von ${s.ps.filter(p=>p.on).length})`:'Bereit');b.disabled=did;b.onclick=()=>{if(S.ph==='intro'&&S.d==='scale')askTilt();act('go',1)};p.append(b)}
 
 /* ---------- Drawing ---------- */
