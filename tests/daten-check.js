@@ -42,4 +42,10 @@ ok('best of two bad results gets no extra',eq(score({a:200,b:300},[12,27,50,84,1
 ok('cable: slower and mostly wrong gets clearly less',eq(cableScore({a:[4,4,10],b:[1,4,30]}),{a:10,b:2}));
 ok('cable: quick but wrong does not beat slow and right',eq(cableScore({a:[1,4,5],b:[4,4,60]}),{a:2,b:10}));
 ok('quick answers: 5 to 1 points',eq([1,4.5,7,9,14].map(quick),[5,4,3,2,1]));
+// --- v0.10 time train: the gap under the card on release counts, wherever the train is
+{const bad=[];for(const n of[2,3,4])for(const x0 of[-200,-50,30,150]){const T={x:x0,cars:Array.from({length:n},()=>({w:1}))};for(let i=0;i<=n;i++)for(const o of[-60,-26,0,26,60])if(slotAt(T,gapMid(T,i)+o)!==i)bad.push([n,i,o])}
+ok('train: card on a gap counts for that gap',!bad.length,JSON.stringify(bad.slice(0,3)));
+const T={x:0,cars:[{w:1},{w:1}]};ok('train: beside the train is a miss',slotAt(T,0)===-1&&slotAt(T,trainLen(T)+110)===-1)}
+for(const c in EVENTS){const D=EVENTS[c],sp=[[],[],[]],seen=new Set;let bad=0;for(let n=0;n<2000;n++){const used=new Set;SPAN.forEach((m,r)=>{const e=closeEvents(()=>D[Math.floor(Math.random()*D.length)],D,m,used),y=e.map(q=>q[1]).sort((a,b)=>a-b);if(y.length!==5||y.some((v,i)=>i&&v-y[i-1]<2))bad++;e.forEach(q=>seen.add(q[0]));sp[r].push(y[4]-y[0])});if(used.size!==15)bad++}
+ ok('train '+c+': 5 different events, no repeats, every round narrow',!bad&&sp.every((v,r)=>v.filter(x=>x>SPAN[r]).length<v.length*.02),D.length+' events, '+seen.size+' used, mean span '+sp.map(v=>Math.round(v.reduce((a,b)=>a+b)/v.length)).join('/')+', max '+sp.map(v=>Math.max(...v)).join('/'))}
 process.exit(err?1:0);

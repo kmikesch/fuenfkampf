@@ -583,80 +583,186 @@ Primzahlen|2,3,7,13,17,23,31|1,9,15,21,27,33`},
  q=>[q[0],q[1].split(','),q[2].split(',')]);
 // Events for the train: name|year
 const EVENTS=rows({
-gesch:`Cäsar wird ermordet|-44
-Vesuv verschüttet Pompeji|79
-Karl der Große wird Kaiser|800
-Magna Carta in England|1215
-Kolumbus erreicht Amerika|1492
-Luthers Thesen|1517
-Westfälischer Friede|1648
+gesch:`Boston Tea Party|1773
 USA erklären sich unabhängig|1776
 Sturm auf die Bastille|1789
+Ludwig XVI. wird hingerichtet|1793
+Napoleon wird Kaiser|1804
+Völkerschlacht bei Leipzig|1813
 Schlacht bei Waterloo|1815
+Hambacher Fest|1832
+Victoria wird Königin|1837
+Paulskirche in Frankfurt|1848
+Bürgerkrieg in den USA beginnt|1861
+Lincoln wird ermordet|1865
+USA kaufen Alaska|1867
+Suezkanal eröffnet|1869
 Deutsches Reich gegründet|1871
+Krankenversicherung in Deutschland|1883
+Freiheitsstatue eingeweiht|1886
+Bismarck wird entlassen|1890
+Königin Victoria stirbt|1901
+Erdbeben in San Francisco|1906
+Amundsen am Südpol|1911
 Titanic sinkt|1912
 Erster Weltkrieg beginnt|1914
+Oktoberrevolution in Russland|1917
 Frauen dürfen wählen (D)|1918
+Hyperinflation in Deutschland|1923
+Lindbergh fliegt über den Atlantik|1927
+Börsencrash in New York|1929
+Hitler wird Reichskanzler|1933
+Olympia in Berlin|1936
+Zweiter Weltkrieg beginnt|1939
+Angriff auf Pearl Harbor|1941
+Landung in der Normandie|1944
 Zweiter Weltkrieg endet|1945
+Die D-Mark kommt|1948
+Grundgesetz tritt in Kraft|1949
+Volksaufstand in der DDR|1953
+Aufstand in Ungarn|1956
 Bau der Berliner Mauer|1961
+Kennedy wird ermordet|1963
+Martin Luther King wird ermordet|1968
 Mondlandung|1969
+Kniefall von Warschau|1970
+Attentat bei Olympia in München|1972
+Nixon tritt zurück|1974
+Vietnamkrieg endet|1975
+Entführung der „Landshut“|1977
+Revolution im Iran|1979
+Kohl wird Kanzler|1982
 Unglück in Tschernobyl|1986
 Fall der Berliner Mauer|1989
+Deutsche Wiedervereinigung|1990
+Sowjetunion zerfällt|1991
+Mandela wird Präsident|1994
+Reichstag wird verhüllt|1995
+Prinzessin Diana stirbt|1997
+Schröder wird Kanzler|1998
+Anschläge vom 11. September|2001
 Euro-Bargeld kommt|2002
+Tsunami im Indischen Ozean|2004
 Merkel wird Kanzlerin|2005
+Pleite von Lehman Brothers|2008
 Obama wird Präsident|2009
 Unglück in Fukushima|2011
-Corona-Pandemie beginnt|2020`,
-erf:`Gutenbergs Buchdruck|1450
-Fernrohr|1608
-Blitzableiter|1752
-Watts Dampfmaschine|1769
+Russland annektiert die Krim|2014
+Brexit-Abstimmung|2016
+Notre-Dame brennt|2019
+Corona-Pandemie beginnt|2020
+Scholz wird Kanzler|2021
+Queen Elizabeth II. stirbt|2022`,
+erf:`Watts Dampfmaschine|1769
 Heißluftballon|1783
+Pockenimpfung|1796
+Voltas Batterie|1800
 Laufrad, Urahn des Fahrrads|1817
+Blindenschrift von Braille|1825
 Erste Eisenbahn in Deutschland|1835
+Fotografie von Daguerre|1839
+Darwins „Entstehung der Arten“|1859
+Dynamit|1867
+Periodensystem|1869
 Jeans mit Nieten|1873
 Bells Telefon|1876
+Edisons Glühlampe|1879
 Auto von Carl Benz|1886
+Eiffelturm|1889
 Röntgenstrahlen|1895
+Aspirin|1899
 Motorflug der Brüder Wright|1903
+Einsteins E = mc²|1905
+Kaffeefilter von Melitta|1908
+Fließband bei Ford|1913
+Insulin entdeckt|1921
 Penicillin entdeckt|1928
+Kernspaltung entdeckt|1938
 Zuses Computer Z3|1941
+Transistor|1947
+Aufbau der DNA entschlüsselt|1953
+Satellit Sputnik|1957
 Lego-Stein mit Noppen|1958
 Erster Mensch im All|1961
+Musikkassette|1963
 Erste Herzverpflanzung|1967
+Erste E-Mail|1971
 Erstes Handy-Telefonat|1973
+Zauberwürfel|1974
+Apple gegründet|1976
+Erstes Retortenbaby|1978
+Walkman|1979
+CD-Spieler im Handel|1982
+Erster Macintosh|1984
 Game Boy|1989
+Weltraumteleskop Hubble|1990
 Erste SMS|1992
+Erste PlayStation|1994
 Klonschaf Dolly|1996
 Google|1998
 Wikipedia|2001
+Facebook|2004
 YouTube|2005
 Erstes iPhone|2007
+WhatsApp|2009
+Erstes iPad|2010
+Higgs-Teilchen nachgewiesen|2012
+Erstes Bild eines Schwarzen Lochs|2019
+Start des James-Webb-Teleskops|2021
 ChatGPT|2022`,
 pop:`Erste Olympia-Spiele der Neuzeit|1896
 Erste Tour de France|1903
 Micky Maus im Kino|1928
 Erste Fußball-WM|1930
+King Kong im Kino|1933
 Schneewittchen von Disney|1937
+Vom Winde verweht im Kino|1939
+Bambi im Kino|1942
 Wunder von Bern|1954
+Disneyland öffnet|1955
+Jailhouse Rock von Elvis|1957
+Erste Barbie-Puppe|1959
+Psycho von Hitchcock|1960
 Erster Bond-Film|1962
 Yesterday von den Beatles|1965
+Wembley-Tor|1966
+Das Dschungelbuch im Kino|1967
+Woodstock-Festival|1969
 Erster Tatort|1970
+Erste Sendung mit der Maus|1971
+Der Pate im Kino|1972
+ABBA gewinnt mit Waterloo|1974
 Der weiße Hai im Kino|1975
+Rocky im Kino|1976
 Erster Star-Wars-Film|1977
 Pac-Man|1980
+Erstes „Wetten, dass..?“|1981
 E.T. im Kino|1982
+99 Luftballons von Nena|1983
 Becker siegt in Wimbledon|1985
+Top Gun im Kino|1986
+Die Simpsons als Serie|1989
+WM-Titel in Rom|1990
+GZSZ startet|1992
 Jurassic Park im Kino|1993
 Der König der Löwen|1994
+Toy Story im Kino|1995
 Erster Harry-Potter-Band|1997
+Matrix im Kino|1999
 Shrek im Kino|2001
+DSDS startet|2002
 Findet Nemo|2003
 Sommermärchen, WM in Deutschland|2006
 Avatar im Kino|2009
+Lena gewinnt den ESC|2010
 Gangnam Style|2012
+Die Eiskönigin im Kino|2013
 Deutschland holt 4. WM-Titel|2014
-Fortnite|2017`},q=>[q[0],+q[1]]);
+Pokémon Go|2016
+Fortnite|2017
+Avengers: Endgame|2019
+Squid Game|2021
+Barbie-Film|2023`},q=>[q[0],+q[1]]);
 // Scale: heavy thing|kg|emoji|light things|kg each|emoji. Typical weights, shown with the result
 const HEAVY=`ein Pferd|500|🐎|Katzen|4.5|🐈
 ein Elefant|5000|🐘|Kühe|700|🐄
@@ -815,6 +921,20 @@ function askTilt(){const D=window.DeviceOrientationEvent;if(!D||askTilt.on)retur
  if(D.requestPermission)D.requestPermission().then(r=>{if(r==='granted')go()}).catch(()=>{});else go()}
 const countOf=(u,max)=>{const n=Math.exp(u*Math.log(max)),s=n<20?1:n<100?1:n<1000?5:n<10000?50:500;return clamp(Math.round(n/s)*s,1,max)};
 
+// Train geometry: middle of car i, middle of gap i, and the gap a card at x belongs to (-1 = beside the train)
+const CW=122,GAP=26;
+const trainLen=T=>96+T.cars.reduce((s,c)=>s+(CW+GAP)*c.w,0);
+const carMid=(T,i)=>{let x=T.x+96+GAP;for(let j=0;j<i;j++)x+=(CW+GAP)*T.cars[j].w;return x+CW*T.cars[i].w/2};
+const gapMid=(T,i)=>i<T.cars.length?carMid(T,i)-CW*T.cars[i].w/2-GAP/2:T.x+trainLen(T)+GAP/2;
+const slotAt=(T,x)=>{if(x<T.x+30||x>T.x+trainLen(T)+90)return -1;let i=0;while(i<T.cars.length&&carMid(T,i)<x)i++;return i};
+// Five events that lie close together (at most `span` years, 2 years apart or more), none twice in a game
+const SPAN=[45,28,16];
+function closeEvents(next,deck,span,used){
+ for(let k=0;k<deck.length*2;k++){const a=next();if(used.has(a[0]))continue;
+  const ev=[a],near=deck.filter(e=>e!==a&&!used.has(e[0])&&Math.abs(e[1]-a[1])<=span).sort(()=>Math.random()-.5);
+  for(const e of near){const y=[...ev,e].map(q=>q[1]);if(ev.length<5&&Math.max(...y)-Math.min(...y)<=span&&ev.every(q=>Math.abs(q[1]-e[1])>1))ev.push(e)}
+  if(ev.length===5){ev.sort(()=>Math.random()-.5).forEach(e=>used.add(e[0]));return ev}}
+ return closeEvents(next,deck,span*1.5,used)}
 /* ---------- Network: star topology, the host's phone runs the rules ---------- */
 let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
@@ -1081,7 +1201,7 @@ async outline(){const rn=3;for(let r=0;r<rn;r++){const n=draw('umriss',shapes().
   Object.entries(got).forEach(([id,[c]])=>{pts[id]=(c>=80?5:c>=72?4:c>=64?3:c>=55?2:c>=40?1:0)+(Object.keys(got).length>1&&c===best&&c>=40?1:0);add(id,pts[id])});
   phase('tell',8000,{g:{i,got},pts});await wait()}
 },
-async train(){const rn=3;for(let r=0;r<rn;r++){const ev=[];for(let k=0;k<60&&ev.length<5;k++){const e=draw('zug-'+HS.cat,EVENTS[HS.cat]);if(ev.every(f=>Math.abs(f[1]-e[1])>2))ev.push(e)}
+async train(){const rn=3,used=new Set;for(let r=0;r<rn;r++){const ev=closeEvents(()=>draw('zug-'+HS.cat,EVENTS[HS.cat]),EVENTS[HS.cat],SPAN[r],used);
   // Two cars are given, the outer ones never both, so that front and back stay possible
   const base=ev.slice(0,2).sort((a,b)=>a[1]-b[1]),cards=ev.slice(2);
   phase('zug',50000,{r:r+1,rn,q:{t:'Was kam wann?'},g:{base,cards,v:[125,145,165][r]}});await wait(allIn);
@@ -1326,7 +1446,7 @@ outline(t){const g=S.g,sh=shapes()[g.i],A=S.ph==='tell';
  const l=Object.entries(g.got).sort((a,b)=>b[1][0]-a[1][0]);cx.globalAlpha=clamp(t*2-.6,0,1);l.forEach(([id,[,q]])=>{const p=q.map(p=>f([p[0]/1000,p[1]/1000]));line([...p,p[0]],'#ffffffc0',6);line([...p,p[0]],col(id),3.5)});cx.globalAlpha=1;
  if(l.length)results(l.map(([id,[c]])=>[id,`${c} % getroffen, ${plus(id)}`]),474);else tag('Keiner hat gezeichnet',195,474,'#1c1730')},
 
-train(t){const g=S.g,A=S.ph==='tell',CW=122,GAP=26,TY=212;
+train(t){const g=S.g,A=S.ph==='tell',TY=212;
  rect(-400,-400,1200,1500,0,grad(-60,330,'#5bb8ec','#d9f1fb'));circ(322,52,40,'#fff6c440');circ(322,52,27,'#ffe98a');
  for(const[x,y,k]of[[40,60,1],[210,96,.8],[420,40,1.1]]){const X=((x-t*6*k)%520+520)%520-70;for(const[a,b,r]of[[0,0,15],[20,-9,20],[44,-2,16]])circ(X+a*k,y+b*k,r*k,'#ffffffd8')}
  const hill=(y,a,f,c,v)=>{cx.fillStyle=c;cx.beginPath();cx.moveTo(-400,700);for(let x=-400;x<=800;x+=20)cx.lineTo(x,y+a*Math.sin(x*f+v)+a*.5*Math.sin(x*f*2.3));cx.lineTo(800,700);cx.fill()};
@@ -1339,27 +1459,29 @@ train(t){const g=S.g,A=S.ph==='tell',CW=122,GAP=26,TY=212;
  rect(-400,300,1200,900,0,grad(300,560,'#c9b390','#a48a63'));
  // Track
  rect(-400,TY+56,1200,20,0,'#8f7b5d');for(let x=-20;x<420;x+=22)rect(x,TY+58,12,9,2,'#6b4a2f');rect(-400,TY+53,1200,5,0,'#cfd6df');rect(-400,TY+57,1200,2,0,'#79828f');
- const T=L.tr??={cars:g.base.map(e=>({e,w:1})),x:150,k:0,v:[]},len=()=>96+T.cars.reduce((s,c)=>s+(CW+GAP)*c.w,0),mid=i=>{let x=T.x+96+GAP;for(let j=0;j<i;j++)x+=(CW+GAP)*T.cars[j].w;return x+CW*T.cars[i].w/2};
+ const T=L.tr??={cars:g.base.map(e=>({e,w:1})),x:150,k:0,v:[]},len=()=>trainLen(T),mid=i=>carMid(T,i);
  const dt=Math.min(.05,L.dt);T.x-=g.v*dt;if(T.x+len()<-30)T.x=W+30;T.cars.forEach(c=>c.w+=(1-c.w)*(1-Math.exp(-9*dt)));
  const wheel=(x,y,r)=>{circ(x,y,r,'#2b3042');circ(x,y,r*.62,'#8d96a8');cx.save();cx.translate(x,y);cx.rotate(T.x/r);line([[-r*.6,0],[r*.6,0]],'#2b3042',2);line([[0,-r*.6],[0,r*.6]],'#2b3042',2);cx.restore()};
  // Engine
  {const x=T.x,y=TY;for(let i=0;i<5;i++){const k=(t*1.1+i/5)%1;cx.globalAlpha=.75*(1-k);circ(x+22+k*70,y-46-k*42,6+k*15,'#fff')}cx.globalAlpha=1;
   rect(x+14,y-42,16,34,3,'#2b3042');rect(x+9,y-48,26,9,3,'#d42c39');rect(x,y-14,70,50,16,grad(y-14,y+36,'#ff6b63','#b71f2c'));rect(x+2,y+26,96,14,4,'#2b3042');rect(x+54,y-44,42,74,6,grad(y-44,y+30,'#e9434c','#a81a27'));rect(x+48,y-52,54,11,5,'#2b3042');rect(x+63,y-32,25,24,4,'#bfe9ff');rect(x+63,y-32,25,8,4,'#ffffff90');circ(x+6,y+4,7,'#fff3a8');poly([[x-12,y+44],[x+6,y+26],[x+14,y+44]],'#ffd23f');wheel(x+20,y+42,12);wheel(x+48,y+42,12);wheel(x+80,y+42,12)}
+ const aimX=L.d?clamp(195+L.c[0]-L.d[0],80,310):195,aimed=T.fly?T.fly.at:g.cards[T.k]?slotAt(T,aimX):-1;
+ if(aimed>=0){const x=gapMid(T,aimed);cx.globalAlpha=.55+.25*Math.sin(t*9);rect(x-GAP/2,TY-56,GAP,96,7,'#ffd23f');cx.globalAlpha=1;poly([[x-12,TY-76],[x+12,TY-76],[x,TY-60]],'#ffd23f')}
  T.cars.forEach((c,i)=>{const m=mid(i),w=CW*c.w,x=m-w/2,y=TY,shake=c.bad&&now()-c.at<500?Math.sin(now()/22)*4:0;rect(x-GAP-2,y+26,GAP+6,5,2,'#2b3042');if(w<20)return;
   const a=c.bad?['#f0606a','#b71f2c']:c.good?['#3fc177','#118a45']:['#4a92ea','#1d5fb8'];rect(x+shake,y-44,w,78,9,grad(y-44,y+34,...a));rect(x-4+shake,y-50,w+8,11,5,'#2b3042');rect(x+7+shake,y-33,w-14,60,6,'#fffaf0');
   if(c.w>.8){text(yr(c.e[1]),m+shake,y-19,20,a[1]);wrapText(c.e[0],m+shake,y+8,w-22,13,'#1c1730',1.05)}wheel(x+24,y+42,11);wheel(x+w-24,y+42,11)});
  // Platform with the next card
  rect(-400,330,1200,16,0,'#e9e2d2');rect(-400,330,1200,4,0,'#ffd23f');rect(-400,346,1200,900,0,grad(346,560,'#8b93a7','#5f677c'));for(let i=0;i<5;i++)line([[-400,362+i*i*9+i*14],[800,362+i*i*9+i*14]],'#4d556a66',2);for(let i=-9;i<10;i++)line([[195+i*46,346],[195+i*92,900]],'#4d556a66',2);
  const c=g.cards[T.k],home=[195,444];
- if(T.fly){const f=T.fly,k=Math.min(1,(now()-f.t0)/320),x=f.x,y=f.y+(TY-10-f.y)*k;card(f.c,x,y,1-.25*k);
-  if(k>=1){T.fly=null;const n=T.cars.length;let at=0;while(at<n&&mid(at)<x)at++;
-   if(x<T.x+30||x>T.x+len()+70){L.msg='Daneben, noch mal';L.mt=now();bad()}
+ if(T.fly){const f=T.fly,k=Math.min(1,(now()-f.t0)/320),x=f.at<0?f.x:f.x+(gapMid(T,f.at)-f.x)*k,y=f.y+(TY-10-f.y)*k;card(f.c,x,y,1-.25*k);
+  if(k>=1){T.fly=null;const at=f.at;
+   if(at<0){L.msg='Daneben, noch mal';L.mt=now();bad()}
    else{const r=T.cars.filter(q=>q.e[1]<f.c[1]).length,ok=at===r;T.v[T.k++]=at;T.cars.splice(r,0,{e:f.c,w:0,good:ok,bad:!ok,at:now()});(ok?good:bad)();L.msg=ok?'Richtig!':'Falsch, gehört ins Jahr '+yr(f.c[1]);L.mt=now();if(T.k===g.cards.length)act('go',T.v)}}}
  else if(c){const p=L.d?[clamp(195+L.c[0]-L.d[0],80,310),clamp(444+L.c[1]-L.d[1],390,470)]:home;cx.setLineDash([2,10]);line([[p[0],p[1]-60],[p[0],TY+48]],'#ffffffc0',4);cx.setLineDash([]);poly([[p[0]-9,TY+66],[p[0]+9,TY+66],[p[0],TY+50]],'#ffd23f');card(c,p[0],p[1],1);
   if(!L.d)text('Hochwischen, wenn die Lücke kommt',195,536,15,'#fff')}
  if(L.mt&&now()-L.mt<1500)tag(L.msg,195,130,L.msg[0]==='R'?'#118a45':'#d42c39');
  if(!c&&!T.fly)tag(T.v.length===g.cards.length?'Alle Wagen dran':'',195,444,'#118a45');
- if(S.endAt-now()<400&&c&&T.v.length&&!L.sent){L.sent=1;act('go',T.v)}},
+ if(S.endAt-now()<400&&c&&!L.sent){const v=T.fly&&T.fly.at>=0?[...T.v,T.fly.at]:T.v;if(v.length){L.sent=1;act('go',v)}}},
 
 scale(t){const g=S.g,h=HEAVY[g.i],A=S.ph==='tell',want=h[1]/h[4];
  rect(-400,-400,1200,1500,0,grad(-50,430,'#ffe7b8','#ffb877'));cx.save();cx.translate(195,150);cx.rotate(t*.04);for(let i=0;i<14;i++){cx.rotate(Math.PI/7);poly([[0,0],[-55,-700],[55,-700]],'#ffffff26')}cx.restore();
@@ -1486,7 +1608,7 @@ function wire(p){const a=L.path.at(-1),dist=Math.hypot(p[0]-a[0],p[1]-a[1]);if(d
 const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!S?.g||!L.d)return;
  if(S.ph==='aim'&&mine()&&e.type==='pointerup'&&!L.aim&&Math.hypot(L.d[0]-L.c[0],L.d[1]-L.c[1])>10){const p=aimAt(L.c);if(p){L.aim=p;act('go',p);tock()}}
  if((S.ph==='hock')&&L.my)act('mal',L.my.map(Math.round));
- if(S.ph==='zug'&&e.type==='pointerup'&&L.tr&&!L.tr.fly&&S.g.cards[L.tr.k]&&L.d[1]-L.c[1]>30){L.tr.fly={c:S.g.cards[L.tr.k],x:clamp(195+L.c[0]-L.d[0],80,310),y:clamp(444+L.c[1]-L.d[1],390,470),t0:now()};tock()}
+ if(S.ph==='zug'&&e.type==='pointerup'&&L.tr&&!L.tr.fly&&S.g.cards[L.tr.k]&&L.d[1]-L.c[1]>30){const x=clamp(195+L.c[0]-L.d[0],80,310);L.tr.fly={at:slotAt(L.tr,x),c:S.g.cards[L.tr.k],x,y:clamp(444+L.c[1]-L.d[1],390,470),t0:now()};tock()}
  L.d=null;L.path=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
