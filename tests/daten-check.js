@@ -24,6 +24,9 @@ const d=toLand(find('Frankreich'),ux(13.4),uy(52.5));ok('Berlin to France about 
 ok('fishing: at least 12 decks per category, 6 right and 5 wrong, no overlap, short names',cats.every(c=>FISH[c].length>=12&&FISH[c].every(([,y,n])=>y.length>=6&&n.length>=5&&new Set([...y,...n]).size===y.length+n.length&&[...y,...n].every(w=>w.length<=13))),all(FISH).flatMap(q=>[...q[1],...q[2]]).filter(w=>w.length>13).join());
 ok('train: at least 100 events per deck, sorted, years valid',Object.values(EVENTS).every(d=>d.length>=100&&d.every((e,i)=>Number.isInteger(e[1])&&(!i||e[1]>=d[i-1][1]))));
 ok('scale: 100+ pairs, heavy side at least 7 times as heavy',HEAVY.length>=100&&HEAVY.every(h=>h.length===6&&h[1]/h[4]>=7),Math.min(...HEAVY.map(h=>h[1]/h[4])).toFixed(1));
+{const said=n=>{const m=n.match(/\((?:je )?([\d,]+) (kg|t)\)/);return m?+m[1].replace(',','.')*(m[2]==='t'?1000:1):null};
+const bad=HEAVY.filter(h=>said(h[0])!==null&&said(h[3])!==null||[[h[0],h[1]],[h[3],h[4]]].some(([n,k])=>said(n)!==null&&Math.abs(said(n)-k)>1e-6||said(n)===null&&/Brot|Zement|Auto|Kürbis|Melone|melone|Sofa|Koffer|Kühlschrank|Traktor|Lkw|Bowling|Hunde$/.test(n)&&!/Schäferhunde/.test(n)));
+ok('scale: things of varying size state their weight, only on one side',!bad.length,bad.map(h=>h[0]+' / '+h[3]).join(', '))}
 ok('atlas: 100 cities in Europe, 60+ in the world, none twice, inside the map',CITY.length>=100&&METRO.length>=60&&[CITY,METRO].every(c=>new Set(c.map(q=>q[0])).size===c.length)&&CITY.every(c=>mx(c[2])>5&&mx(c[2])<W-5&&my(c[1])>15&&my(c[1])<HH-10),CITY.length+' + '+METRO.length+' + '+L.filter(l=>l.lv).length);
 const sh=shapes();ok('outlines: '+sh.map(s=>s.n).join(', '),sh.length===50&&new Set(sh.map(s=>s.n)).size===50&&sh.every(s=>s.m.length>38));
 ok('outline compared with itself = 1',sh.every(s=>iou(s.m,s.m)===1));
