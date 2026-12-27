@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Erklär-Animationen</title><style>body{margin:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;font:11px sans-serif}canvas{width:100%}</style>
+<iframe id="f" src="../index.html" hidden></iframe><script>
+// Four moments of every explaining animation, to check them by eye
+f.onload=async()=>{const w=f.contentWindow;await w.document.fonts.ready;const q=new URLSearchParams(location.search),from=+q.get('von')||0;w.eval('ORDER').slice(from,from+5).forEach(d=>{const len=w.eval(`DEMO.${d}[0]`);for(const k of[.12,.38,.6,.9]){const c=document.createElement('canvas');c.width=680;c.height=340;document.body.append(c);w.tc=c.getContext('2d');w.eval(`{const o=cx;cx=window.tc;cx.setTransform(2,0,0,2,0,0);DEMO.${d}[2](${len*k});cx=o}`)}})}
+</script>

@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Alle Umrisse</title><style>body{margin:8px;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;font:11px sans-serif}canvas{width:100%}</style>
+<iframe id="f" src="../index.html" hidden></iframe><script>
+// Shows every outline of the game, to check them by eye
+f.onload=()=>{f.contentWindow.eval('shapes()').forEach(s=>{const d=document.createElement('div'),c=document.createElement('canvas');c.width=c.height=130;const x=c.getContext('2d');x.translate(65,65);x.scale(45,45);x.lineWidth=.03;s.rings.forEach((r,i)=>{x.beginPath();r.forEach(p=>x.lineTo(...p));x.closePath();x.fillStyle=i?'#cde':'#fc6';x.fill();x.stroke()});d.append(c,s.n);document.body.append(d)})}
+</script>

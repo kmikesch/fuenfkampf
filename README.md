@@ -8,4 +8,4 @@ Einer öffnet einen Raum, die anderen treten mit dem Code bei. Das ganze Spiel s
 
 **Test:** Ordner mit einem lokalen Webserver öffnen und `tests/vier.html` aufrufen. In der Browser-Konsole: `await setup(); botsOn = true; g(0, "$('bStart').click()")`, danach zeigt `status()` den Verlauf.
 
-Ohne Browser: `node tests/daten-check.js` prüft Fragen, Weltkarte, Umrisse und Skalen, `node tests/turm-mess.js <planck.min.js>` die Turmphysik.
+Ohne Browser: `node tests/daten-check.js` prüft Fragen, Weltkarte, Umrisse, Orte und Skalen, `node tests/turm-mess.js <planck.min.js>` die Turmphysik. Zum Ansehen: `tests/demos.html` zeigt alle Erklär-Animationen, `tests/umrisse.html` alle 50 Umrisse.

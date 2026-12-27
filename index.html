@@ -51,7 +51,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #strip div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #strip .act{border-color:#fff}#strip .off{opacity:.35}
 #panel{position:absolute;inset:0;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow-y:auto}
-.intro{background:#fff;border-radius:26px;padding:50px 18px 16px;margin-top:44px;font-size:16px;line-height:1.35;position:relative;box-shadow:0 8px 0 #0002;display:flex;flex-direction:column;gap:8px;text-align:center;flex:none}#panel>button:not(.cat){position:sticky;bottom:0;z-index:2;flex:none}
+canvas.demo{position:static;width:100%;height:auto;aspect-ratio:2;border-radius:14px;display:block;flex:none}.intro{background:#fff;border-radius:26px;padding:50px 18px 16px;margin-top:44px;font-size:16px;line-height:1.35;position:relative;box-shadow:0 8px 0 #0002;display:flex;flex-direction:column;gap:8px;text-align:center;flex:none}#panel>button:not(.cat){position:sticky;bottom:0;z-index:2;flex:none}
 .big-ico{position:absolute;top:-46px;left:50%;width:92px;height:92px;margin-left:-46px;border-radius:50%;background:var(--ink);font-size:50px;line-height:92px;animation:pop .5s cubic-bezier(.3,1.6,.6,1)}
 .step{font-size:14px;opacity:.7}.pts{background:#ffd23f;border-radius:14px;padding:9px 12px;font-weight:800;font-size:15px}
 .rank{animation:up .45s both}.rank:nth-of-type(2){animation-delay:.1s}.rank:nth-of-type(3){animation-delay:.2s}.rank:nth-of-type(4){animation-delay:.3s}
@@ -68,6 +68,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .rank{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 14px;color:#fff;font-weight:800;font-size:19px}
 .rank span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank .big{font-size:28px}
 #lost{position:fixed;left:16px;right:16px;top:40%;background:#d42c39;color:#fff;border-radius:18px;padding:18px;text-align:center;font-weight:800;z-index:9}
+/* Small iPhones: the animation takes the place of the big icon, so that rule, points and button fit on one screen */
+@media(max-height:620px){.intro{margin-top:0;padding:10px 14px 12px;font-size:15px;gap:5px;line-height:1.25}.intro .big-ico{display:none}.intro h2{font-size:28px}.intro .pts{font-size:14px;padding:7px 10px}}
 </style></head><body>
 
 <div id="home" class="page">
@@ -131,7 +133,29 @@ Was zieht ein Magnet an?|Eisen|Kupfer|Gold|Aluminium
 Welche Einheit steht auf der Stromrechnung?|Kilowattstunde|Kilovolt|Kilohertz|Kilopascal
 Welches Teleskop flog 1990 ins All?|Hubble|Galileo|Kepler|James Webb
 Wer formulierte das Gesetz der Schwerkraft?|Isaac Newton|Charles Darwin|Nikola Tesla|Niels Bohr
-Welches Gas lässt Ballons nach oben steigen?|Helium|Sauerstoff|Stickstoff|Kohlendioxid`,
+Welches Gas lässt Ballons nach oben steigen?|Helium|Sauerstoff|Stickstoff|Kohlendioxid
+Welches Element hat das Zeichen O?|Sauerstoff|Osmium|Gold|Stickstoff
+Welcher Planet ist der Sonne am zweitnächsten?|Venus|Erde|Mars|Jupiter
+Was umkreist die Erde?|Der Mond|Die Sonne|Der Mars|Die Venus
+Wie nennt man den Übergang von flüssig zu gasförmig?|Verdampfen|Schmelzen|Gefrieren|Kondensieren
+Welche Kraft bremst einen rutschenden Schlitten?|Reibung|Auftrieb|Magnetismus|Fliehkraft
+Was hat eine negative Ladung?|Elektron|Proton|Neutron|Atomkern
+Welche Farbe hat eine Flamme mit Kupfersalz?|Grün|Lila|Schwarz|Weiß
+In welcher Galaxie leben wir?|Milchstraße|Andromeda|Sombrero|Whirlpool
+Welches Gerät vergrößert winzige Dinge?|Mikroskop|Teleskop|Periskop|Stethoskop
+Wie heißt die Lehre vom Wetter?|Meteorologie|Geologie|Astrologie|Biologie
+Welche Säure ist im Magen?|Salzsäure|Zitronensäure|Schwefelsäure|Essigsäure
+Wer entdeckte die Gesetze der Vererbung an Erbsen?|Gregor Mendel|Charles Darwin|Louis Pasteur|Alexander Fleming
+Was ist härter als Stahl und schneidet Glas?|Diamant|Kreide|Gips|Talk
+Welches Gas entsteht beim Ausatmen vermehrt?|Kohlendioxid|Sauerstoff|Helium|Neon
+Was misst man in Dezibel?|Lautstärke|Helligkeit|Gewicht|Tempo
+Welche Schicht schützt uns vor UV-Strahlung?|Ozonschicht|Erdkruste|Wolkenschicht|Magma
+Wie heißt der Mittelpunkt eines Atoms?|Atomkern|Molekül|Elektron|Ion
+Was zerlegt weißes Licht in Farben?|Prisma|Spiegel|Magnet|Batterie
+Welcher Forscher bekam zwei Nobelpreise in Physik und Chemie?|Marie Curie|Albert Einstein|Max Planck|Robert Koch
+Was ist Trockeneis?|Gefrorenes Kohlendioxid|Gefrorenes Salzwasser|Gepresster Schnee|Kaltes Glas
+Welches Element steckt in Knochen und Milch?|Kalzium|Chlor|Quecksilber|Neon
+Welche Temperatur ist gleich 0 Kelvin?|Etwa −273 °C|0 °C|−100 °C|−50 °C`,
 natur:`Wie viele Herzen hat ein Oktopus?|Drei|Eins|Zwei|Acht
 Welches Tier ist das größte der Welt?|Blauwal|Elefant|Walhai|Giraffe
 Welches Gas nehmen Pflanzen zum Wachsen auf?|Kohlendioxid|Helium|Methan|Wasserstoff
@@ -153,7 +177,29 @@ Wie heißt ein weibliches Pferd?|Stute|Hengst|Wallach|Fohlen
 Was fressen Koalas vor allem?|Eukalyptus|Bambus|Gras|Ameisen
 Welches Tier kann seine Farbe wechseln?|Chamäleon|Igel|Dachs|Pinguin
 Welche Blume folgt jung der Sonne?|Sonnenblume|Tulpe|Rose|Krokus
-Welches Tier hält Winterschlaf?|Igel|Reh|Fuchs|Wildschwein`,
+Welches Tier hält Winterschlaf?|Igel|Reh|Fuchs|Wildschwein
+Wie heißt das Junge vom Reh?|Kitz|Kalb|Welpe|Lamm
+Welcher Vogel ist der größte der Welt?|Strauß|Emu|Albatros|Pelikan
+Welches Tier hat einen Rüssel?|Elefant|Nashorn|Flusspferd|Büffel
+Was sammeln Bienen für den Honig?|Nektar|Harz|Wasser|Samen
+Welcher Baum hat eine weiße Rinde?|Birke|Eiche|Buche|Kastanie
+Wie nennt man eine Gruppe von Wölfen?|Rudel|Schwarm|Herde|Kolonie
+Welches Tier trägt sein Junges im Beutel?|Känguru|Biber|Hase|Lama
+Welcher Vogel klopft an Bäume?|Specht|Meise|Fink|Star
+Was frisst ein Großer Panda fast nur?|Bambus|Eukalyptus|Fisch|Nüsse
+Wie heißt ein männliches Huhn?|Hahn|Erpel|Ganter|Puter
+Welches Tier rollt sich bei Gefahr zur Stachelkugel?|Igel|Maulwurf|Dachs|Eichhörnchen
+Woran erkennt man das Alter eines gefällten Baumes?|Jahresringe|Blattfarbe|Rinde|Höhe
+Welches Reptil trägt einen Panzer?|Schildkröte|Eidechse|Schlange|Gecko
+Aus welcher Raupe wird echte Seide gewonnen?|Seidenspinner|Kohlweißling|Pfauenauge|Zitronenfalter
+Welcher Vogel kann nicht fliegen?|Kiwi|Schwan|Kranich|Falke
+Welches Tier gräbt Hügel im Garten?|Maulwurf|Igel|Marder|Reh
+Welcher Greifvogel gilt als schnellster Vogel der Welt?|Wanderfalke|Mäusebussard|Uhu|Rotmilan
+Wie heißt der grüne Farbstoff der Blätter?|Chlorophyll|Karotin|Melanin|Hämoglobin
+Welches Tier schläft kopfüber hängend?|Fledermaus|Maus|Eule|Wiesel
+Welche Pflanze brennt auf der Haut?|Brennnessel|Löwenzahn|Klee|Gänseblümchen
+Welches ist das größte Raubtier in Europas Wäldern?|Braunbär|Wolf|Luchs|Fuchs
+Was ist ein Hallimasch?|Pilz|Vogel|Fisch|Käfer`,
 reise:`Wie heißt die Hauptstadt von Kanada?|Ottawa|Toronto|Montreal|Vancouver
 In welcher Stadt steht das Kolosseum?|Rom|Athen|Verona|Neapel
 Welcher Ozean ist der größte?|Pazifik|Atlantik|Indischer Ozean|Arktischer Ozean
@@ -175,7 +221,29 @@ Welches Land hat ein Ahornblatt auf der Flagge?|Kanada|Schweiz|Finnland|Irland
 Wie heißt die größte Wüste Afrikas?|Sahara|Gobi|Kalahari|Atacama
 In welcher Stadt steht die Freiheitsstatue?|New York|Washington|Boston|Chicago
 Welches Meer liegt zwischen Europa und Afrika?|Mittelmeer|Nordsee|Rotes Meer|Schwarzes Meer
-Welche Insel gehört zu Spanien?|Mallorca|Korsika|Sardinien|Kreta`,
+Welche Insel gehört zu Spanien?|Mallorca|Korsika|Sardinien|Kreta
+Wie heißt die Hauptstadt von Spanien?|Madrid|Barcelona|Sevilla|Valencia
+In welchem Land liegt der Vulkan Ätna?|Italien|Griechenland|Island|Spanien
+Welcher Fluss fließt durch Wien?|Donau|Rhein|Inn|Elbe
+Welches Land hat eine rote Flagge mit weißem Kreuz?|Schweiz|Dänemark|Polen|Österreich
+In welcher Stadt steht der Eiffelturm?|Paris|Lyon|Brüssel|Marseille
+Wie heißt der längste Fluss Deutschlands?|Rhein|Weser|Main|Neckar
+Welcher Kontinent ist der kleinste?|Australien|Europa|Antarktis|Südamerika
+In welchem Land liegt Marrakesch?|Marokko|Tunesien|Ägypten|Türkei
+Welche Stadt heißt „Big Apple“?|New York|Los Angeles|Chicago|Miami
+Welche Hauptstadt liegt an der Themse?|London|Dublin|Paris|Oslo
+Wie heißt der größte See Deutschlands?|Bodensee|Müritz|Chiemsee|Ammersee
+Zu welchem Land gehört Grönland?|Dänemark|Norwegen|Island|Kanada
+In welchem Land steht die Sagrada Família?|Spanien|Italien|Portugal|Frankreich
+Welches Land grenzt nicht an Deutschland?|Italien|Dänemark|Luxemburg|Tschechien
+Wie heißt die Hauptstadt von Portugal?|Lissabon|Porto|Faro|Braga
+Auf welchem Kontinent liegt die Wüste Gobi?|Asien|Afrika|Amerika|Australien
+Welches Gebirge trennt Spanien und Frankreich?|Pyrenäen|Alpen|Karpaten|Apennin
+Wie heißt die Hauptstadt von Griechenland?|Athen|Thessaloniki|Sparta|Korfu
+Welches Land ist bekannt für Fjorde?|Norwegen|Belgien|Ungarn|Polen
+In welcher Stadt steht das Brandenburger Tor?|Berlin|Potsdam|München|Hamburg
+Welcher Kanal verbindet Mittelmeer und Rotes Meer?|Suezkanal|Panamakanal|Ärmelkanal|Nord-Ostsee-Kanal
+Welche Insel gehört zu Griechenland?|Kreta|Sizilien|Zypern|Malta`,
 zeit:`In welchem Jahr fiel die Berliner Mauer?|1989|1985|1991|1993
 Wer war der erste Kaiser des Römischen Reichs?|Augustus|Nero|Caesar|Caligula
 Welches Volk baute die Pyramiden von Gizeh?|Ägypter|Römer|Griechen|Perser
@@ -195,7 +263,27 @@ Welches Land baute die erste Atombombe?|USA|Deutschland|Sowjetunion|Japan
 Wie hieß die Währung vor dem Euro in Deutschland?|Mark|Schilling|Franken|Gulden
 Wer führte Indien gewaltlos in die Freiheit?|Mahatma Gandhi|Nelson Mandela|Jawaharlal Nehru|Dalai Lama
 Welche Mauer ließen die Römer in England bauen?|Hadrianswall|Limes|Chinesische Mauer|Klagemauer
-Wer war der letzte deutsche Kaiser?|Wilhelm II.|Friedrich III.|Wilhelm I.|Franz Joseph`,
+Wer war der letzte deutsche Kaiser?|Wilhelm II.|Friedrich III.|Wilhelm I.|Franz Joseph
+Wer war der erste Mensch auf dem Mond?|Neil Armstrong|Buzz Aldrin|Juri Gagarin|Michael Collins
+In welchem Jahr endete der Zweite Weltkrieg?|1945|1918|1939|1949
+Wer war einer der Mörder Cäsars?|Brutus|Nero|Augustus|Spartakus
+Welche Schrift benutzten die alten Ägypter?|Hieroglyphen|Keilschrift|Runen|Kyrillisch
+Wie hieß das Schiff der Pilgerväter?|Mayflower|Santa Maria|Endeavour|Beagle
+Wer war der „Sonnenkönig“?|Ludwig XIV.|Ludwig XVI.|Napoleon|Heinrich VIII.
+Welcher König von England hatte sechs Ehefrauen?|Heinrich VIII.|Karl I.|Georg III.|Richard Löwenherz
+Wo wurde die erste Atombombe über einer Stadt abgeworfen?|Hiroshima|Nagasaki|Tokio|Kyoto
+Welche Mauer steht im Norden Chinas?|Chinesische Mauer|Hadrianswall|Limes|Theodosianische Mauer
+Wie hieß die Geheimpolizei der DDR?|Stasi|KGB|CIA|Gestapo
+Wer entdeckte 1492 Amerika für Europa?|Christoph Kolumbus|Marco Polo|Vasco da Gama|James Cook
+Welches Volk schrieb mit Runen?|Germanen|Ägypter|Inka|Azteken
+Wer ritt mit Elefanten über die Alpen?|Hannibal|Cäsar|Attila|Alexander der Große
+Welche Krankheit hieß „Schwarzer Tod“?|Pest|Cholera|Pocken|Grippe
+Wie hieß der erste Präsident Südafrikas nach der Apartheid?|Nelson Mandela|Desmond Tutu|Kofi Annan|Steve Biko
+Welche Stadt war vor Berlin Hauptstadt der Bundesrepublik?|Bonn|Köln|Frankfurt|München
+Wer schrieb das Tagebuch im Amsterdamer Hinterhaus?|Anne Frank|Sophie Scholl|Edith Stein|Hannah Arendt
+Wie hieß die Widerstandsgruppe der Geschwister Scholl?|Weiße Rose|Rote Kapelle|Schwarze Hand|Edelweiß
+Welcher Kaiser krönte sich 1804 in Paris?|Napoleon|Karl der Große|Wilhelm I.|Franz Joseph
+Was verbarg sich im Trojanischen Pferd?|Griechische Krieger|Gold|Waffen für Troja|Getreide`,
 essen:`Woraus wird Tofu gemacht?|Sojabohnen|Reis|Weizen|Milch
 Welcher Käse gehört auf eine Pizza Margherita?|Mozzarella|Gouda|Feta|Emmentaler
 Was ist die Hauptzutat von Guacamole?|Avocado|Gurke|Erbsen|Paprika
@@ -215,7 +303,27 @@ Aus welchem Land stammt Paella?|Spanien|Italien|Portugal|Mexiko
 Was ist in Pesto alla genovese?|Basilikum|Petersilie|Minze|Rucola
 Woraus besteht Eischnee?|Eiweiß|Eigelb|Sahne|Butter
 Welches Getreide steckt in Popcorn?|Mais|Reis|Hafer|Gerste
-Wie heißt der japanische grüne Meerrettich?|Wasabi|Miso|Tempura|Nori`,
+Wie heißt der japanische grüne Meerrettich?|Wasabi|Miso|Tempura|Nori
+Woraus wird Pommes frites gemacht?|Kartoffeln|Mais|Reis|Karotten
+Welche Nuss steckt in klassischem Nougat aus Deutschland?|Haselnuss|Walnuss|Cashew|Pekannuss
+Aus welchem Land stammt Gouda?|Niederlande|Belgien|Schweiz|Frankreich
+Was macht Paprika oder Chili scharf?|Capsaicin|Koffein|Gluten|Laktose
+Welches Getränk wird aus Äpfeln gegoren?|Cidre|Sake|Met|Rum
+Welches Tier liefert Kaviar?|Stör|Lachs|Hering|Karpfen
+Was ist Tzatziki vor allem?|Joghurt mit Gurke|Kichererbsenmus|Fischpaste|Olivencreme
+Womit wird Bier gewürzt?|Hopfen|Thymian|Kümmel|Zimt
+Aus welchem Land kommt das Croissant in seiner heutigen Form?|Frankreich|Italien|Spanien|England
+Welche Zutat gehört nicht in echte Carbonara aus Rom?|Sahne|Ei|Pecorino|Pfeffer
+Was wird aus Milch durch Schlagen des Rahms?|Butter|Quark|Joghurt|Molke
+Welches Obst steckt im klassischen Wiener Strudel?|Apfel|Ananas|Banane|Mango
+Wie heißt mexikanisches Fladenbrot aus Mais?|Tortilla|Naan|Ciabatta|Pita
+Welcher Vogel kommt in den USA an Thanksgiving auf den Tisch?|Truthahn|Gans|Ente|Huhn
+Was ist die Basis von Risotto?|Reis|Nudeln|Grieß|Linsen
+Aus welcher Pflanze gewinnt man in Europa meist Zucker?|Zuckerrübe|Zuckerrohr|Mais|Ahorn
+Welche Frucht hat ihre Samen außen?|Erdbeere|Kirsche|Banane|Mango
+Welche Stadt gab der Pizza Margherita ihre Heimat?|Neapel|Mailand|Venedig|Turin
+Was ist Espresso?|Starker Kaffee|Schwarzer Tee|Kakao|Likör
+Welches Gemüse lässt beim Schneiden die Augen tränen?|Zwiebel|Gurke|Karotte|Sellerie`,
 sport:`Wie viele Spieler hat ein Fußballteam auf dem Feld?|11|10|9|12
 In welcher Sportart gibt es einen „Homerun“?|Baseball|Basketball|Golf|Rugby
 Wie viele Ringe hat das olympische Zeichen?|5|4|6|7
@@ -235,7 +343,27 @@ Wie viele Sätze braucht ein Mann zum Sieg in Wimbledon?|3|2|4|5
 Welches Spiel hat Dame, Turm und König?|Schach|Mühle|Backgammon|Go
 Wie heißt die höchste Karte beim Skat-Grand?|Kreuz-Bube|Herz-Ass|Pik-Dame|Karo-König
 Wo fanden 2024 die Olympischen Sommerspiele statt?|Paris|Tokio|London|Rio de Janeiro
-Welche Sportart hat Barren, Ringe und Reck?|Turnen|Judo|Rudern|Fechten`,
+Welche Sportart hat Barren, Ringe und Reck?|Turnen|Judo|Rudern|Fechten
+Wie lange dauert ein Fußballspiel ohne Verlängerung?|90 Minuten|60 Minuten|80 Minuten|100 Minuten
+Welche Karte bedeutet im Fußball Platzverweis?|Rot|Gelb|Grün|Blau
+Wie viele Spieler stehen beim Basketball je Team auf dem Feld?|5|6|7|11
+Welche Sportart spielte Dirk Nowitzki?|Basketball|Handball|Tennis|Eishockey
+Wie heißt der Gleichstand 40:40 im Tennis?|Einstand|Matchball|Tiebreak|Aufschlag
+In welcher Sportart war Michael Schumacher Weltmeister?|Formel 1|Rallye|Motorrad|Radsport
+Wie viele Spieler hat ein Volleyballteam auf dem Feld?|6|5|7|9
+Welches Land gewann die meisten Fußball-WM-Titel der Männer?|Brasilien|Deutschland|Italien|Argentinien
+Wie nennt man drei Tore eines Spielers in einem Spiel?|Hattrick|Triple|Doppelpack|Elfmeter
+Mit welcher Figur beginnt man beim Schach meistens?|Bauer|König|Turm|Dame
+Wie oft finden Olympische Sommerspiele statt?|Alle 4 Jahre|Alle 2 Jahre|Alle 3 Jahre|Alle 5 Jahre
+Welcher Sport nutzt Schläger, Netz und Federball?|Badminton|Tischtennis|Squash|Tennis
+Wo trägt man beim Boxen die Handschuhe?|An den Händen|An den Füßen|Am Kopf|An den Knien
+Welches Spiel hat Straßen, Häuser und Hotels?|Monopoly|Risiko|Mühle|Scrabble
+Wie heißt der Sport mit Pfeil und Scheibe in der Kneipe?|Darts|Billard|Bowling|Kegeln
+Welche Schwimmart ist die schnellste?|Kraul|Brust|Rücken|Schmetterling
+Wie viele Kegel stehen beim klassischen Kegeln?|9|10|8|12
+Welcher Verein spielt im Signal Iduna Park?|Borussia Dortmund|FC Bayern|Schalke 04|Werder Bremen
+Was sammelt man beim Spiel „Die Siedler von Catan“?|Rohstoffe|Briefmarken|Autos|Planeten
+Aus welchem Land stammt Judo?|Japan|China|Korea|Thailand`,
 medien:`Wer malte die „Mona Lisa“?|Leonardo da Vinci|Michelangelo|Raffael|Botticelli
 Wer schrieb „Faust“?|Goethe|Schiller|Lessing|Kafka
 Wie viele Saiten hat eine Geige?|4|5|6|3
@@ -255,7 +383,27 @@ Wer sang „Thriller“?|Michael Jackson|Prince|Elvis Presley|Freddie Mercury
 Welche Band sang „Bohemian Rhapsody“?|Queen|ABBA|The Beatles|U2
 Aus welchem Land kommt ABBA?|Schweden|Norwegen|Dänemark|England
 Wie heißt der Hund von Tim aus den Comics?|Struppi|Idefix|Pluto|Snoopy
-Wer schrieb „Die unendliche Geschichte“?|Michael Ende|Otfried Preußler|Cornelia Funke|Janosch`,
+Wer schrieb „Die unendliche Geschichte“?|Michael Ende|Otfried Preußler|Cornelia Funke|Janosch
+Wer schrieb „Der Herr der Ringe“?|J. R. R. Tolkien|C. S. Lewis|George R. R. Martin|Stephen King
+Wer malte die „Sternennacht“ von 1889?|Vincent van Gogh|Claude Monet|Pablo Picasso|Gustav Klimt
+Wie heißt der Zauberlehrling mit der Blitznarbe?|Harry Potter|Ron Weasley|Frodo|Merlin
+Welcher Film spielt auf dem Planeten Pandora?|Avatar|Alien|Matrix|Dune
+Wer komponierte „Für Elise“?|Beethoven|Mozart|Chopin|Schubert
+Welcher Detektiv wohnt in der Baker Street 221B?|Sherlock Holmes|Hercule Poirot|Miss Marple|Philip Marlowe
+Wie heißt der Schneemann in „Die Eiskönigin“?|Olaf|Sven|Kristoff|Hans
+Welche Sängerin ist für „Someone Like You“ bekannt?|Adele|Rihanna|Madonna|Shakira
+Wer singt „Atemlos durch die Nacht“?|Helene Fischer|Nena|Andrea Berg|Lena
+Welche gelbe Familie lebt in Springfield?|Die Simpsons|Die Flintstones|Die Jetsons|Die Griffins
+Wer schrieb „Romeo und Julia“?|William Shakespeare|Charles Dickens|Oscar Wilde|Molière
+Welches Instrument spielt man mit Schlägeln?|Schlagzeug|Geige|Flöte|Trompete
+Wie heißt der beste Freund von SpongeBob?|Patrick|Thaddäus|Gary|Plankton
+Wer ist der Erzfeind von Batman mit dem Clownsgesicht?|Joker|Pinguin|Riddler|Bane
+Welcher deutsche Autor schrieb „Emil und die Detektive“?|Erich Kästner|Michael Ende|James Krüss|Janosch
+Welche Band sang „Yellow Submarine“?|The Beatles|The Rolling Stones|Queen|ABBA
+Wer spielte Captain Jack Sparrow?|Johnny Depp|Orlando Bloom|Brad Pitt|Hugh Jackman
+Wie heißt das Mädchen aus den Schweizer Bergen bei Johanna Spyri?|Heidi|Pippi|Momo|Lotta
+Welcher Roboter gehört zu „Star Wars“?|R2-D2|Wall-E|Bender|Terminator
+Wer malte „Das Mädchen mit dem Perlenohrgehänge“?|Jan Vermeer|Rembrandt|Rubens|Albrecht Dürer`,
 alltag:`Was ist das schwerste Organ des Menschen?|Haut|Leber|Lunge|Darm
 Welches Vitamin bildet die Haut mit Sonnenlicht?|Vitamin D|Vitamin C|Vitamin A|Vitamin K
 Welcher Knochen ist der längste im Körper?|Oberschenkelknochen|Schienbein|Oberarmknochen|Wadenbein
@@ -275,7 +423,68 @@ Wie viele Tage hat ein Schaltjahr?|366|365|364|360
 Welcher Teil des Auges ist farbig?|Iris|Pupille|Linse|Netzhaut
 Wie viele Rippen hat ein Mensch meistens?|24|20|28|32
 Wofür steht die Abkürzung WLAN?|Wireless Local Area Network|Wide Line Access Network|World Local Area Network|Wireless Long Access Node
-Welcher Monat hat manchmal 29 Tage?|Februar|Januar|April|November`},a=>a);
+Welcher Monat hat manchmal 29 Tage?|Februar|Januar|April|November
+Wie viele Finger hat eine Hand mit Daumen?|5|4|6|10
+Welche Zelle transportiert Sauerstoff im Blut?|Rotes Blutkörperchen|Weißes Blutkörperchen|Blutplättchen|Nervenzelle
+Wie viele Minuten hat eine Dreiviertelstunde?|45|30|40|75
+Welcher Tag folgt auf Mittwoch?|Donnerstag|Dienstag|Freitag|Montag
+Welche Farbe hat ein Stoppschild?|Rot|Blau|Gelb|Grün
+Was filtert die Niere?|Blut|Luft|Speichel|Galle
+Mit welchem Sinn riecht man?|Geruchssinn|Tastsinn|Hörsinn|Sehsinn
+Wie viele Monate haben mindestens 28 Tage?|12|1|6|11
+Welche Münze gibt es beim Euro nicht?|25 Cent|20 Cent|5 Cent|2 Cent
+Was bedeutet die Abkürzung „z. B.“?|Zum Beispiel|Zur Bestellung|Zum Beginn|Zu Besuch
+Welcher Muskel sitzt vorn am Oberarm?|Bizeps|Wade|Trizeps|Zwerchfell
+Wie viele Seiten hat ein Sechseck?|6|5|7|8
+Welche Brille braucht man bei Kurzsichtigkeit?|Für die Ferne|Nur zum Lesen|Nur nachts|Gar keine
+Was ist ein Palindrom?|Vorwärts und rückwärts gleich|Ein Reimwort|Ein Fremdwort|Eine Abkürzung
+Wie viel ist ein Dutzend?|12|10|20|24
+Wo geht die Sonne auf?|Im Osten|Im Westen|Im Norden|Im Süden
+Womit misst man Fieber?|Thermometer|Barometer|Tachometer|Hygrometer
+Wo liegt die Achillessehne?|An der Ferse|Am Knie|Am Ellbogen|An der Schulter
+Wie heißt der Notruf der Polizei in Deutschland?|110|112|116|115
+Welches Papierformat ist größer als A4?|A3|A5|A6|A7`,
+technik:`Was bedeutet die Abkürzung USB?|Universal Serial Bus|Ultra Speed Backup|United System Board|User Storage Box
+Wie viele Bit hat ein Byte?|8|4|10|16
+Welche Firma baut das iPhone?|Apple|Samsung|Google|Sony
+Wofür steht die Abkürzung GPS?|Global Positioning System|General Phone Service|Global Power Supply|Ground Position Signal
+Welches Bauteil gilt als Gehirn des Computers?|Prozessor|Netzteil|Lüfter|Bildschirm
+Was wandelt eine Solarzelle in Strom um?|Licht|Wind|Wärme|Schall
+Welcher Motor hat keine Zündkerzen?|Dieselmotor|Ottomotor|Wankelmotor|Zweitaktmotor
+Was bedeutet „www“ in Internetadressen?|World Wide Web|World Web Work|Wide Web Window|Web World Wireless
+Welche Firma entwickelt Windows?|Microsoft|Apple|IBM|Intel
+Woraus bestehen die meisten Computerchips?|Silizium|Kupfer|Eisen|Aluminium
+Welche Software schützt vor Schadprogrammen?|Virenscanner|Browser|Tabelle|Bildschirmschoner
+Wozu dient ein Katalysator im Auto?|Abgase reinigen|Motor kühlen|Benzin pumpen|Batterie laden
+Welches Teil am Fahrrad erzeugt Strom fürs Licht?|Dynamo|Ritzel|Speiche|Tretlager
+Was misst der Drehzahlmesser im Auto?|Umdrehungen des Motors|Tempo|Tankfüllung|Öltemperatur
+Welches System verhindert blockierende Räder?|ABS|ESP|GPS|USB
+Womit wird ein Zeppelin heute gefüllt?|Helium|Wasserstoff|Stickstoff|Heißluft
+Welches Kraftwerk nutzt fallendes Wasser?|Wasserkraftwerk|Kernkraftwerk|Gaskraftwerk|Windkraftanlage
+Was macht ein Transformator?|Spannung ändern|Strom speichern|Licht erzeugen|Daten senden
+Welches Metall steckt in den meisten Stromkabeln?|Kupfer|Blei|Eisen|Zink
+Wofür steht LED?|Leuchtdiode|Laserdruck|Ladegerät|Lichtdimmer
+Welche Zahlen kennt das Binärsystem?|0 und 1|1 und 2|1 bis 8|0 bis 9
+Welche Firma steckt hinter der PlayStation?|Sony|Nintendo|Microsoft|Sega
+Was öffnet man mit einem Browser?|Webseiten|Dosen|Türen|Batterien
+Wie nennt man ein Auto mit Benzin- und Elektromotor?|Hybrid|Diesel|Turbo|Kombi
+Wer gründete Microsoft zusammen mit Paul Allen?|Bill Gates|Steve Jobs|Elon Musk|Mark Zuckerberg
+Welches Gerät verbindet das Heimnetz mit dem Internet?|Router|Scanner|Drucker|Beamer
+Was bedeutet PDF?|Portable Document Format|Printed Data File|Personal Document Folder|Public Data Format
+Welche Taste löscht das Zeichen links vom Cursor?|Rücktaste|Leertaste|Umschalttaste|Tabulator
+Wie heißt der rechteckige Code, den man mit dem Handy scannt?|QR-Code|Morsecode|Quellcode|Zahlencode
+Womit arbeitet ein klassischer 3D-Drucker zu Hause meist?|Kunststoff|Papier|Beton|Glas
+Welches Tier ist das Maskottchen von Linux?|Pinguin|Fuchs|Elefant|Gecko
+Welche Technik nutzt ein Echolot?|Schall|Licht|Magnetismus|Radioaktivität
+Was erzeugt eine Mikrowelle, um Essen zu erhitzen?|Elektromagnetische Wellen|Heiße Luft|Dampf|Infrarotlicht
+Wie nennt man den Schutz, der bei Kurzschluss abschaltet?|Sicherung|Schalter|Steckdose|Dimmer
+Welches Teil überträgt beim Fahrrad die Kraft aufs Hinterrad?|Kette|Lenker|Bremse|Gabel
+Welches Teil hält den Automotor auf Betriebstemperatur?|Kühler|Auspuff|Anlasser|Lichtmaschine
+Welcher Speicher verliert beim Ausschalten seine Daten?|Arbeitsspeicher|Festplatte|USB-Stick|DVD
+Wie heißt der Sprachassistent von Amazon?|Alexa|Siri|Cortana|Bixby
+Welche Funktechnik verbindet kabellose Kopfhörer mit dem Handy?|Bluetooth|Infrarot|Radar|Ultraschall
+Was hält ein Flugzeug in der Luft?|Auftrieb der Tragflächen|Helium im Rumpf|Magnetfeld der Erde|Schwung der Räder
+Wie heißt das Zeichen @ umgangssprachlich?|Klammeraffe|Raute|Sternchen|Schrägstrich`},a=>a);
 // num: question|answer|unit|scale start|scale end
 const NUM=rows({
 labor:`Wie heiß ist die Oberfläche der Sonne?|5500|°C|1000|10000
@@ -287,7 +496,18 @@ Wie viele Tage braucht der Mars um die Sonne?|687||200|1000
 Wann betrat der erste Mensch den Mond?|1969||1940|2000
 Bei wie viel Grad schmilzt Eisen?|1538|°C|300|3000
 Wie viele Tage braucht der Mond um die Erde?|27||5|60
-Wie viele Tasten hat eine alte Telefon-Wähltastatur?|12||4|24`,
+Wie viele Tasten hat eine alte Telefon-Wähltastatur?|12||4|24
+Wie viele Planeten hat das Sonnensystem?|8||3|15
+Wie viele Minuten braucht das Licht von der Sonne zur Erde?|8||1|25
+Bei wie viel Grad schmilzt Blei?|327|°C|50|1200
+Wie viele Tage braucht Merkur um die Sonne?|88||20|300
+Wie viele Protonen hat Kohlenstoff?|6||1|20
+Wie groß ist der Durchmesser des Mondes?|3475|km|1000|10000
+Wie groß ist der Durchmesser der Erde?|12742|km|4000|30000
+Wie viel Prozent der Luft sind Stickstoff?|78|%|20|100
+Wie viel Prozent der Luft sind Sauerstoff?|21|%|5|60
+Wann entdeckte Röntgen die X-Strahlen?|1895||1800|1960
+Bei wie viel Grad siedet reiner Alkohol?|78|°C|30|150`,
 natur:`Wie viele Monate ist ein Elefant trächtig?|22||6|36
 Wie schnell wird ein Gepard etwa?|100|km/h|40|200
 Wie lang wird ein Blauwal höchstens?|33|m|10|60
@@ -297,7 +517,17 @@ Wie viele Punkte hat der bekannteste Marienkäfer?|7||0|20
 Wie hoch ist der höchste Baum der Welt?|116|m|40|200
 Wie viele Zähne hat ein ausgewachsener Hund?|42||10|70
 Wie viele Arme hat ein Oktopus?|8||2|16
-Wie viele Halswirbel hat eine Giraffe?|7||2|30`,
+Wie viele Halswirbel hat eine Giraffe?|7||2|30
+Wie viele Beine hat eine Krabbe mit den Scheren?|10||4|20
+Wie viele Tage ist eine Katze etwa trächtig?|65||20|150
+Wie viele Zähne hat eine ausgewachsene Katze?|30||10|60
+Wie viele Flügel hat eine Biene?|4||1|10
+Wie groß kann ein Strauß werden?|250|cm|100|400
+Wie viele Tage ist ein Hund etwa trächtig?|63||20|150
+Wie viele Augen haben die meisten Spinnen?|8||1|16
+Wie viele Kammern hat der Magen einer Kuh?|4||1|10
+Wie schnell kann ein Wanderfalke im Sturzflug sein?|320|km/h|80|600
+Wie viele Monate ist ein Pferd etwa trächtig?|11||3|24`,
 reise:`Wie hoch ist der Eiffelturm?|330|m|0|600
 Wie hoch ist die Zugspitze?|2962|m|1000|5000
 Wie lang ist der Rhein?|1233|km|500|3000
@@ -308,7 +538,18 @@ Wie groß ist der Umfang der Erde?|40075|km|10000|80000
 Wie tief ist der Bodensee höchstens?|251|m|50|500
 Wie hoch ist der Burj Khalifa in Dubai?|828|m|300|1200
 Wie lang ist der Nil etwa?|6650|km|2000|10000
-Wie viele Staaten haben die USA?|50||20|80`,
+Wie viele Staaten haben die USA?|50||20|80
+Wie viele Bundesländer hat Deutschland?|16||6|30
+Wie viele Kantone hat die Schweiz?|26||8|50
+Wie viele Bundesländer hat Österreich?|9||3|20
+Wie hoch ist der Mont Blanc etwa?|4806|m|2000|8000
+Wie hoch ist der Kilimandscharo?|5895|m|2500|9000
+Wie viele Mitglieder hat die EU seit 2020?|27||10|50
+Wie hoch ist der Berliner Fernsehturm?|368|m|100|700
+Wie lang ist der Suezkanal etwa?|193|km|40|500
+Wie viele Sterne hat die Europaflagge?|12||4|30
+Wie hoch ist das Empire State Building mit Antenne?|443|m|150|900
+Wie hoch ist die Freiheitsstatue mit Sockel?|93|m|30|200`,
 zeit:`Wann sank die Titanic?|1912||1880|1940
 Wann fiel die Berliner Mauer?|1989||1960|2010
 Wann erreichte Kolumbus Amerika?|1492||1400|1600
@@ -318,7 +559,17 @@ Wann kam das Euro-Bargeld?|2002||1980|2020
 Wann wurde Karl der Große Kaiser?|800||400|1300
 Wann schlug Luther seine Thesen an?|1517||1350|1650
 Wann begann der Erste Weltkrieg?|1914||1870|1950
-Wann startete der erste Satellit, Sputnik?|1957||1920|1990`,
+Wann startete der erste Satellit, Sputnik?|1957||1920|1990
+Wann wurde John F. Kennedy ermordet?|1963||1930|2000
+Wann wurde die Berliner Mauer gebaut?|1961||1930|1990
+Wann endete der Dreißigjährige Krieg?|1648||1450|1850
+Wann verschüttete der Vesuv Pompeji?|79||0|500
+Wann war die deutsche Wiedervereinigung?|1990||1960|2010
+Wann begann der Zweite Weltkrieg?|1939||1900|1970
+Wann war die Schlacht bei Waterloo?|1815||1700|1950
+Wann starb Königin Elisabeth II.?|2022||2000|2030
+Wann wurde Cäsar ermordet? (v. Chr.)|44||0|200
+Wann erklärten die USA ihre Unabhängigkeit?|1776||1600|1900`,
 essen:`Bei wie viel Grad kocht Wasser am Meer?|100|°C|40|180
 Wie viel Prozent einer Gurke sind Wasser?|95|%|40|100
 Wie viele Kalorien haben 100 g Butter?|740|kcal|200|1000
@@ -328,7 +579,17 @@ Wann wurde das Reinheitsgebot in Bayern erlassen?|1516||1300|1900
 Wie viele Gramm Zucker stecken in einem Liter Cola?|106|g|20|250
 Bei wie viel Grad backt man eine Pizza im Steinofen etwa?|450|°C|150|700
 Wie viele Gramm wiegt ein normales Ei etwa?|60|g|20|120
-Wie viele Gramm hat ein amerikanisches Pfund?|454|g|200|900`,
+Wie viele Gramm hat ein amerikanisches Pfund?|454|g|200|900
+Wie viele Kalorien haben 100 g Zucker?|400|kcal|100|800
+Wie viele Milliliter passen in eine normale Weinflasche?|750|ml|300|1500
+Wie viele Kalorien hat ein Gramm Fett etwa?|9|kcal|1|20
+Wie viele Minuten kocht ein hartes Ei etwa?|10|min|2|25
+Wie viele Kalorien haben 100 g gekochte Kartoffeln etwa?|70|kcal|20|300
+Wie viele Gramm Butter hat ein normales Stück?|250|g|50|600
+Wie viele Gramm hat eine normale Tafel Schokolade?|100|g|30|300
+Wie viele Milliliter fasst ein gestrichener Esslöffel?|15|ml|3|40
+Wie viel Prozent Wasser hat eine Wassermelone etwa?|92|%|30|100
+Wie viele Milliliter Sekt passen in eine Magnumflasche?|1500|ml|500|4000`,
 sport:`Wie viele Felder hat ein Schachbrett?|64||30|130
 Wie hoch hängt ein Basketballkorb?|305|cm|200|450
 Wie breit ist ein Fußballtor?|732|cm|400|1200
@@ -338,7 +599,17 @@ Wie viele Punkte bringt „Bull’s Eye“ beim Dart?|50||10|100
 Was ist die höchste Punktzahl beim Bowling?|300||100|600
 Wie lang ist ein Schwimmbecken bei Olympia?|50|m|15|120
 Wie viele Minuten dauert ein Fußballspiel ohne Nachspielzeit?|90||40|150
-Wie viele Steine hat jeder beim Mühlespiel?|9||2|20`,
+Wie viele Steine hat jeder beim Mühlespiel?|9||2|20
+Wie hoch ist ein Handballtor?|200|cm|100|350
+Wie viele Felder hat ein Mensch-ärgere-dich-nicht-Brett im Rundlauf?|40||15|90
+Wie weit ist der Elfmeterpunkt vom Tor weg?|11|m|4|25
+Wann gewann Deutschland zum ersten Mal die Fußball-WM?|1954||1920|2000
+Wie viele Karten hat ein Skatspiel?|32||10|70
+Wie viele Minuten dauert ein Handballspiel?|60||20|120
+Wie lang ist ein Tennisplatz?|24|m|10|50
+Wie viele Ecken hat ein Boxring?|4||2|10
+Wie viele Spielsteine hat das deutsche Scrabble?|102||40|200
+Wie hoch hängt das Volleyballnetz der Männer?|243|cm|150|350`,
 medien:`Wie viele Tasten hat ein Klavier?|88||40|140
 Wann wurde Mozart geboren?|1756||1600|1850
 Wann kam „Titanic“ mit DiCaprio heraus?|1997||1970|2020
@@ -348,7 +619,17 @@ Wann kam der erste „Star Wars“-Film heraus?|1977||1950|2010
 Wie viele Sinfonien schrieb Beethoven?|9||1|30
 Wie viele Oscars gewann „Titanic“?|11||1|20
 Wann gewann ABBA den Grand Prix mit „Waterloo“?|1974||1950|2000
-Wie viele Zwerge hat Schneewittchen?|7||2|15`,
+Wie viele Zwerge hat Schneewittchen?|7||2|15
+Wie viele Tage dauerte die Reise um die Erde bei Jules Verne?|80||20|200
+Wann wurde Goethe geboren?|1749||1600|1900
+Wie viele Saiten hat eine normale Gitarre?|6||2|16
+Wann starb Elvis Presley?|1977||1940|2010
+Wie viele Musketiere stehen im Titel von Dumas?|3||1|10
+Wann erschien der erste Harry-Potter-Band?|1997||1970|2020
+Wann starb Michael Jackson?|2009||1980|2025
+Wie viele Mitglieder hatten die Beatles?|4||1|10
+Wann wurde die „Tagesschau“ zum ersten Mal gesendet?|1952||1930|1990
+Wie viele Räuber traf Ali Baba?|40||10|100`,
 alltag:`Wie viele Knochen hat ein Erwachsener?|206||50|500
 Wie viele Sekunden hat ein Tag?|86400||20000|140000
 Wann kam das erste iPhone heraus?|2007||1990|2020
@@ -358,7 +639,39 @@ Wie viele Karat hat reines Gold?|24||5|60
 Wie breit ist ein DIN-A4-Blatt?|210|mm|100|400
 Wie viele Minuten hat eine Woche?|10080||2000|25000
 Wie viele Liter Blut hat ein Erwachsener etwa?|5|l|1|15
-Wie viele Buchstaben hat das Alphabet ohne Umlaute?|26||10|45`},a=>[a[0],+a[1],a[2],+a[3],+a[4]]);
+Wie viele Buchstaben hat das Alphabet ohne Umlaute?|26||10|45
+Wie viele Tage hat ein normales Jahr?|365||200|500
+Wie viele Karten hat ein Pokerspiel ohne Joker?|52||20|100
+Wie viele Grad hat ein rechter Winkel?|90|°|30|200
+Wie viele Milchzähne hat ein Kind?|20||8|40
+Wie viele Meter hat eine Seemeile?|1852|m|800|4000
+Wie viele Knochen hat eine Hand?|27||8|60
+Wie viele Euro ist der größte Schein wert, den es je gab?|500|€|100|1000
+Wie viele Liter hat ein Kubikmeter?|1000|l|200|3000
+Wie viele Wochen hat ein Jahr?|52||20|90
+Wie viele Rippen hat ein Mensch meistens?|24||8|50
+Wie viele Seiten hat ein Würfel?|6||2|16`,
+technik:`Wie viele Bit hat ein Byte?|8||2|20
+Wann wurde Google gegründet?|1998||1970|2015
+Wie viele Volt liefert eine deutsche Steckdose?|230|V|50|500
+Wann brachte Ford das Fließband in seine Autofabrik?|1913||1850|1960
+Wann wurde Apple gegründet?|1976||1950|2010
+Wie viele Megabyte hat ein Gigabyte?|1000|MB|200|2000
+Wann stellte Zuse seinen Computer Z3 vor?|1941||1900|1990
+Wie lang ist der Gotthard-Basistunnel?|57|km|10|120
+Wann startete YouTube?|2005||1985|2020
+Wie viele Hertz hat der Strom im deutschen Netz?|50|Hz|10|120
+Wann schickte man die erste SMS?|1992||1970|2015
+Wie viele Sekunden dauerte der erste Motorflug der Wrights?|12|s|2|60
+Wann fuhr die erste deutsche Eisenbahn?|1835||1750|1930
+Wie lang war der Zeppelin Hindenburg?|245|m|80|400
+Wann erschien der erste Game Boy?|1989||1970|2010
+Wann kam ChatGPT heraus?|2022||1995|2030
+Wann startete das Weltraumteleskop Hubble?|1990||1960|2015
+Wie schnell war die Concorde höchstens etwa?|2180|km/h|800|4000
+Wann wurde Facebook gegründet?|2004||1985|2020
+Wie viele Tonnen darf der Airbus A380 beim Start höchstens etwa wiegen?|575|t|150|1000
+Wie schnell darf ein Mofa in Deutschland fahren?|25|km/h|10|60`},a=>[a[0],+a[1],a[2],+a[3],+a[4]]);
 // tf: statement|true?|short explanation
 const TF=rows({
 labor:`Diamanten bestehen aus Kohlenstoff|1|Genau wie Bleistiftminen.
@@ -375,7 +688,22 @@ Schall ist im Wasser schneller als in der Luft|1|Etwa viermal so schnell.
 Gold rostet mit der Zeit|0|Gold reagiert kaum mit Luft und Wasser.
 Auf dem Mond wiegt man weniger|1|Nur etwa ein Sechstel.
 Ein Blitz ist heißer als die Oberfläche der Sonne|1|Etwa fünfmal so heiß.
-Glas wird aus Sand gemacht|1|Hauptsächlich aus Quarzsand.`,
+Glas wird aus Sand gemacht|1|Hauptsächlich aus Quarzsand.
+Die Erde dreht sich um die Sonne|1|Einmal in etwa 365 Tagen.
+Helium macht die Stimme höher|1|Schall ist darin schneller.
+Auf dem Mond gibt es Wind|0|Dort fehlt eine Atmosphäre dafür.
+Ein Magnet hat immer zwei Pole|1|Auch wenn man ihn zerteilt.
+Eisen schmilzt bei 500 Grad|0|Erst bei etwa 1538 Grad.
+Pluto gilt heute als Planet|0|Seit 2006 ist er ein Zwergplanet.
+Säure färbt Lackmus rot|1|Laugen färben es blau.
+Alle Metalle sind magnetisch|0|Kupfer und Gold zum Beispiel nicht.
+Die Erde ist der größte Planet|0|Das ist Jupiter.
+Wasser besteht aus Wasserstoff und Sauerstoff|1|Die Formel ist H2O.
+Salz lässt Eis schmelzen|1|Es senkt den Gefrierpunkt.
+Ein Lichtjahr ist eine Zeit|0|Es ist eine Entfernung.
+Quecksilber ist bei Zimmertemperatur flüssig|1|Es wird erst bei −39 Grad fest.
+Die Sonne dreht sich um die Erde|0|Es ist umgekehrt.
+Pflanzen geben am Tag Sauerstoff ab|1|Das passiert bei der Fotosynthese.`,
 natur:`Eisbären fressen Pinguine|0|Eisbären leben im Norden, Pinguine im Süden.
 Haie haben keine Knochen|1|Ihr Skelett besteht aus Knorpel.
 Strauße stecken bei Gefahr den Kopf in den Sand|0|Sie laufen weg oder legen sich flach hin.
@@ -392,7 +720,24 @@ Giraffen haben mehr Halswirbel als Menschen|0|Beide haben sieben.
 Honigbienen sterben, wenn sie einen Menschen stechen|1|Der Stachel bleibt in der Haut stecken.
 Regenwürmer werden zu zwei Würmern, wenn man sie teilt|0|Höchstens das Kopfende überlebt.
 Delfine sind Fische|0|Sie sind Säugetiere und atmen Luft.
-Pinguine leben auch in Afrika|1|Der Brillenpinguin lebt in Südafrika und Namibia.`,
+Pinguine leben auch in Afrika|1|Der Brillenpinguin lebt in Südafrika und Namibia.
+Elefanten haben Angst vor Mäusen|0|Das ist vor allem eine Legende.
+Ein Oktopus hat blaues Blut|1|Darin steckt Kupfer statt Eisen.
+Der Blauwal ist ein Fisch|0|Er ist ein Säugetier.
+Schmetterlinge schmecken mit den Füßen|1|So prüfen sie Pflanzen.
+Alle Vögel können fliegen|0|Strauß und Pinguin nicht.
+Koalas sind Bären|0|Sie sind Beuteltiere.
+Giraffen haben eine dunkle Zunge|1|Sie wird bis zu 50 cm lang.
+Krokodile gab es schon zur Zeit der Dinosaurier|1|Ihre Vorfahren lebten damals schon.
+Stiere werden vom Rot des Tuchs wütend|0|Sie reagieren auf die Bewegung.
+Eulen können den Kopf ganz herumdrehen|0|Etwa 270 Grad sind möglich.
+Ein Kolibri kann in der Luft stehen|1|Er schlägt dabei sehr schnell mit den Flügeln.
+Bambus ist ein Gras|1|Eines der am schnellsten wachsenden.
+Bären halten Winterruhe|1|Sie schlafen nicht so tief wie Igel.
+Seesterne haben kein Gehirn|1|Sie haben nur Nervenbahnen.
+Hunde schwitzen am ganzen Körper|0|Sie hecheln, schwitzen fast nur an den Pfoten.
+Unter dem Fell haben Zebras dunkle Haut|1|Auch unter den weißen Streifen.
+Männliche Löwen tragen eine Mähne|1|Löwinnen haben normalerweise keine.`,
 reise:`Die Chinesische Mauer sieht man vom Mond|0|Dafür ist sie viel zu schmal.
 Schottlands Wappentier ist das Einhorn|1|Schon seit dem Mittelalter.
 Sydney ist die Hauptstadt Australiens|0|Es ist Canberra.
@@ -407,7 +752,22 @@ Venedig steht auf Holzpfählen|1|Auf vielen Millionen Stück.
 Die Türkei hat Ankara als Hauptstadt|1|Istanbul ist nur die größte Stadt.
 Portugal grenzt an Frankreich|0|Portugal grenzt nur an Spanien.
 Hawaii ist ein Bundesstaat der USA|1|Seit 1959 der fünfzigste.
-Der Turm von Pisa wurde absichtlich schief gebaut|0|Der weiche Boden gab schon beim Bau nach.`,
+Der Turm von Pisa wurde absichtlich schief gebaut|0|Der weiche Boden gab schon beim Bau nach.
+Afrika ist ein Land|0|Es ist ein Kontinent mit 54 UN-Staaten.
+Der Vatikan liegt mitten in Rom|1|Er ist ein eigener Staat.
+Brasilien ist das größte Land Südamerikas|1|Es nimmt fast die Hälfte ein.
+Rio de Janeiro ist die Hauptstadt Brasiliens|0|Seit 1960 ist es Brasília.
+Island hat aktive Vulkane|1|Dort driften zwei Erdplatten auseinander.
+Der Nil fließt nach Süden|0|Er fließt nach Norden ins Mittelmeer.
+In Liechtenstein zahlt man mit Franken|1|Mit dem Schweizer Franken.
+Alaska gehört zu Kanada|0|Es gehört zu den USA.
+Das Tote Meer ist ein See|1|Ein sehr salziger, ohne Abfluss.
+Japan besteht aus Inseln|1|Aus mehreren Tausend.
+Die Donau mündet in die Nordsee|0|Sie mündet ins Schwarze Meer.
+Am Südpol leben Eisbären|0|Sie leben nur im Norden.
+Monaco ist kleiner als Berlin|1|Es hat nur rund 2 Quadratkilometer.
+Zypern liegt im Atlantik|0|Es liegt im Mittelmeer.
+Neuseeland liegt auf der Südhalbkugel|1|Südöstlich von Australien.`,
 zeit:`Napoleon war für seine Zeit sehr klein|0|Er war etwa durchschnittlich groß.
 Wikinger trugen Helme mit Hörnern|0|Das hat vor allem die Oper erfunden.
 Der Hundertjährige Krieg dauerte über 100 Jahre|1|Von 1337 bis 1453.
@@ -422,7 +782,22 @@ Die Französische Revolution begann 1789|1|Mit dem Sturm auf die Bastille.
 Julius Caesar war römischer Kaiser|0|Der erste Kaiser war Augustus.
 Kolumbus wollte eigentlich nach Indien|1|Er suchte einen Seeweg nach Asien.
 In der DDR zahlte man 1985 mit der West-Mark|0|Dort galt die Mark der DDR.
-Die ersten Olympischen Spiele fanden in Rom statt|0|Sie fanden in Olympia in Griechenland statt.`,
+Die ersten Olympischen Spiele fanden in Rom statt|0|Sie fanden in Olympia in Griechenland statt.
+Die Titanic hatte genug Rettungsboote für alle|0|Es reichte nur für etwa die Hälfte.
+Die Mona Lisa wurde einmal gestohlen|1|Im Jahr 1911.
+Nero spielte beim Brand Roms Geige|0|Geigen gab es noch gar nicht.
+Ludwig XIV. war als Kind schon König|1|Mit vier Jahren.
+Die Steinzeit kam nach der Bronzezeit|0|Es war umgekehrt.
+Die DDR gab es über 40 Jahre lang|1|Von 1949 bis 1990.
+Marie Antoinette starb unter der Guillotine|1|Im Jahr 1793.
+Christoph Kolumbus war Deutscher|0|Er stammte wohl aus Genua.
+Die Wikinger kamen vor Kolumbus nach Amerika|1|Rund 500 Jahre früher.
+Ritterburgen wurden meist im 19. Jahrhundert gebaut|0|Die meisten stammen aus dem Mittelalter.
+Dschingis Khan war Mongole|1|Er gründete ein riesiges Reich.
+Das alte Rom hatte Aquädukte|1|Sie brachten Wasser in die Städte.
+Der Erste Weltkrieg endete 1945|0|Er endete 1918.
+Sparta lag in Griechenland|1|Auf der Halbinsel Peloponnes.
+Alle ägyptischen Pharaonen waren Männer|0|Hatschepsut zum Beispiel war eine Frau.`,
 essen:`Eine Banane ist botanisch eine Beere|1|Die Erdbeere dagegen ist keine.
 Honig kann Jahrhunderte haltbar sein|1|Er enthält kaum Wasser und ist sauer.
 Tomaten sind botanisch gesehen Früchte|1|Genauer: Beeren.
@@ -437,7 +812,22 @@ Sushi bedeutet „roher Fisch“|0|Es meint den gesäuerten Reis.
 Eine Kartoffel ist eine Wurzel|0|Sie ist eine Knolle am Spross.
 Pommes wurden in Amerika erfunden|0|Belgien und Frankreich streiten sich darum.
 Rohe grüne Bohnen sind giftig|1|Erst das Kochen macht sie essbar.
-Vanille kommt von einer Orchidee|1|Es sind die Schoten der Gewürzvanille.`,
+Vanille kommt von einer Orchidee|1|Es sind die Schoten der Gewürzvanille.
+Pilze sind Pflanzen|0|Sie sind ein eigenes Reich.
+Eine Gurke ist botanisch eine Frucht|1|Sie gehört sogar zu den Beeren.
+Grüne Paprika sind oft unreife rote|1|Beim Reifen wechseln sie die Farbe.
+Mozzarella wird aus Kartoffeln gemacht|0|Er wird aus Milch gemacht.
+Espresso kommt aus Italien|1|Dort begann er um 1900.
+Rosinen sind getrocknete Trauben|1|Sultaninen auch.
+Ketchup wird aus roten Paprika gemacht|0|Er wird aus Tomaten gemacht.
+Fleisch bleibt durch Anbraten innen saftig, weil sich Poren schließen|0|Fleisch hat gar keine Poren.
+Schokolade ist giftig für Hunde|1|Das liegt am Theobromin.
+Vollmilch hat mehr Fett als Magermilch|1|Etwa 3,5 gegen höchstens 0,5 Prozent.
+Couscous ist ein eigenes Getreide|0|Er besteht meist aus Weizengrieß.
+Muskat ist in großen Mengen giftig|1|Eine Prise ist harmlos.
+Der Hamburger wurde sicher in Hamburg erfunden|0|Bekannt wurde er in den USA.
+Safran kommt von einem Krokus|1|Man erntet die roten Narben.
+Rhabarber zählt zum Gemüse|1|Man isst die Blattstiele.`,
 sport:`Ein Handballteam hat sieben Spieler auf dem Feld|1|Sechs Feldspieler und ein Torwart.
 Golfbälle haben Dellen, damit sie weiter fliegen|1|Die Dellen verringern den Luftwiderstand.
 Beim Marathon läuft man genau 40 Kilometer|0|Es sind 42,195 Kilometer.
@@ -452,7 +842,22 @@ Ein Fußballtor ist höher als drei Meter|0|Es ist 2,44 Meter hoch.
 Beim Schach darf der Springer über Figuren springen|1|Als einzige Figur.
 Die Tour de France führt immer nur durch Frankreich|0|Sie startet oft im Ausland.
 Beim Badminton spielt man mit einem Ball|0|Man spielt mit einem Federball.
-Eine Runde auf der Laufbahn ist 400 Meter lang|1|Gemessen auf der Innenbahn.`,
+Eine Runde auf der Laufbahn ist 400 Meter lang|1|Gemessen auf der Innenbahn.
+Ein Schachbrett hat 64 Felder|1|Acht mal acht.
+Beim Fußball darf der Torwart nie den Strafraum verlassen|0|Er darf, aber dort nicht die Hand benutzen.
+Beim Tennis zählt man 15, 30, 40|1|Die Herkunft ist nicht sicher geklärt.
+Die Olympischen Ringe stehen für fünf Weltmeere|0|Sie stehen für die Kontinente.
+Ein Eishockeytor ist breiter als ein Fußballtor|0|Es ist nur 1,83 Meter breit.
+Frauen durften schon 1896 bei Olympia starten|0|Erst ab 1900.
+Beim Billard ist die Acht schwarz|1|Beim Poolbillard kommt sie zuletzt.
+Usain Bolt lief 100 Meter unter 10 Sekunden|1|Sein Rekord sind 9,58 Sekunden.
+Ein Basketballspiel in der NBA hat vier Viertel|1|Je zwölf Minuten.
+Beim Rudern sitzt man mit dem Rücken zum Ziel|1|Die meisten sehen das Ziel nicht.
+Beim Skat spielen vier Leute gegeneinander|0|Gespielt wird zu dritt.
+Deutschland gewann 2014 im Finale gegen Brasilien|0|Das Finale war gegen Argentinien.
+Beim Biathlon wird geschossen|1|Dazu kommt Langlauf.
+Im Weitsprung zählt der Abstand bis zum weitesten Abdruck|0|Gemessen wird bis zum nächsten Abdruck.
+Ein Marathon wurde auch bei den ersten Spielen 1896 gelaufen|1|Der Sieger war Spyridon Louis.`,
 medien:`Beethoven war am Ende fast völlig taub|1|Seine 9. Sinfonie konnte er kaum noch hören.
 Der Oscar ist aus massivem Gold|0|Er ist aus Bronze und nur vergoldet.
 Die „Mona Lisa“ hängt im Louvre|1|In Paris, hinter Panzerglas.
@@ -467,7 +872,22 @@ Mozart war schon als Kind auf Konzertreise|1|Mit sechs Jahren ging es los.
 Frankenstein ist der Name des Monsters|0|So heißt der Mann, der es erschafft.
 Darth Vader ist der Vater von Luke Skywalker|1|Das erfährt man im zweiten Film.
 Ein Cello ist kleiner als eine Geige|0|Es ist viel größer und klingt tiefer.
-Pippi Langstrumpf wohnt in der Villa Kunterbunt|1|Mit Affe und Pferd.`,
+Pippi Langstrumpf wohnt in der Villa Kunterbunt|1|Mit Affe und Pferd.
+Der erste Harry-Potter-Band erschien 1997|1|In Großbritannien.
+Van Gogh war zu Lebzeiten reich und berühmt|0|Er verkaufte nur sehr wenige Bilder.
+Die Simpsons haben gelbe Haut|1|So fallen sie beim Zappen auf.
+Mozart schrieb „Für Elise“|0|Das war Beethoven.
+Pinocchios Nase wächst, wenn er lügt|1|Die Geschichte schrieb Carlo Collodi.
+Ein Klavier hat mehr weiße als schwarze Tasten|1|52 weiße und 36 schwarze.
+Die Beatles kamen aus den USA|0|Sie kamen aus Liverpool.
+Die Bibel ist das meistgedruckte Buch der Welt|1|Man schätzt Milliarden Stück.
+„Der König der Löwen“ spielt in Asien|0|Er spielt in Afrika.
+James Bond trägt die Nummer 007|1|Die doppelte Null heißt Lizenz zum Töten.
+Goethe schrieb „Die Räuber“|0|Das war Schiller.
+Dracula ist eine Romanfigur|1|Aus dem Buch von Bram Stoker, 1897.
+Eine Trompete gehört zu den Holzblasinstrumenten|0|Sie ist ein Blechblasinstrument.
+Der Film „E.T.“ stammt von Steven Spielberg|1|Er kam 1982 ins Kino.
+Micky Maus ist eine Figur von Pixar|0|Sie ist von Walt Disney.`,
 alltag:`Menschen nutzen nur 10 % ihres Gehirns|0|Wir nutzen alle Bereiche.
 Das Herz sitzt ganz auf der rechten Seite|0|Es sitzt mittig, leicht nach links.
 Kaugummi bleibt sieben Jahre im Magen|0|Er wird ganz normal ausgeschieden.
@@ -482,7 +902,52 @@ Man schluckt im Schlaf acht Spinnen pro Jahr|0|Das ist ein erfundenes Gerücht.
 Fingernägel wachsen schneller als Fußnägel|1|Etwa doppelt so schnell.
 Eine Stunde hat 3600 Sekunden|1|60 mal 60.
 Im Dunkeln lesen macht die Augen kaputt|0|Es strengt nur an.
-Blut ist in den Adern blau|0|Es ist immer rot, mal heller, mal dunkler.`},a=>[a[0],+a[1],a[2]]);
+Blut ist in den Adern blau|0|Es ist immer rot, mal heller, mal dunkler.
+Ein Jahr hat zwölf Monate|1|Sieben davon mit 31 Tagen.
+Die Haut ist ein Organ|1|Sogar das größte.
+Der Mensch hat vier Lungen|0|Er hat zwei Lungenflügel.
+Ein Quadrat hat vier gleich lange Seiten|1|Und vier rechte Winkel.
+Kalte Luft allein macht eine Erkältung|0|Dafür braucht es Viren.
+Man kann mit offenen Augen niesen|1|Es ist nur ein Reflex, sie zu schließen.
+Die Zunge schmeckt süß nur an der Spitze|0|Alle Bereiche schmecken alles.
+Der Daumen hat drei Glieder|0|Er hat nur zwei.
+Karotten machen Augen besser als normal|0|Vitamin A verhindert nur einen Mangel.
+Ein Meter hat hundert Zentimeter|1|Und tausend Millimeter.
+Lachen beschäftigt viele Muskeln|1|Auch Zwerchfell und Bauch arbeiten mit.
+Haare und Nägel wachsen nach dem Tod weiter|0|Die Haut trocknet nur und zieht sich zurück.
+Der Herzmuskel arbeitet auch im Schlaf|1|Er schlägt dann nur langsamer.
+Die meisten Menschen sind Linkshänder|0|Nur etwa jeder Zehnte.
+Blutgruppe 0 negativ kann im Notfall fast jeder bekommen|1|Sie gilt als Universalspender.`,
+technik:`Elektroautos brauchen keinen Auspuff|1|Es entstehen keine Abgase.
+E-Mails gab es schon vor dem World Wide Web|1|Die erste ging 1971 raus, das Web kam 1989.
+Ein Kilobyte ist mehr als ein Megabyte|0|Ein Megabyte ist etwa tausendmal so viel.
+Das erste iPhone hatte eine Tastatur zum Drücken|0|Es hatte einen Touchscreen.
+Zeppeline fliegen, weil sie leichter als Luft sind|1|Das Gas im Rumpf gibt den Auftrieb.
+Der Dieselmotor heißt nach seinem Erfinder|1|Nach Rudolf Diesel.
+WLAN funktioniert nur mit Kabel|0|Das W steht für kabellos.
+Windräder drehen sich im Sturm immer am schnellsten|0|Bei Sturm werden sie abgeschaltet.
+Der Eiffelturm wird im Sommer höher|1|Eisen dehnt sich bei Wärme aus.
+Handys dürfen nie über Nacht laden, sonst explodieren sie|0|Die Elektronik stoppt das Laden von selbst.
+Der erste Computer passte in eine Hosentasche|0|Frühe Computer füllten ganze Räume.
+Die Schreibmaschine gab es vor dem Computer|1|Schon im 19. Jahrhundert.
+Flugzeuge haben eine Blackbox in Schwarz|0|Sie ist leuchtend orange.
+Ein Kühlschrank wärmt das Zimmer|1|Hinten gibt er die Wärme ab.
+Ein Laser ist gebündeltes Licht|1|Das Wort ist eine englische Abkürzung.
+Magnetschwebebahnen berühren beim Fahren die Schiene|0|Sie schweben knapp darüber.
+GPS-Satelliten kreisen um die Erde|1|In etwa 20 000 Kilometern Höhe.
+Das @-Zeichen wurde für E-Mails neu erfunden|0|Es ist viel älter.
+Akkus verlieren bei Kälte an Leistung|1|Die Chemie im Akku wird träger.
+Autoreifen bestehen nur aus Naturkautschuk|0|Auch aus Kunstkautschuk, Ruß und Stahl.
+Der erste Webserver stand am CERN in der Schweiz|1|Tim Berners-Lee entwickelte dort das Web.
+Ein Hubschrauber kann auf der Stelle fliegen|1|Das nennt man Schwebeflug.
+Benjamin Franklin erfand das Telefon|0|Er erfand den Blitzableiter.
+Ein Touchscreen am Handy reagiert vor allem auf Druck|0|Er spürt die Leitfähigkeit des Fingers.
+Glasfaserkabel leiten Lichtsignale|1|Darum sind sie so schnell.
+Der Buchstabe Q liegt auf deutschen Tastaturen links oben|1|Neben W und E.
+Bluetooth ist nach einem Wikingerkönig benannt|1|Nach Harald Blauzahn.
+Ein Automotor läuft ohne Öl länger|0|Ohne Öl geht er schnell kaputt.
+LED-Lampen brauchen mehr Strom als Glühlampen|0|Sie brauchen viel weniger.
+Die ersten Autos fuhren schneller als 100 km/h|0|Der Benz von 1886 schaffte etwa 16.`},a=>[a[0],+a[1],a[2]]);
 // pairs: topic|left:right list
 const PAIRS=rows({
 labor:`Element und Zeichen|Gold:Au,Eisen:Fe,Silber:Ag,Natrium:Na,Kalium:K,Blei:Pb,Helium:He,Kupfer:Cu
@@ -490,50 +955,111 @@ Größe und Einheit|Kraft:Newton,Spannung:Volt,Strom:Ampere,Leistung:Watt,Druck:
 Gerät und Messwert|Thermometer:Temperatur,Barometer:Luftdruck,Waage:Gewicht,Tacho:Tempo,Echolot:Tiefe,Kompass:Richtung,Stoppuhr:Zeit
 Planet und Merkmal|Mars:Rot,Saturn:Ringe,Jupiter:Größter,Merkur:Kleinster,Erde:Leben,Neptun:Fernster,Venus:Heißester
 Forscher und Entdeckung|Newton:Schwerkraft,Curie:Radium,Darwin:Evolution,Einstein:Relativität,Röntgen:Strahlen,Fleming:Penicillin,Koch:Tuberkulose
-Stoff und Formel|Wasser:H2O,Kochsalz:NaCl,Ozon:O3,Methan:CH4,Ammoniak:NH3,Rost:Fe2O3`,
+Stoff und Formel|Wasser:H2O,Kochsalz:NaCl,Ozon:O3,Methan:CH4,Ammoniak:NH3,Rost:Fe2O3
+Stoff und Eigenschaft|Diamant:Hart,Gummi:Elastisch,Glas:Durchsichtig,Honig:Zähflüssig,Zucker:Süß,Zitronensaft:Sauer
+Lehre und Thema|Biologie:Leben,Astronomie:Sterne,Geologie:Gestein,Botanik:Pflanzen,Chemie:Stoffe,Zoologie:Tiere,Optik:Licht
+Metall und Verwendung|Kupfer:Kabel,Gold:Schmuck,Aluminium:Alufolie,Wolfram:Glühfaden,Eisen:Magnet,Lithium:Akku
+Gas und Verwendung|Helium:Ballon,Sauerstoff:Atmen,Neon:Leuchtröhre,Propan:Gasgrill,Kohlendioxid:Sprudel,Chlor:Schwimmbad
+Himmelskörper und Art|Sonne:Stern,Erde:Planet,Mond:Trabant,Halley:Komet,Pluto:Zwergplanet,Milchstraße:Galaxie
+Zahl und Vorsilbe|Tausend:Kilo,Million:Mega,Milliarde:Giga,Hundertstel:Zenti,Tausendstel:Milli,Zehntel:Dezi`,
 natur:`Tier und Junges|Pferd:Fohlen,Hund:Welpe,Schwein:Ferkel,Schaf:Lamm,Huhn:Küken,Reh:Kitz,Kuh:Kalb,Wildschwein:Frischling
 Tier und Zuhause|Fuchs:Bau,Biene:Stock,Adler:Horst,Biber:Burg,Spinne:Netz,Pferd:Stall,Eichhorn:Kobel
 Pflanze und Frucht|Eiche:Eichel,Buche:Buchecker,Olivenbaum:Olive,Walnuss:Nuss,Palme:Dattel,Weinstock:Traube,Holunder:Beere
 Tier und Laut|Hund:Bellen,Katze:Miauen,Pferd:Wiehern,Wolf:Heulen,Frosch:Quaken,Kuh:Muhen,Schlange:Zischen
 Männchen und Weibchen|Hahn:Henne,Hengst:Stute,Keiler:Bache,Bulle:Kuh,Bock:Ricke,Kater:Katze,Erpel:Ente
-Tier und Gruppe|Frosch:Lurch,Hai:Fisch,Wal:Säugetier,Adler:Vogel,Ameise:Insekt,Schlange:Reptil,Krabbe:Krebstier`,
+Tier und Gruppe|Frosch:Lurch,Hai:Fisch,Wal:Säugetier,Adler:Vogel,Ameise:Insekt,Schlange:Reptil,Krabbe:Krebstier
+Tier und Nahrung|Koala:Eukalyptus,Panda:Bambus,Biene:Nektar,Eichhorn:Nüsse,Kuh:Gras,Storch:Frösche,Specht:Larven
+Tier und Merkmal|Zebra:Streifen,Giraffe:Hals,Elefant:Rüssel,Igel:Stacheln,Hirsch:Geweih,Pfau:Federrad,Kamel:Höcker
+Baum und Merkmal|Birke:Weiße Rinde,Eiche:Eicheln,Trauerweide:Hängeäste,Tanne:Zapfen,Ahorn:Propeller,Kirsche:Blüten
+Tier und Kontinent|Känguru:Australien,Pinguin:Antarktis,Tiger:Asien,Lama:Südamerika,Zebra:Afrika,Waschbär:Nordamerika
+Tier und Fortbewegung|Schlange:Kriechen,Adler:Fliegen,Frosch:Hüpfen,Forelle:Schwimmen,Pferd:Galopp,Affe:Klettern
+Tier und Zahl der Beine|Spinne:8,Biene:6,Hund:4,Huhn:2,Schlange:0,Krabbe:10`,
 reise:`Land und Hauptstadt|Italien:Rom,Polen:Warschau,Peru:Lima,Kenia:Nairobi,Norwegen:Oslo,Ägypten:Kairo,Kuba:Havanna,Japan:Tokio
 Bundesland und Hauptstadt|Hessen:Wiesbaden,Bayern:München,Sachsen:Dresden,Thüringen:Erfurt,Saarland:Saarbrücken,Brandenburg:Potsdam
 Bauwerk und Stadt|Big Ben:London,Atomium:Brüssel,Akropolis:Athen,Hofburg:Wien,Alhambra:Granada,Kreml:Moskau,Hagia Sophia:Istanbul
 Land und Währung|Japan:Yen,Indien:Rupie,Polen:Złoty,Schweden:Krone,Schweiz:Franken,Türkei:Lira,Thailand:Baht,China:Yuan
 Sprache und Hallo|Spanisch:Hola,Italienisch:Ciao,Französisch:Salut,Polnisch:Cześć,Schwedisch:Hej,Türkisch:Merhaba,Hawaiisch:Aloha
-Stadt und Fluss|Köln:Rhein,Hamburg:Elbe,London:Themse,Paris:Seine,Rom:Tiber,Berlin:Spree,Kairo:Nil`,
+Stadt und Fluss|Köln:Rhein,Hamburg:Elbe,London:Themse,Paris:Seine,Rom:Tiber,Berlin:Spree,Kairo:Nil
+Land und Wahrzeichen|Frankreich:Eiffelturm,Italien:Kolosseum,Indien:Taj Mahal,Peru:Machu Picchu,Ägypten:Sphinx,USA:Freiheitsstatue
+Land und Kontinent|Kenia:Afrika,China:Asien,Chile:Südamerika,Kanada:Nordamerika,Polen:Europa,Fidschi:Ozeanien
+Berg und Land|Zugspitze:Deutschland,Ätna:Italien,Fuji:Japan,Teide:Spanien,Olymp:Griechenland,Matterhorn:Schweiz
+Hauptstadt und Land|Lissabon:Portugal,Ottawa:Kanada,Canberra:Australien,Prag:Tschechien,Budapest:Ungarn,Sofia:Bulgarien,Athen:Griechenland
+Flagge und Symbol|Kanada:Ahornblatt,Japan:Sonne,Israel:Davidstern,Türkei:Halbmond,Libanon:Zeder,EU:Sterne,Wales:Drache
+Stadt und Bundesland|Leipzig:Sachsen,Nürnberg:Bayern,Frankfurt:Hessen,Jena:Thüringen,Cottbus:Brandenburg,Völklingen:Saarland`,
 zeit:`Gott und Aufgabe|Poseidon:Meer,Amor:Liebe,Thor:Donner,Mars:Krieg,Hades:Unterwelt,Bacchus:Wein,Hermes:Botschaften
 Bekannt für|Gutenberg:Buchdruck,Benz:Auto,Edison:Glühlampe,Nobel:Dynamit,Bell:Telefon,Röntgen:Strahlen,Zeppelin:Luftschiff
 Volk und Land heute|Römer:Italien,Inka:Peru,Azteken:Mexiko,Kelten:Irland,Wikinger:Norwegen,Spartaner:Griechenland
 Person und Land|Napoleon:Frankreich,Kleopatra:Ägypten,Churchill:England,Mandela:Südafrika,Gandhi:Indien,Lincoln:USA,Mozart:Österreich
 Ereignis und Jahr|Mauerfall:1989,Mondlandung:1969,Titanic:1912,Kolumbus:1492,Mauerbau:1961,Tschernobyl:1986
-Früher und heute|Telegramm:Nachricht,Kutsche:Auto,Schallplatte:Stream,Lexikon:Internet,Feder:Kuli,Kerze:Lampe`,
+Früher und heute|Telegramm:Nachricht,Kutsche:Auto,Schallplatte:Stream,Lexikon:Internet,Feder:Kuli,Kerze:Lampe
+Herrscher und Reich|Cäsar:Rom,Napoleon:Frankreich,Ramses:Ägypten,Dschingis Khan:Mongolei,Victoria:England,Montezuma:Aztekenreich
+Epoche und Bild|Steinzeit:Höhle,Antike:Tempel,Mittelalter:Burg,Barock:Schloss,Moderne:Hochhaus
+Entdecker und Ziel|Kolumbus:Amerika,Amundsen:Südpol,Armstrong:Mond,Hillary:Mount Everest,Vasco da Gama:Indien
+Gott und Volk|Thor:Germanen,Zeus:Griechen,Jupiter:Römer,Anubis:Ägypter,Quetzalcoatl:Azteken
+Krieger und Land|Samurai:Japan,Gladiator:Rom,Wikinger:Norwegen,Cowboy:USA,Hoplit:Griechenland
+Herrscherin und Land|Kleopatra:Ägypten,Victoria:England,Antoinette:Frankreich,Katharina:Russland,Sisi:Österreich,Isabella:Spanien`,
 essen:`Land und Gericht|Japan:Sushi,Spanien:Paella,Ungarn:Gulasch,Italien:Risotto,Schweiz:Rösti,Mexiko:Tacos,Griechenland:Tsatsiki
 Zutat und Ergebnis|Milch:Käse,Trauben:Wein,Kakao:Schokolade,Kohl:Sauerkraut,Gurke:Tsatsiki,Soja:Tofu,Mandeln:Marzipan
 Stadt und Spezialität|Nürnberg:Lebkuchen,Lübeck:Marzipan,Frankfurt:Grüne Soße,Dresden:Stollen,Wien:Schnitzel,Neapel:Pizza,Berlin:Currywurst
 Käse und Land|Feta:Griechenland,Gouda:Holland,Brie:Frankreich,Mozzarella:Italien,Manchego:Spanien,Cheddar:England,Emmentaler:Schweiz
 Pasta und Form|Spaghetti:Fäden,Farfalle:Schleifen,Fusilli:Spiralen,Lasagne:Platten,Ravioli:Taschen,Penne:Röhren
-Getränk und Grundlage|Bier:Gerste,Wein:Trauben,Cidre:Äpfel,Sake:Reis,Tequila:Agave,Rum:Zuckerrohr,Met:Honig`,
+Getränk und Grundlage|Bier:Gerste,Wein:Trauben,Cidre:Äpfel,Sake:Reis,Tequila:Agave,Rum:Zuckerrohr,Met:Honig
+Gericht und Hauptzutat|Guacamole:Avocado,Pommes:Kartoffel,Hummus:Kichererbse,Risotto:Reis,Omelett:Ei,Polenta:Mais,Pesto:Basilikum
+Land und Getränk|Russland:Wodka,Schottland:Whisky,Japan:Sake,Mexiko:Tequila,Irland:Guinness,Portugal:Portwein,Griechenland:Ouzo
+Wurst und Region|Weißwurst:München,Currywurst:Berlin,Bratwurst:Thüringen,Salami:Italien,Chorizo:Spanien
+Obst und Farbe|Banane:Gelb,Erdbeere:Rot,Kiwi:Grün,Mandarine:Orange,Heidelbeere:Blau,Brombeere:Schwarz
+Küchengerät und Zweck|Sieb:Abgießen,Messer:Schneiden,Mixer:Pürieren,Ofen:Backen,Waage:Wiegen,Kühlschrank:Kühlen,Topf:Kochen
+Süßes und Land|Tiramisu:Italien,Baklava:Türkei,Churros:Spanien,Sachertorte:Österreich,Brownie:USA,Macaron:Frankreich`,
 sport:`Sport und Gerät|Tennis:Schläger,Eishockey:Puck,Fechten:Degen,Billard:Queue,Rudern:Riemen,Turnen:Reck,Biathlon:Gewehr
 Sport und Ort|Boxen:Ring,Schwimmen:Becken,Langlauf:Loipe,Reiten:Parcours,Judo:Matte,Surfen:Welle,Bowling:Bahn
 Sport und Begriff|Fußball:Abseits,Tennis:Ass,Golf:Birdie,Schach:Rochade,Boxen:K. o.,Skat:Grand,Basketball:Dunking
 Sportler und Sport|Federer:Tennis,Messi:Fußball,Bolt:Sprint,Jordan:Basketball,Schumacher:Formel 1,Ali:Boxen,Phelps:Schwimmen
 Spiel und Material|Schach:Figuren,Skat:Karten,Kniffel:Würfel,Puzzle:Teile,Scrabble:Buchstaben,Murmeln:Kugeln,Mikado:Stäbe
-Verein und Stadt|Hertha:Berlin,Schalke:Gelsenkirchen,St. Pauli:Hamburg,Juventus:Turin,Ajax:Amsterdam,Arsenal:London,Real:Madrid`,
+Verein und Stadt|Hertha:Berlin,Schalke:Gelsenkirchen,St. Pauli:Hamburg,Juventus:Turin,Ajax:Amsterdam,Arsenal:London,Real:Madrid
+Sport und Spielfeld|Tennis:Court,Eishockey:Eisfläche,Golf:Green,Turnen:Halle,Ski:Piste,Boxen:Ring
+Turnier und Sport|Wimbledon:Tennis,Super Bowl:Football,Tour de France:Radsport,Champions League:Fußball,Ryder Cup:Golf,Vierschanzen:Skispringen
+Anzahl im Team|Fußball:11,Handball:7,Volleyball:6,Basketball:5,Rugby Union:15
+Brettspiel und Ziel|Schach:Matt setzen,Monopoly:Reich werden,Mühle:Drei in Reihe,Scrabble:Wörter legen,Risiko:Welt erobern
+Stadion und Stadt|Wembley:London,Camp Nou:Barcelona,Maracanã:Rio,San Siro:Mailand,Olympiastadion:Berlin,Allianz Arena:München
+Sportlerin und Sport|Graf:Tennis,Witt:Eiskunstlauf,Biles:Turnen,Neuner:Biathlon,Almsick:Schwimmen,Vonn:Ski`,
 medien:`Buch und Autor|Momo:Ende,Faust:Goethe,Hamlet:Shakespeare,Die Räuber:Schiller,Emil:Kästner,Pippi:Lindgren,Krabat:Preußler
 Figur und Freund|Asterix:Obelix,Batman:Robin,Shrek:Esel,Biene Maja:Willi,Timon:Pumbaa,Ernie:Bert,Holmes:Watson
 Film und Figur|Titanic:Jack,Star Wars:Yoda,Eiskönigin:Elsa,Shrek:Esel,Toy Story:Woody,Matrix:Neo,Dschungelbuch:Balu
 Band und Land|ABBA:Schweden,Beatles:England,U2:Irland,AC/DC:Australien,Rammstein:Deutschland,Nirvana:USA,Daft Punk:Frankreich
 Maler und Werk|Da Vinci:Mona Lisa,Munch:Der Schrei,Picasso:Guernica,Dürer:Feldhase,Monet:Seerosen,Klimt:Der Kuss
-Märchen und Ding|Aschenputtel:Schuh,Rapunzel:Zopf,Frau Holle:Kissen,Rotkäppchen:Korb,Dornröschen:Spindel,Aladdin:Lampe`,
+Märchen und Ding|Aschenputtel:Schuh,Rapunzel:Zopf,Frau Holle:Kissen,Rotkäppchen:Korb,Dornröschen:Spindel,Aladdin:Lampe
+Figur und Tier|Nemo:Clownfisch,Simba:Löwe,Bambi:Reh,Dumbo:Elefant,Balu:Bär,Micky:Maus,Garfield:Katze
+Buch und Held|Hobbit:Bilbo,Moby Dick:Ahab,Schatzinsel:Jim Hawkins,Heidi:Alm-Öhi,Dschungelbuch:Mogli,Peter Pan:Wendy
+Komponist und Werk|Mozart:Zauberflöte,Beethoven:Für Elise,Vivaldi:Vier Jahreszeiten,Bizet:Carmen,Wagner:Lohengrin,Verdi:Aida
+Sänger und Hit|Jackson:Thriller,Adele:Hello,Nena:99 Luftballons,Queen:Radio Ga Ga,Fischer:Atemlos,Psy:Gangnam Style
+Superheld und Zeichen|Batman:Fledermaus,Superman:S,Spider-Man:Spinne,Thor:Hammer,Iron Man:Rüstung
+Instrument und Art|Geige:Streicher,Trompete:Blech,Flöte:Holzbläser,Trommel:Schlagwerk,Klavier:Tasten,Gitarre:Zupfen`,
 alltag:`Beruf und Werkzeug|Friseur:Schere,Maurer:Kelle,Maler:Pinsel,Schmied:Amboss,Gärtner:Harke,Koch:Pfanne,Tischler:Hobel
 Zahl und Vieleck|Drei:Dreieck,Vier:Quadrat,Fünf:Pentagon,Sechs:Hexagon,Acht:Oktagon,Zehn:Dekagon
 Organ und Aufgabe|Herz:Pumpen,Lunge:Atmen,Magen:Verdauen,Niere:Filtern,Ohr:Hören,Auge:Sehen,Gehirn:Denken
 Feiertag und Zeichen|Ostern:Hase,Advent:Kranz,Halloween:Kürbis,Silvester:Rakete,Nikolaus:Stiefel,Fasching:Kostüm
 Farbe und Gegenstand|Gelb:Zitrone,Rot:Feuerwehr,Grün:Gras,Blau:Himmel,Weiß:Schnee,Schwarz:Kohle,Orange:Karotte
 Hochzeit und Jahre|Silber:25,Gold:50,Diamant:60,Holz:5,Rosen:10,Perlen:30
-Gegenteile|Heiß:Kalt,Hell:Dunkel,Laut:Leise,Schnell:Langsam,Schwer:Leicht,Teuer:Billig,Eng:Weit`},a=>a);
+Gegenteile|Heiß:Kalt,Hell:Dunkel,Laut:Leise,Schnell:Langsam,Schwer:Leicht,Teuer:Billig,Eng:Weit
+Raum und Möbel|Küche:Herd,Bad:Dusche,Schlafzimmer:Bett,Wohnzimmer:Sofa,Büro:Schreibtisch,Flur:Garderobe
+Beruf und Ort|Lehrer:Schule,Arzt:Praxis,Pilot:Cockpit,Bauer:Hof,Richter:Gericht,Bäcker:Backstube,Kapitän:Brücke
+Sinn und Organ|Sehen:Auge,Hören:Ohr,Riechen:Nase,Schmecken:Zunge,Tasten:Haut
+Monat und Ereignis|Dezember:Weihnachten,Oktober:Halloween,Februar:Valentinstag,Mai:Tag der Arbeit,Januar:Neujahr
+Menge und Zahl|Paar:2,Dutzend:12,Schock:60,Hundert:100,Halbes Dutzend:6
+Kleidung und Körperteil|Hut:Kopf,Schal:Hals,Handschuh:Hand,Socke:Fuß,Gürtel:Taille,Ring:Finger
+Arzt und Gebiet|Zahnarzt:Zähne,Kardiologe:Herz,Kinderarzt:Kinder,Hautarzt:Haut,Orthopäde:Knochen,Augenarzt:Augen`,
+technik:`Firma und Produkt|Apple:iPhone,Sony:PlayStation,Nintendo:Switch,Microsoft:Windows,Google:Android,Lego:Bausteine,Amazon:Alexa
+Gerät und Aufgabe|Drucker:Drucken,Kamera:Filmen,Lautsprecher:Ton,Router:Internet,Akku:Strom,Beamer:Projektion,Scanner:Einlesen
+Fahrzeug und Weg|Zug:Schiene,Schiff:Wasser,Auto:Straße,Flugzeug:Luft,Rakete:Weltall,Seilbahn:Seil
+Erfinder und Erfindung|Benz:Auto,Diesel:Dieselmotor,Zuse:Computer,Gutenberg:Buchdruck,Nobel:Dynamit,Bell:Telefon,Volta:Batterie
+Autoteil und Zweck|Bremse:Anhalten,Scheinwerfer:Licht,Hupe:Warnen,Lenkrad:Steuern,Tank:Benzin,Airbag:Aufprall,Kofferraum:Gepäck
+Abkürzung und Bedeutung|PC:Computer,GPS:Ortung,LED:Leuchtdiode,USB:Stecker,TV:Fernsehen,AKW:Atomkraft,SMS:Nachricht
+Kraftwerk und Quelle|Solar:Sonne,Windrad:Wind,Stausee:Wasser,Biogas:Gülle,Kernkraft:Uran,Erdwärme:Tiefe
+Automarke und Land|BMW:Deutschland,Ferrari:Italien,Toyota:Japan,Volvo:Schweden,Renault:Frankreich,Tesla:USA,Škoda:Tschechien
+Werkzeug und Arbeit|Hammer:Nageln,Säge:Zerteilen,Bohrer:Loch,Lötkolben:Löten,Feile:Glätten,Zange:Greifen,Pinsel:Streichen
+App und Zweck|WhatsApp:Chatten,Spotify:Musik,Netflix:Serien,YouTube:Videos,Wikipedia:Wissen,PayPal:Bezahlen
+Dateiendung und Inhalt|mp3:Musik,jpg:Bild,txt:Text,mp4:Video,zip:Archiv,html:Webseite
+Epoche und Technik|Steinzeit:Faustkeil,Antike:Aquädukt,Mittelalter:Armbrust,1800er:Dampflok,1950er:Röhrenradio,Heute:Smartphone`},a=>a);
 // category: [name, picture, colour]
 // Fishing decks, six per category: task|right ones|wrong ones (6 right and 5 wrong are drawn)
 const FISH=rows({
@@ -542,232 +1068,479 @@ Metalle|Eisen,Kupfer,Gold,Silber,Zink,Blei,Zinn,Nickel|Glas,Schwefel,Holz,Kohle,
 Gase bei Zimmerwärme|Helium,Sauerstoff,Stickstoff,Neon,Argon,Chlor,Methan|Eisen,Schwefel,Brom,Jod,Quecksilber,Silizium
 Einheiten in der Physik|Meter,Volt,Watt,Ampere,Newton,Joule,Sekunde|Masse,Strom,Licht,Magnet,Kraft,Energie
 Berühmte Forscher|Einstein,Newton,Curie,Darwin,Galilei,Röntgen,Planck|Mozart,Picasso,Schiller,Beethoven,Dürer,Shakespeare
-Was auf Wasser schwimmt|Kork,Eiswürfel,Styropor,Öl,Kerzenwachs,Apfel,Quietscheente|Stahlkugel,Münze,Kieselstein,Bleikugel,Goldring,Ziegelstein`,
+Was auf Wasser schwimmt|Kork,Eiswürfel,Styropor,Öl,Kerzenwachs,Apfel,Quietscheente|Stahlkugel,Münze,Kieselstein,Bleikugel,Goldring,Ziegelstein
+Edelgase|Helium,Neon,Argon,Krypton,Xenon,Radon|Sauerstoff,Chlor,Stickstoff,Methan,Wasserstoff,Ozon
+Was ein Magnet anzieht|Eisennagel,Stahlschraube,Büroklammer,Nickel,Kobalt,Eisenspäne|Alufolie,Goldring,Kupferdraht,Holzstab,Plastik,Glas
+Was es im Labor gibt|Pipette,Reagenzglas,Mikroskop,Zentrifuge,Bunsenbrenner,Petrischale|Hobel,Harke,Amboss,Sattel,Nudelholz,Bügeleisen
+Säuerlich, pH unter 7|Zitronensaft,Essig,Cola,Magensäure,Orangensaft,Batteriesäure|Seife,Natronlauge,Kalkwasser,Backnatron,Ammoniak,Waschmittel
+Monde und Planeten|Erde,Mars,Titan,Europa,Io,Neptun,Merkur|Sirius,Wega,Sonne,Polarstern,Beteigeuze,Andromeda
+Chemische Elemente|Kohlenstoff,Schwefel,Phosphor,Kalzium,Jod,Uran,Gold|Wasser,Salz,Zucker,Bronze,Stahl,Messing`,
 natur:`Vögel|Amsel,Specht,Eule,Pinguin,Strauß,Kolibri,Storch|Fledermaus,Libelle,Maikäfer,Biene,Flughund,Falter
 Säugetiere|Delfin,Wal,Igel,Fledermaus,Biber,Robbe,Maus|Hai,Pinguin,Frosch,Krokodil,Karpfen,Schlange
 Laubbäume|Eiche,Buche,Birke,Ahorn,Linde,Esche,Kastanie|Fichte,Tanne,Kiefer,Eibe,Zeder,Douglasie
 Insekten|Biene,Ameise,Käfer,Fliege,Libelle,Mücke,Heuschrecke|Spinne,Skorpion,Regenwurm,Schnecke,Zecke,Krebs
 Fische|Hai,Lachs,Forelle,Hecht,Karpfen,Thunfisch,Seepferdchen|Delfin,Wal,Krake,Robbe,Qualle,Tintenfisch
-Blumen|Tulpe,Rose,Nelke,Narzisse,Krokus,Dahlie,Margerite|Farn,Moos,Efeu,Fichte,Steinpilz,Alge`,
+Blumen|Tulpe,Rose,Nelke,Narzisse,Krokus,Dahlie,Margerite|Farn,Moos,Efeu,Fichte,Steinpilz,Alge
+Beuteltiere|Känguru,Koala,Wombat,Opossum,Beutelteufel,Quokka|Biber,Panda,Igel,Faultier,Hase,Waschbär
+Reptilien|Krokodil,Eidechse,Schlange,Schildkröte,Gecko,Leguan,Chamäleon|Frosch,Molch,Salamander,Aal,Kröte,Unke
+Nachtaktive Tiere|Igel,Uhu,Dachs,Fledermaus,Nachtfalter,Waschbär|Biene,Huhn,Eichhörnchen,Mäusebussard,Tagpfauenauge,Bachstelze
+Raubkatzen|Löwe,Tiger,Leopard,Gepard,Luchs,Puma,Jaguar|Wolf,Hyäne,Fuchs,Marder,Waschbär,Schakal
+Nadelbäume|Fichte,Tanne,Kiefer,Lärche,Eibe,Zeder,Douglasie|Eiche,Birke,Linde,Buche,Ahorn,Pappel
+Tiere mit Hörnern|Kuh,Ziege,Büffel,Antilope,Steinbock,Mufflon,Gämse|Pferd,Esel,Kamel,Schwein,Zebra,Hirsch`,
 reise:`Hauptstädte|Paris,Rom,Madrid,Wien,Berlin,Athen,Lissabon|Mailand,Zürich,München,Barcelona,Istanbul,Sydney
 Länder in der EU|Frankreich,Polen,Italien,Spanien,Irland,Dänemark,Ungarn,Portugal|Norwegen,Schweiz,Island,Türkei,England,Serbien
 Inseln|Kreta,Mallorca,Sylt,Rügen,Island,Sizilien,Malta,Korsika|Florida,Lappland,Tirol,Bretagne,Istrien,Allgäu
 Deutsche Bundesländer|Bayern,Hessen,Saarland,Sachsen,Thüringen,Brandenburg,Berlin|Franken,Allgäu,Tirol,Köln,Schwarzwald,Ruhrgebiet
 Länder in Afrika|Ägypten,Kenia,Marokko,Ghana,Nigeria,Tunesien,Namibia|Peru,Jamaika,Nepal,Jemen,Indien,Kuba
-Flüsse|Rhein,Donau,Elbe,Nil,Amazonas,Themse,Seine|Bodensee,Ostsee,Adria,Müritz,Chiemsee,Atlantik`,
+Flüsse|Rhein,Donau,Elbe,Nil,Amazonas,Themse,Seine|Bodensee,Ostsee,Adria,Müritz,Chiemsee,Atlantik
+Länder in Asien|Japan,China,Indien,Thailand,Vietnam,Nepal,Mongolei|Peru,Kenia,Ghana,Kuba,Portugal,Marokko
+Städte in Italien|Rom,Mailand,Venedig,Neapel,Florenz,Turin,Verona|Nizza,Sevilla,Porto,Athen,Split,Lyon
+Länder in Südamerika|Brasilien,Peru,Chile,Argentinien,Bolivien,Ecuador,Uruguay|Mexiko,Kuba,Panama,Spanien,Jamaika,Honduras
+Länder am Mittelmeer|Spanien,Italien,Kroatien,Ägypten,Türkei,Tunesien,Malta|Portugal,Schweiz,Bulgarien,Ungarn,Irak,Österreich
+Bundesstaaten der USA|Texas,Florida,Alaska,Hawaii,Ohio,Utah,Nevada|Toronto,Chicago,Boston,Quebec,Jamaika,Yukon
+Hauptstädte in Asien|Tokio,Peking,Bangkok,Hanoi,Seoul,Manila,Kathmandu|Shanghai,Osaka,Mumbai,Dubai,Kairo,Sydney`,
 zeit:`Bundeskanzler|Adenauer,Brandt,Schmidt,Kohl,Schröder,Merkel,Scholz|Heuss,Weizsäcker,Gauck,Genscher,Rau,Steinmeier
 Was es um 1900 schon gab|Fahrrad,Telefon,Auto,U-Bahn,Foto,Zeitung,Dynamit|Fernseher,Radar,Laser,Internet,Nylon,Computer
 Völker, die es wirklich gab|Römer,Wikinger,Azteken,Inka,Kelten,Maya,Germanen|Jedi,Hobbits,Klingonen,Schlümpfe,Vulkanier,Elfen
 Präsidenten der USA|Obama,Lincoln,Kennedy,Reagan,Clinton,Nixon,Washington|Churchill,Gandhi,Edison,Castro,Luther King,Thatcher
 Was es im alten Rom gab|Gladiatoren,Thermen,Wagenrennen,Aquädukte,Senat,Sklaven,Legionäre|Kartoffeln,Tomaten,Kaffee,Schießpulver,Buchdruck,Brillen
-Was es im Mittelalter gab|Ritter,Burgen,Klöster,Mönche,Armbrust,Pest,Windmühlen|Dampflok,Kartoffeln,Telegraf,Fahrrad,Glühbirnen,Fotos`,
+Was es im Mittelalter gab|Ritter,Burgen,Klöster,Mönche,Armbrust,Pest,Windmühlen|Dampflok,Kartoffeln,Telegraf,Fahrrad,Glühbirnen,Fotos
+Was es 1980 schon gab|Walkman,Diskette,Farbfernseher,Mikrowelle,Kassette,Zauberwürfel|Smartphone,Game Boy,Google,DVD,Euro,Navi
+Römische Götter|Jupiter,Mars,Venus,Merkur,Neptun,Diana,Minerva|Zeus,Thor,Poseidon,Odin,Hera,Anubis
+Antike Philosophen|Sokrates,Platon,Aristoteles,Epikur,Seneca,Diogenes|Kant,Nietzsche,Marx,Hegel,Descartes,Rousseau
+Berühmte Entdecker|Kolumbus,Magellan,Cook,Amundsen,Humboldt,Marco Polo|Mozart,Bismarck,Goethe,Nero,Picasso,Einstein
+Weltwunder der Antike|Pyramiden,Zeus-Statue,Koloss,Artemistempel,Mausoleum,Leuchtturm|Eiffelturm,Kolosseum,Taj Mahal,Big Ben,Akropolis,Stonehenge
+Länder, die es nicht mehr gibt|DDR,Sowjetunion,Jugoslawien,Preußen,Persien,Burgund|Belgien,Luxemburg,Kroatien,Lettland,Slowakei,Serbien`,
 essen:`Obst|Apfel,Birne,Kirsche,Mango,Banane,Pflaume,Traube|Karotte,Zwiebel,Kartoffel,Brokkoli,Spinat,Lauch
 Käse|Gouda,Brie,Feta,Emmentaler,Parmesan,Camembert,Mozzarella|Salami,Baguette,Pesto,Nugat,Tofu,Risotto
 Nudelsorten|Spaghetti,Penne,Fusilli,Farfalle,Lasagne,Ravioli,Tagliatelle|Carpaccio,Tiramisu,Pizza,Espresso,Grappa,Bruschetta
 Gemüse|Karotte,Brokkoli,Spinat,Lauch,Kohlrabi,Blumenkohl,Fenchel|Mango,Kirsche,Birne,Pflaume,Traube,Banane
 Brot und Gebäck|Brezel,Croissant,Baguette,Zwieback,Ciabatta,Toast,Semmel|Gouda,Risotto,Salami,Quark,Polenta,Pudding
-Gewürze und Kräuter|Pfeffer,Zimt,Basilikum,Kümmel,Oregano,Paprika,Muskat|Mehl,Butter,Reis,Honig,Quark,Nudeln`,
+Gewürze und Kräuter|Pfeffer,Zimt,Basilikum,Kümmel,Oregano,Paprika,Muskat|Mehl,Butter,Reis,Honig,Quark,Nudeln
+Hülsenfrüchte|Linsen,Erbsen,Bohnen,Kichererbsen,Erdnüsse,Sojabohnen,Lupinen|Reis,Mais,Walnüsse,Weizen,Kürbiskerne,Mandeln
+Was aus Milch gemacht wird|Käse,Quark,Joghurt,Butter,Sahne,Molke,Kefir|Tofu,Margarine,Marzipan,Senf,Honig,Gelee
+Enthält normalerweise Fleisch|Gulasch,Currywurst,Schnitzel,Bolognese,Frikadelle,Döner|Tiramisu,Margherita,Falafel,Pommes,Guacamole,Ratatouille
+Getreide|Weizen,Roggen,Hafer,Gerste,Mais,Dinkel,Reis|Quinoa,Linsen,Kartoffel,Sesam,Buchweizen,Amarant
+Beeren im Supermarkt|Himbeere,Brombeere,Heidelbeere,Johannisbeere,Stachelbeere,Preiselbeere|Kirsche,Pflaume,Aprikose,Mirabelle,Litschi,Mango
+Warme Getränke|Kaffee,Tee,Kakao,Glühwein,Espresso,Cappuccino,Grog|Cola,Eistee,Limo,Smoothie,Bier,Mojito`,
 sport:`Ballsportarten|Fußball,Handball,Tennis,Golf,Volleyball,Basketball,Rugby|Judo,Rudern,Eishockey,Boxen,Badminton,Fechten
 Deutsche Fußballclubs|Bayern,Dortmund,Schalke,Bremen,HSV,Freiburg,Mainz|Chelsea,Ajax,Juventus,Arsenal,Porto,Real Madrid
 Wintersport|Skispringen,Biathlon,Rodeln,Bob,Curling,Slalom,Eishockey|Surfen,Rudern,Judo,Golf,Segeln,Tennis
 Wassersport|Schwimmen,Segeln,Rudern,Surfen,Tauchen,Wasserball,Kanu|Reiten,Turnen,Bogenschießen,Golf,Ringen,Skispringen
 Fußballer|Messi,Pelé,Ronaldo,Müller,Klose,Neuer,Beckenbauer|Federer,Becker,Nadal,Nowitzki,Vettel,Graf
-Schachfiguren|König,Dame,Turm,Läufer,Springer,Bauer|Ritter,Joker,Ass,Bube,Prinz,Wächter`,
+Schachfiguren|König,Dame,Turm,Läufer,Springer,Bauer|Ritter,Joker,Ass,Bube,Prinz,Wächter
+Olympische Sommersportarten|Schwimmen,Turnen,Judo,Rudern,Fechten,Segeln,Hockey|Biathlon,Rodeln,Curling,Bob,Eishockey,Skispringen
+Brettspiele|Schach,Mühle,Monopoly,Dame,Halma,Risiko,Scrabble|Poker,Skat,Tetris,Billard,Darts,Boule
+Kartenspiele|Skat,Uno,Poker,Mau-Mau,Rommé,Doppelkopf,Canasta|Schach,Kniffel,Mikado,Domino,Halma,Jenga
+Kampfsportarten|Judo,Karate,Boxen,Taekwondo,Ringen,Aikido,Kickboxen|Yoga,Polo,Curling,Pilates,Squash,Rudern
+Fußball-Weltmeister (Länder)|Brasilien,Deutschland,Italien,Frankreich,Spanien,England,Uruguay|Portugal,Niederlande,Belgien,Kroatien,Ungarn,Schweden
+Begriffe aus dem Fußball|Abseits,Elfmeter,Ecke,Freistoß,Einwurf,Flanke,Abstoß|Aufschlag,Korbleger,Birdie,Strike,Rochade,Tiebreak`,
 medien:`Musikinstrumente|Geige,Flöte,Trompete,Klavier,Harfe,Gitarre,Cello|Tango,Sonate,Oper,Walzer,Ballade,Arie
 Disney-Filme|Dumbo,Bambi,Aladdin,Mulan,Dschungelbuch,Pinocchio,Vaiana|Shrek,Biene Maja,Heidi,Wickie,Asterix,Madagascar
 Figuren aus Harry Potter|Hermine,Ron,Hagrid,Dumbledore,Snape,Draco,Dobby|Gandalf,Frodo,Yoda,Legolas,Momo,Katniss
 Komponisten|Mozart,Bach,Beethoven,Vivaldi,Haydn,Wagner,Verdi|Goethe,Dürer,Picasso,Kafka,Einstein,Schiller
 Helden von Marvel|Spider-Man,Hulk,Thor,Iron Man,Black Panther,Wolverine,Ant-Man|Batman,Superman,Aquaman,Robin,Wonder Woman,Joker
-Märchen der Brüder Grimm|Rapunzel,Rotkäppchen,Froschkönig,Aschenputtel,Dornröschen,Frau Holle,Hans im Glück|Pinocchio,Aladin,Peter Pan,Däumelinchen,Heidi,Nussknacker`,
+Märchen der Brüder Grimm|Rapunzel,Rotkäppchen,Froschkönig,Aschenputtel,Dornröschen,Frau Holle,Hans im Glück|Pinocchio,Aladin,Peter Pan,Däumelinchen,Heidi,Nussknacker
+Bücher von Astrid Lindgren|Pippi,Michel,Ronja,Madita,Karlsson,Lotta|Momo,Heidi,Emil,Krabat,Jim Knopf,Urmel
+Figuren aus Star Wars|Yoda,Luke,Leia,Darth Vader,Han Solo,Chewbacca,R2-D2|Spock,Gandalf,Neo,Dobby,Alien,Groot
+Filme von Pixar|Findet Nemo,Toy Story,Cars,Ratatouille,Oben,Wall-E,Coco|Shrek,Ice Age,Frozen,Madagascar,Minions,Mulan
+Berühmte Maler|Picasso,Monet,Dürer,Klimt,Rembrandt,Dalí,Van Gogh|Chopin,Brahms,Kafka,Lessing,Verdi,Newton
+Deutsche Musiker|Nena,Lindenberg,Grönemeyer,Peter Fox,Cro,Sido,Westernhagen|Adele,Elton John,Madonna,Falco,Bono,Eminem
+Blasinstrumente|Trompete,Flöte,Klarinette,Oboe,Posaune,Tuba,Saxofon|Geige,Harfe,Cello,Pauke,Gitarre,Bratsche`,
 alltag:`Organe|Herz,Leber,Niere,Lunge,Magen,Milz,Darm|Elle,Speiche,Wade,Ferse,Nagel,Locke
 Knochen|Elle,Speiche,Rippe,Schädel,Becken,Kniescheibe,Steißbein|Bizeps,Sehne,Leber,Zunge,Trizeps,Milz
 Monate mit 31 Tagen|Januar,März,Mai,Juli,August,Oktober,Dezember|April,Juni,September,November,Februar
 Werkzeuge|Hammer,Zange,Säge,Feile,Bohrer,Meißel,Hobel|Gabel,Vorhang,Kissen,Löffel,Schnuller,Teller
 Möbel|Stuhl,Tisch,Schrank,Sofa,Bett,Regal,Kommode|Fenster,Teppich,Heizung,Tapete,Treppe,Wasserhahn
-Primzahlen|2,3,7,13,17,23,31|1,9,15,21,27,33`},
+Primzahlen|2,3,7,13,17,23,31|1,9,15,21,27,33
+Euro-Länder|Deutschland,Frankreich,Italien,Spanien,Österreich,Finnland,Irland|Schweiz,Schweden,Polen,Dänemark,Norwegen,Ungarn
+Was in den Biomüll darf|Apfelrest,Eierschale,Kaffeesatz,Bananenschale,Laub,Salatblatt|Glasflasche,Alufolie,Batterie,Plastiktüte,Windel,Dose
+Gerade Zahlen|2,14,36,48,70,92,100|7,13,25,39,51,77
+Knochen und Gelenke im Bein|Knie,Schienbein,Wadenbein,Kniescheibe,Sprunggelenk,Hüfte|Elle,Speiche,Schulter,Ellbogen,Schlüsselbein,Rippe
+Kleidungsstücke|Hose,Hemd,Rock,Socke,Jacke,Pullover,Kleid|Kissen,Vorhang,Teppich,Laken,Tapete,Serviette
+Berufe|Bäcker,Pilot,Lehrer,Tischler,Friseur,Arzt,Koch|Vegetarier,Nachbar,Zwilling,Raucher,Kunde,Onkel`,
+technik:`Computerteile|Prozessor,Festplatte,Grafikkarte,Netzteil,Lüfter,Mainboard,Tastatur|Kolben,Auspuff,Ritzel,Zündkerze,Vergaser,Pedal
+Teile am Fahrrad|Lenker,Sattel,Pedal,Kette,Speiche,Klingel,Felge|Kofferraum,Airbag,Auspuff,Propeller,Anker,Segel
+Autohersteller|BMW,Audi,Toyota,Fiat,Volvo,Ford,Opel|Bosch,Ikea,Adidas,Nokia,Boeing,Lego
+Betriebssysteme|Windows,Android,Linux,iOS,macOS,Ubuntu,ChromeOS|Word,Excel,Netflix,Firefox,Spotify,PayPal
+Was Strom braucht|Toaster,Fernseher,Staubsauger,Föhn,Mixer,Router,Mikrowelle|Schere,Kerze,Sanduhr,Besen,Sense,Schubkarre
+Fluggeräte|Hubschrauber,Drohne,Zeppelin,Segelflieger,Rakete,Jet,Ballon|U-Boot,Fähre,Traktor,Kanu,Straßenbahn,Tandem
+Programmiersprachen|Java,Python,PHP,Ruby,Swift,Rust,JavaScript|Latein,Esperanto,Excel,Morse,Photoshop,Zoom
+Erneuerbare Energie|Sonne,Wind,Wasserkraft,Erdwärme,Biogas,Gezeiten,Holz|Kohle,Erdöl,Erdgas,Uran,Benzin,Diesel
+Soziale Netzwerke|Facebook,Instagram,TikTok,Snapchat,LinkedIn,Pinterest,Reddit|Excel,Photoshop,Linux,PayPal,Bluetooth,Word
+Marken für Handys|Apple,Samsung,Xiaomi,Nokia,Huawei,Motorola,Fairphone|Haribo,Miele,Ferrari,Puma,Airbus,Stihl
+Teile im Auto|Motor,Getriebe,Kupplung,Bremse,Tacho,Airbag,Anlasser|Sattel,Klingel,Segel,Ruder,Propeller,Anker
+Was Räder hat|Skateboard,Bus,Rollstuhl,Traktor,Inliner,Kinderwagen,Motorrad|Schlitten,Kanu,Kajak,Sänfte,Floß,Surfbrett`},
  q=>[q[0],q[1].split(','),q[2].split(',')]);
 // Events for the train: name|year
 const EVENTS=rows({
-gesch:`Boston Tea Party|1773
+gesch:`Kolumbus erreicht Amerika|1492
+Vasco da Gama erreicht Indien|1498
+Baubeginn am Petersdom|1506
+Michelangelos Decke der Sixtina|1512
+Luthers 95 Thesen|1517
+Magellan startet zur Weltreise|1519
+Luther beim Reichstag in Worms|1521
+Bauernkrieg, Müntzer hingerichtet|1525
+Türken vor Wien, erstes Mal|1529
+Pizarro erobert Cusco|1533
+Anne Boleyn wird hingerichtet|1536
+Prager Fenstersturz|1618
+Mayflower segelt nach Amerika|1620
+Magdeburg wird zerstört|1631
+Schlacht bei Lützen|1632
+Wallenstein wird ermordet|1634
+Ludwig XIV. wird König|1643
+Westfälischer Friede|1648
+Karl I. von England geköpft|1649
+Großer Brand von London|1666
+Türken vor Wien, zweites Mal|1683
+Friedrich der Große wird König|1740
+Erdbeben von Lissabon|1755
+Katharina wird Zarin|1762
+Cook erreicht Australien|1770
+Boston Tea Party|1773
 USA erklären sich unabhängig|1776
 Sturm auf die Bastille|1789
+Brandenburger Tor fertig|1791
 Ludwig XVI. wird hingerichtet|1793
+Napoleon ergreift die Macht|1799
 Napoleon wird Kaiser|1804
+Altes Deutsches Reich endet|1806
+Napoleon zieht nach Moskau|1812
 Völkerschlacht bei Leipzig|1813
 Schlacht bei Waterloo|1815
+Napoleon stirbt auf St. Helena|1821
 Hambacher Fest|1832
 Victoria wird Königin|1837
 Paulskirche in Frankfurt|1848
+Krimkrieg beginnt|1853
 Bürgerkrieg in den USA beginnt|1861
+Schlacht von Gettysburg|1863
+Erste Genfer Konvention|1864
 Lincoln wird ermordet|1865
+Schlacht bei Königgrätz|1866
 USA kaufen Alaska|1867
 Suezkanal eröffnet|1869
 Deutsches Reich gegründet|1871
+Schlacht am Little Bighorn|1876
 Krankenversicherung in Deutschland|1883
 Freiheitsstatue eingeweiht|1886
+Dreikaiserjahr|1888
 Bismarck wird entlassen|1890
+Kaiserin Sisi wird ermordet|1898
+Boxeraufstand in China|1900
 Königin Victoria stirbt|1901
+Petersburger Blutsonntag|1905
 Erdbeben in San Francisco|1906
 Amundsen am Südpol|1911
 Titanic sinkt|1912
 Erster Weltkrieg beginnt|1914
 Oktoberrevolution in Russland|1917
 Frauenwahlrecht in Deutschland|1918
+Versailler Vertrag|1919
+Grab von Tutanchamun entdeckt|1922
 Hyperinflation in Deutschland|1923
+Lenin stirbt|1924
 Lindbergh fliegt über den Atlantik|1927
 Börsencrash in New York|1929
+Gandhis Salzmarsch|1930
 Hitler wird Reichskanzler|1933
 Olympia in Berlin|1936
+Unglück der „Hindenburg“|1937
+Novemberpogrome|1938
 Zweiter Weltkrieg beginnt|1939
+Churchill wird Premierminister|1940
 Angriff auf Pearl Harbor|1941
+Schlacht um Stalingrad endet|1943
 Landung in der Normandie|1944
 Zweiter Weltkrieg endet|1945
+Indien wird unabhängig|1947
 Die D-Mark kommt|1948
 Grundgesetz tritt in Kraft|1949
+Koreakrieg beginnt|1950
+Elizabeth II. wird Königin|1952
 Volksaufstand in der DDR|1953
+Rosa Parks bleibt sitzen|1955
 Aufstand in Ungarn|1956
+Römische Verträge|1957
+Revolution auf Kuba siegt|1959
 Bau der Berliner Mauer|1961
+Kubakrise|1962
 Kennedy wird ermordet|1963
+Sechstagekrieg|1967
 Martin Luther King wird ermordet|1968
 Mondlandung|1969
 Kniefall von Warschau|1970
 Attentat bei Olympia in München|1972
+Autofreie Sonntage, Ölkrise|1973
 Nixon tritt zurück|1974
 Vietnamkrieg endet|1975
 Entführung der „Landshut“|1977
 Revolution im Iran|1979
+Vulkan St. Helens bricht aus|1980
+Attentat auf Papst Johannes Paul|1981
 Kohl wird Kanzler|1982
+Gorbatschow kommt an die Macht|1985
 Unglück in Tschernobyl|1986
+Rust landet in Moskau|1987
 Fall der Berliner Mauer|1989
 Deutsche Wiedervereinigung|1990
 Sowjetunion zerfällt|1991
+Vertrag von Maastricht gilt|1993
 Mandela wird Präsident|1994
 Reichstag wird verhüllt|1995
 Prinzessin Diana stirbt|1997
 Schröder wird Kanzler|1998
+Bundestag zieht nach Berlin|1999
 Anschläge vom 11. September|2001
 Euro-Bargeld kommt|2002
+Irakkrieg beginnt|2003
 Tsunami im Indischen Ozean|2004
 Merkel wird Kanzlerin|2005
 Pleite von Lehman Brothers|2008
+Kosovo erklärt Unabhängigkeit|2008
 Obama wird Präsident|2009
+Bergleute in Chile gerettet|2010
 Unglück in Fukushima|2011
+Papst Franziskus wird gewählt|2013
 Russland annektiert die Krim|2014
 Brexit-Abstimmung|2016
+Trump zieht ins Weiße Haus|2017
 Notre-Dame brennt|2019
 Corona-Pandemie beginnt|2020
 Scholz wird Kanzler|2021
-Queen Elizabeth II. stirbt|2022`,
+Flutkatastrophe im Ahrtal|2021
+Queen Elizabeth II. stirbt|2022
+Charles III. wird gekrönt|2023
+Leo XIV. wird Papst|2025
+Merz wird Kanzler|2025`,
 erf:`Watts Dampfmaschine|1769
+Planet Uranus entdeckt|1781
 Heißluftballon|1783
 Pockenimpfung|1796
 Voltas Batterie|1800
+Erste Dampflokomotive|1804
+Stethoskop|1816
 Laufrad, Urahn des Fahrrads|1817
 Blindenschrift von Braille|1825
+Rasenmäher|1830
 Erste Eisenbahn in Deutschland|1835
+Morses Telegraf|1837
 Fotografie von Daguerre|1839
+Planet Neptun entdeckt|1846
+Erste Weltausstellung|1851
+Neandertaler gefunden|1856
 Darwins „Entstehung der Arten“|1859
+Erstes Telefon von Philipp Reis|1861
+Erste U-Bahn, in London|1863
 Dynamit|1867
 Periodensystem|1869
 Jeans mit Nieten|1873
 Bells Telefon|1876
+Edisons Phonograph|1877
 Edisons Glühlampe|1879
+Erste elektrische Straßenbahn|1881
+Koch entdeckt Tuberkulose-Erreger|1882
+Tollwut-Impfung von Pasteur|1885
 Auto von Carl Benz|1886
+Luftreifen von Dunlop|1888
 Eiffelturm|1889
+Lilienthal fliegt mit dem Gleiter|1891
 Röntgenstrahlen|1895
+Radium entdeckt|1898
 Aspirin kommt auf den Markt|1899
+Erster Zeppelin startet|1900
+Erste Nobelpreise|1901
 Motorflug der Brüder Wright|1903
 Einsteins E = mc²|1905
+Erstes Persil|1907
 Kaffeefilter von Melitta|1908
+Wegeners Kontinentalverschiebung|1912
 Fließband bei Ford|1913
 Insulin entdeckt|1921
+Fernseher von Baird|1926
 Penicillin entdeckt|1928
+Geigerzähler mit Zählrohr|1928
+Pluto entdeckt|1930
+Farbfilm Kodachrome|1935
 Kernspaltung entdeckt|1938
 Zuses Computer Z3|1941
+Erste Atombombe|1945
+Computer ENIAC vorgestellt|1946
 Transistor|1947
+Currywurst|1949
+Klettverschluss-Patent|1951
 Aufbau der DNA entschlüsselt|1953
+Impfstoff gegen Kinderlähmung|1955
 Satellit Sputnik|1957
 Lego-Stein mit Noppen|1958
+Erstes Mikrochip-Patent|1959
+Erster Laser|1960
 Erster Mensch im All|1961
 Musikkassette|1963
 Erste Herzverpflanzung|1967
+Erster Geldautomat in London|1967
+Computermaus vorgestellt|1968
+Erstflug der Concorde|1969
 Erste E-Mail|1971
+Videospiel Pong|1972
 Erstes Handy-Telefonat|1973
 Zauberwürfel|1974
+Microsoft gegründet|1975
 Apple gegründet|1976
+Raumsonde Voyager 1 startet|1977
 Erstes Retortenbaby|1978
 Walkman|1979
+Pocken sind ausgerottet|1980
+Erster Flug eines Space Shuttles|1981
 CD-Spieler im Handel|1982
 Erster Macintosh|1984
+Erstes Windows|1985
+Raumstation Mir startet|1986
 Game Boy|1989
 Weltraumteleskop Hubble|1990
+Linux|1991
 Erste SMS|1992
 Erste PlayStation|1994
+eBay|1995
 Klonschaf Dolly|1996
+Deep Blue schlägt Kasparow|1997
 Google|1998
+Baubeginn der Raumstation ISS|1998
 Wikipedia|2001
+Skype|2003
+Tesla gegründet|2003
 Facebook|2004
 YouTube|2005
+Reddit|2005
+Twitter|2006
 Erstes iPhone|2007
+Teilchenbeschleuniger LHC startet|2008
 WhatsApp|2009
 Erstes iPad|2010
+Instagram|2010
+Lufthansa fliegt den A380|2010
 Higgs-Teilchen nachgewiesen|2012
+Curiosity landet auf dem Mars|2012
+Landung auf einem Kometen|2014
+Apple Watch|2015
+KI schlägt Go-Meister Lee Sedol|2016
 Erstes Bild eines Schwarzen Lochs|2019
+Erste Impfung gegen Corona|2020
 Start des James-Webb-Teleskops|2021
+Hubschrauber fliegt auf dem Mars|2021
 ChatGPT|2022`,
 pop:`Erste Olympia-Spiele der Neuzeit|1896
+FC Bayern gegründet|1900
 Erste Tour de France|1903
+Borussia Dortmund gegründet|1909
+Nosferatu im Kino|1922
+Metropolis im Kino|1927
 Micky Maus im Kino|1928
+Erste Oscar-Verleihung|1929
 Erste Fußball-WM|1930
 King Kong im Kino|1933
+Donald Duck tritt auf|1934
+Monopoly kommt heraus|1935
 Schneewittchen von Disney|1937
+Erster Superman-Comic|1938
 Vom Winde verweht im Kino|1939
+Tom und Jerry|1940
 Bambi im Kino|1942
+Der kleine Prinz als Buch|1943
+Pippi Langstrumpf als Buch|1945
+Die Peanuts|1950
+Erste Tagesschau|1952
 Wunder von Bern|1954
 Disneyland öffnet|1955
+Erster Eurovision Song Contest|1956
 Jailhouse Rock von Elvis|1957
 Erste Barbie-Puppe|1959
+Asterix als Comic|1959
 Psycho von Hitchcock|1960
+Frühstück bei Tiffany im Kino|1961
 Erster Bond-Film|1962
+Start der Fußball-Bundesliga|1963
+Mary Poppins im Kino|1964
 Yesterday von den Beatles|1965
 Wembley-Tor|1966
+Star Trek im Fernsehen|1966
 Das Dschungelbuch im Kino|1967
 Woodstock-Festival|1969
 Erster Tatort|1970
+Die Beatles trennen sich|1970
 Erste Sendung mit der Maus|1971
 Der Pate im Kino|1972
+Momo als Buch|1973
+Der Exorzist im Kino|1973
 ABBA gewinnt mit Waterloo|1974
 Der weiße Hai im Kino|1975
+Bohemian Rhapsody von Queen|1975
 Rocky im Kino|1976
 Erster Star-Wars-Film|1977
+Elvis stirbt|1977
+Grease im Kino|1978
+Alien im Kino|1979
 Pac-Man|1980
+John Lennon wird ermordet|1980
 Erstes „Wetten, dass..?“|1981
 E.T. im Kino|1982
+Thriller von Michael Jackson|1982
 99 Luftballons von Nena|1983
+Ghostbusters im Kino|1984
 Becker siegt in Wimbledon|1985
+Live-Aid-Konzerte|1985
 Top Gun im Kino|1986
+Maradonas „Hand Gottes“|1986
+Dirty Dancing im Kino|1987
+Graf holt den Golden Slam|1988
 Die Simpsons als Serie|1989
 WM-Titel in Rom|1990
+Pretty Woman im Kino|1990
+Freddie Mercury stirbt|1991
 GZSZ startet|1992
 Jurassic Park im Kino|1993
 Der König der Löwen|1994
+Pulp Fiction im Kino|1994
 Toy Story im Kino|1995
+Bierhoffs Golden Goal|1996
 Erster Harry-Potter-Band|1997
+Titanic im Kino|1997
+Frankreich wird erstmals Weltmeister|1998
 Matrix im Kino|1999
+SpongeBob|1999
+Star Wars: Episode I|1999
+Videospiel „Die Sims“|2000
 Shrek im Kino|2001
+Erster Herr-der-Ringe-Film|2001
 DSDS startet|2002
 Findet Nemo|2003
+Griechenland wird Europameister|2004
+Schumachers letzter WM-Titel|2004
+Durch den Monsun, Tokio Hotel|2005
 Sommermärchen, WM in Deutschland|2006
+Letzter Harry-Potter-Band|2007
+Breaking Bad startet|2008
 Avatar im Kino|2009
 Lena gewinnt den ESC|2010
+Game of Thrones startet|2011
+Minecraft, fertige Version|2011
 Gangnam Style|2012
 Die Eiskönigin im Kino|2013
 Deutschland holt 4. WM-Titel|2014
+Klopp geht nach Liverpool|2015
+Erster Jurassic-World-Film|2015
 Pokémon Go|2016
 Fortnite|2017
+Despacito|2017
+Frankreich zum 2. Mal Weltmeister|2018
 Avengers: Endgame|2019
+Parasite gewinnt den Oscar|2020
 Squid Game|2021
-Barbie-Film|2023`},q=>[q[0],+q[1]]);
+Messi wird Weltmeister|2022
+Barbie-Film|2023
+Leverkusen erstmals Meister|2024`},q=>[q[0],+q[1]]);
 // Scale: heavy thing|kg|emoji|light things|kg each|emoji. Typical weights, shown with the result
 const HEAVY=`ein Pferd|500|🐎|Katzen|4.5|🐈
 ein Elefant|5000|🐘|Kühe|700|🐄
@@ -812,14 +1585,75 @@ ein Fahrrad|15|🚲|Bananen|0.12|🍌
 ein Zebra|300|🦓|Hühner|2.5|🐔
 ein Laptop|1.5|💻|Smartphones|0.19|📱
 eine Ananas|1.5|🍍|Kirschen|0.008|🍒
-ein Fußball|0.43|⚽|Tischtennisbälle|0.0027|🏓`.split('\n').map(l=>{const q=l.split('|');return[q[0],+q[1],q[2],q[3],+q[4],q[5]]});
+ein Fußball|0.43|⚽|Tischtennisbälle|0.0027|🏓
+ein Reisebus|14000|🚌|Kühe|700|🐄
+ein Elefant|5000|🐘|Menschen|75|🧍
+ein Klavier|250|🎹|Katzen|4.5|🐈
+eine Waschmaschine|70|🧺|Hühner|2.5|🐔
+ein Kühlschrank|70|🧊|Wassermelonen|6|🍉
+ein Sofa|60|🛋️|Bowlingkugeln|6|🎳
+ein Pferd|500|🐎|Hunde|30|🐕
+ein Blauwal|150000|🐋|Autos|1500|🚗
+ein Panzer Leopard 2|60000|🪖|Autos|1500|🚗
+eine Straßenbahn|40000|🚋|Kühe|700|🐄
+ein Schaf|75|🐑|Katzen|4.5|🐈
+ein Schwein|110|🐖|Hühner|2.5|🐔
+ein Schäferhund|32|🐕|Äpfel|0.18|🍎
+ein Wolf|45|🐺|Eier|0.06|🥚
+ein Esel|200|🫏|Hühner|2.5|🐔
+ein Orca|5000|🐳|Menschen|75|🧍
+ein Delfin|200|🐬|Katzen|4.5|🐈
+ein Strauß|120|🪶|Hühner|2.5|🐔
+ein Panda|100|🐼|Katzen|4.5|🐈
+ein Nashorn|2300|🦏|Menschen|75|🧍
+eine Giraffe|1000|🦒|Schafe|75|🐑
+ein Kaiserpinguin|30|🐧|Orangen|0.2|🍊
+ein Fahrrad|15|🚲|Tafeln Schokolade|0.1|🍫
+ein Roller|100|🛵|Bowlingkugeln|6|🎳
+ein Auto|1500|🚗|Menschen|75|🧍
+ein Lkw voll beladen|40000|🚚|Autos|1500|🚗
+ein Klavier|250|🎹|Basketbälle|0.62|🏀
+ein Basketball|0.62|🏀|Tennisbälle|0.058|🎾
+eine Bowlingkugel|6|🎳|Basketbälle|0.62|🏀
+ein Tennisball|0.058|🎾|Tischtennisbälle|0.0027|🏓
+ein Smartphone|0.19|📱|Erdbeeren|0.015|🍓
+ein Laptop|1.5|💻|Tennisbälle|0.058|🎾
+ein Liter Milch|1.03|🥛|Eier|0.06|🥚
+ein Laib Brot|1|🍞|Kirschen|0.008|🍒
+eine Wassermelone|6|🍉|Zitronen|0.1|🍋
+eine Ananas|1.5|🍍|Erdbeeren|0.015|🍓
+ein Kürbis|5|🎃|Karotten|0.08|🥕
+eine Banane|0.12|🍌|Kirschen|0.008|🍒
+ein Apfel|0.18|🍎|1-Euro-Münzen|0.0075|🪙
+eine Kiste Wasser|17|🚰|Tomaten|0.1|🍅
+ein Sack Zement|25|🧱|Brote|1|🍞
+eine Ente|1.2|🦆|Mäuse|0.02|🐁
+ein Feldhase|4|🐇|Eier|0.06|🥚
+eine Ziege|50|🐐|Ananas|1.5|🍍
+ein Hirsch|180|🦌|Feldhasen|4|🐇
+ein Wildschwein|90|🐗|Enten|1.2|🦆
+ein Kamel|500|🐪|Schäferhunde|32|🐕
+ein Eisbär|450|🐻‍❄️|Kaiserpinguine|30|🐧
+ein Löwe|190|🦁|Feldhasen|4|🐇
+ein Tiger|220|🐅|Äpfel|0.18|🍎
+eine Kuh|700|🐄|Schäferhunde|32|🐕
+ein Bison|900|🦬|Menschen|75|🧍
+ein Traktor|5000|🚜|Motorräder|200|🏍️
+ein Krankenwagen|3500|🚑|Schweine|110|🐖
+ein Feuerwehrauto|15000|🚒|Pferde|500|🐎
+ein ICE-Zug|400000|🚄|Elefanten|5000|🐘
+ein Mensch|75|🧍|Laptops|1.5|💻
+ein Koffer für den Flug|20|🧳|Smartphones|0.19|📱`.split('\n').map(l=>{const q=l.split('|');return[q[0],+q[1],q[2],q[3],+q[4],q[5]]});
 // Outlines to draw: Natural Earth 1:50m (public domain), the largest ring first, packed as pairs of digits 0..999
-const OUTLINE='Italien:AcBfAkBkA&BaBDBgBSBXBbBJBZA?BwA9BzBAB%BNB>BRB:BYCGBoCNBkCKBXCcA>CfA4CoA6CvA;C>A+DHBCDMBADEA6DHAuDPAsDgAzDiAVD.AdECAOEKAKEwAJE=AAE;AOFMAlGaA2GDA@GVBHGLBZGTBaGSBqGmB9GbB%GgB8GVBuGJB0F-BuF6B7FUB=FPB;FTB*FEB>FACRFWCrFMC8FEC4FCC)FNDjFiD5GQESGwFWHGF&HzGPIcGOIqGSIpGgIYGtIXG3JdHTJ4HoKKH6KlIFKwIfKmI6KTIvKEIOJ4IKJoICJjH.JYH-JRH>I?IcI*I&I/I;JJJBJeJUJiJ5JdJ%JSJ#I:J=I+KiIzKxIjK@ILK@IFK4ISKsIZKIItKAItJ!ImJ2IgJXIJIqIBIkH8IiHjISHjH=HWH4G.H#HAHzG+HrGzHrGcHCF7G@FtG&FdG7E,GOEyGBEmF9EOFwEDFzEFFlD0E@DmE=DmE1DYEXDTD,DED2C!DvCeDaB/DQB6DXBSD*A!D@A9D+A;DwA.DoAxDrATDYAPDHAdC)AaC5AICwAACiAECaAPCbAgCRAlCDAMBxANBqAcBf|IAK0H4LOHuLtHvL5H3L&HzL+H8MEHvMYHvMnHHMeG6L@GhL=F*LrFyLiFmLiFWLZFPLKFXK*FlK3FxK,F)K3GBK4GDK9GgK;GzK+HEK+HYK5HvK6H;KtIEKvIAK0|C3HkC)H/C4IPC8InCyJpCtJrCOJiCHJ8CBJ&B%J%BwJlBvJLByI)B5I)B5I4BvIxB0IMBgH6BiHhBsHnB7HnB>HdCaHAC2HXCxHfC3Hk~Deutschland:D!MHDhL*DJL,DFL#C=L%C#L2CxL&C1L,C!L+C!L:C0L?ChL=CKMCB8L=B5L)B&LECDKVCcJ*CbJ5B%JtBzJiBRJnBOJeBFJaA.JgA4JCAoI:A0IdAhITAXIGAUH,AaH0ApHpAoHXAaHOAfHEALG%AQGsAAGbAWGMASGCAcF6AcFvAHFGAZE=ApFEA/E.A?E#A-EyBMEhBREKBLECA/EAA*D-A/D5BPD6BdDOBeC0BSCoBXCRBfCECRB@CeCSCZCcCkCfCsCKC5CWC5CmC8B)C)B3DKB8DkB5D)CLEDCRD,CLDsB5DRBwDLBmDLBEDAA>C+BAC,A(DOA5DPAwC.APC-AADLABDnAND+AGD@AKEMAQEWAeEXAqEKA4EhA2EmA&EyA9FBA>FYA+FcBCFYBPFHBcFLBlFgBlF4BuGJBTGjBQG/A5HeA&HoBBH&BUIHBSITB6IgB+IzB:I%C9I8C=IpDSIpDZI.D4JBD-I;ENJGEcJMEyI@FCJLFdJKFrJZFzJiF?JNG3JBGyI;GgI4GbIzGfI8GtH/G,H%HEH7HBHvHHHrHQHdHSHXHdHIHaG,HfGwH7GoHtGhHrGrH,G)IQG5IlHBI@HMJKHVJKHzJpH9J5H/J7IPKEIMKbIHKhIDKkH*KcH7K5HTK?HILLHYLnHTL9HeL%HgL,HdMNHMMEHJL.HCL*G&L.GrL9GpL:GCL@FwMUFbMYFWMXFNMHE5MDEzMcEkMnElMcEaMYESMJEAMAD.MHD!MH~Frankreich:MiKkMnLVMNMUL)L@L.L*L8L!L!LtL2LtL7LhLyLQL5LJLyLCL8K!MKKsMWKuMZKPMgKTMiKk|K%EhKtEyKjEyKeEsKSEwKOE2KVE9J>FLJ#FSJ7FmJqF1JkF*JmGGJdGMJfGUJtGPJyGJJvGBJ9F-KFF/KFGSKWGqKHG1KGG8KfHPKaHfKKHpJ;HrKCH#KUH.KXIEKKIYKMIkKSIwKfI4KvI#K&I7K*I*K2JKK3JTKhJeJ&KAJnKJJSKHJIJ@I+J:I#J!IuJ8ItJ0IVJ7H)JxH3JlHtJoHAJ>G&KZG*K6G=K:G2K.GmK?GlLDGGK;F-LBFzK)FzK5FlK1FgK6FaKwE(KhE7KhE4KwEJKwD-KiDzKlDnKXDKKPDBKHC/KNC+KKC:J/CyJ%CvJ4C6J1C+JoDFITDRIGDMH@DFIJDRHBDjHRDsHuD2H3DvHuDpHQDfHBDJG#DIG5DUG8DMGDC;F@CvF!CaFbCfFJCTE>CZE)CzE-CiE!CIE&B>E!B=E3CDEuB:EoB7EpB9EhB6EeBmEfBgEXBMEWA8EJAfEKAXD=AGD*AeD3ANDrAkDqAaDjADDkADDSAQDKAxDBA/DBBKC,BbC*BrC/B%DSCCDHCbDHCgDOCnDCCtDJC=DHC#C-C!CfCuCCCrB#DEB#DGCCDNCMEBCWEpCGEVCAEZB9E3BtFTBfFeBWFrBFFtAcF(ALGcAAGhAWGtAjGyAnG+AgHBA5HXA#HeBAHwA>H#BGH%BjIJBjIZBRIfBRIaBjIgB0I9B#I=CAJQB>JgCHJwCCJ*CMKCCjKNCfKXCoK0CkK#CtLUC2LUC#K@DIK%D5K6EZK%Eh~Spanien:HhAlHkAuH#A3H6A.H!A=H.A+ICA>IjBGIxBUI.BSJMBgJgBcJ(BgJ-BQKrBgKzB6K-BzLJB7LOB(LfB7L)B*L*B!MGB4MgB7MnB/McB>MiCdMPCvLoC@LWDRKSDpJ/D&KHD=J#EHJTE+I,FpI@GIJNGaJcGhJgGoI2HGIfH!IeH*ImH>IeICH,IEHtIWHHJGHBJJG.JBG8JAGiJMGFJHF!JNFfJIE*JMErJiEXJiEEJqD+J.D!J,D9J@DwKDDPJ)DAJqC=JYC)JUC&JKDBI-C.I.C(JAC6I)CbIqCdIhCUIqB(IsB6ICB#H)CDHmCQHiCWHTCKHUB-G-B=GsCOGYCSGJCEGBB-FuB3FaCJFYCUFMCaE+CPE1ChEjCfD,CYDuC;DADAC+C/C8C2C5C1CkCwCdCGCZCBCiB(CpBZCjBGCrBBCiBHCTA>CJAfCfAcCMArB;AiB:AoB9AiB2AiBlAQBqAZBUAPBTAABCAFA9AdAtA4AtA@AiA?ATBqAAB6ADB>ASCNAWDLASDeAME3AkFwAaGNApGbAgG+AtHRAsHhAl~Großbritannien:EyKOEIKpD+KmDvKRDYKUDiKJDOKAC@KAC7KNCpKACjJ%CoJ4DZJSDpI)DiI8DhIYDQIaC:IlC>IbDWH>D1H7D?H3EFH2EVH%EQHwEXHtEhH7EsH6EhH2EXHjEgHJEZHFEaG+EiG#EmGrEkGmEQGsD+GED)F/D=FxEJFhEZFcD,FdDrFwDfFwDXFoDFFzC&FoC6F6CyFyCpFYCxFYC:EtC-EhC8EWC9EBC&D:DAD:C#D9C(DwC5D%CuD*ClEAClD7CvDsCZD)CbEHCPE5CLE%CDE%CAE5CGEeCSEKCKEICLD9CaDHCoC7CIDFB:DCB)C)B4C&CDCwB:CqCMCTCOCEB>B9CNBwCGBtCCBiCLBJCqBJCYA)CeAwC0AtCuAfCzAKC&AJC.AQDHAJDLAQDxAIEKAAEYAEEUAcENAmDoBADmBMDxBQDjBhDfBsEABdEZBhFKBeFYBoFeB2FNCBE>CvE3DCEGDZEjDVEzDeExDlErDrEdDsEDD%D2D4D(D&EYD.EmD%E2D%FFD?FmElF)F5GZGAG%GtG4G4G?HYG0HJGZHKGyHOG?HoHIH3HOH=G/IZHJIkHQIiHcISH=IXIWIrIcI#IRJkIFJzH/J1H=J*H%J;H2J.HpKBHyKGHyKUHSKgHZKeHkKpHyKsIFKsIEK&H8LAH3LOHqLNHKLgG4LbGRLhF2LSF8LbFvLjFNLmFRLxFML0E-LwE(L0EqLoEbLnEALwD9MOD2MPDbL=C-MIC0MXCsMlClMnCXMdCKMkCIMaCOMTCdMNC7L8DALgDELIDULDDbK%DyK7ESK!E(KAEyKO|ByGwBVG0BVGnBLGiA>GLA%GYA)GfA1GsAUGhAAGGAaF,AQF5AoFxA0FTA!FMA,FRBBFBBhE;B4E>CEFsCEFzB/F7B/F%CNF!CVGACUGHCHF;CIGOCPGPCLGbB>GfB%G0ByGw~Österreich:AAERAND7AADwARDvAeDlA)D5A;D=BJD@BGEPBXEIBfD?BoDqCRDwCfD.CnD/C/D)DFD3DvDkEdDdEgDKE*DaFODTFZDZFfDsF6D4F#DWF8DNFqDJFyC.FyC4FYCUFfCEF(B9GZBsGnBBG%BNG,BJG?BAHCAuHZA8HhA?H:BDIKA/IlA?InA%IyAxI2AsI*AtI=AAJGABJTALJmAFKJAbKZAbK4AwLRAzLfAnLoAoMEA6MNBAMCBoMfCbMnCiMfCqMXC(McDML-DSLuDDLYDSL0DfL5DtLyD!LbD.LdEQLXEaLaEpLhEuLcE*LME+K1FUKtFcKrF0KRFuKAFwJ3F!JaF7I#F(IuGHISGaHFGFF>F/E)F1E3FvEZFCEVE.EfE6EbE1D3E.DXE,C&E:CzFCCgFhCLFhB/FTBtFSBlE=BcE.BAFSAuFCAqE*AIE7ALExAAER~USA (ohne Alaska):K&BPLpBPLsBJL0BJMAApMFAvMQAsMZAyMZA@MfBCMfBJMnBTMUBcMOBaMMBfMHBdMIBYMCBkL!BsL1B!L4B)LxB/L7CGL)CEL&B@L*CHL4CKL3CGLvCLLrCFLoCOLQCQK?CbK?CRK/CgK?CjK=CwK%C&KzC3K7CsKyC0K8C?KsDaKxDIKtC@KmC?KrC:KlC.KtC2KhC8KkC@KfC;KlDFKWC?KZC*KVC:KVDAKmDJKjDOKYDEKnDUKjDXKeDSKkDdKVDWKjDfKrDfKzD3KsDkKuDwKoDtKhDyKeDuKeD0KqDzKqD5KvD2KoD&KZD9KiD)KeD/KYD+KaD.KjD=KTD?KKEPKJEKKIEQJ:EUJ3ErJrEvJsEzJoEwJqE1JjE8JbFCJ1GLJvGrJjGvJmGsJWGZJWGNJTGQJTGHJOGJJHF=JMF*JFF*JIFtI,FXI7FUIqFcIlFPIiFRIWFMIZFKIJFOINFJH;FQH@FPH;FGH/FNH8FMHwFSHlFNHkFUHtFRHvFXHzFUH0FZHuFdH6FmH0FrHmFfHlFpHiFkHcFoHSFlHTFfHIFZHCFfG3FbG2FWG1FcGmFjGqFfGiFcGkFjGdFsGNF2GRFzGGFxGKF3F>F9F.F@F(F=F>GbF/GfFrGSFkF:FEFbE)FYEzFrEgFeEXFID=E#DuE!DtE.C>E.CLEvCNEqBzEuBtEdBdEUBbEOA,ECA-D-AxDrAyDgAmDRAnDMAuDTApDHA3DGAoDEAmDLAeDHAfDDARC)APCxAGCkALCMADB#AKBrAMA*AaA,ALA)AOA7AKA3APA0AKA1AAAWAhAbAkAgAbAsAmAgAlAtAdAxAjAxApArArAeAhAIGfAIGgAAGjAAGpAOG+AQHOAcHZAZHyAeH+AXIxA2I3A#I!A!I&A-I-A-I.A>JKBHJRBuJKB)I@B>JHCHJ,B#J*BwJ:BuKdBtKoBeK&BP~Australien:JVAiJTAsJbA1JjBTJoBWJ1BQJ/BjJ>B;KJCJKOCdKMCuKTC2KUC&KuC=K2DHK@DVLCDaK>DdLKDsLWEALdEDLgD.LrEDLuD@LzEbL;EuMcFQMbFxMnGKMWHFMLHgL:HtL!H#LyIWLiItLcJLLRJRK5JWKgJqKQJrKWJvKVJ3J=JmJ?JeJ&JlJ7JhJ+JaJ#JVJzJbJ6JdJeJuJDJiI6JiIgJVIRJDIQI7H>ImIFInIFIgH6InH(IXH3H@HuIaHaIcHdIUHmIUHpH@H0H#H1HyHwHkHiH&HOH;HBINHDIVG;IUG!ILG,IKG%H:G0H2GqH0GlHpGoHjGEHTF,HUFsHGE,HMEdHbD;HcDhHwDTH,DIH:CrH,CFH:B;IFB9IIBqIWBCIWAtICAtH9A2H&A!H1A!HMAvG9ApGWADFXAEFTAKFgAQFeAHFGANFMANFUARFRAUFZAaFZAZFNAGE2ATD(AXD#AYEBAmD#BHDfBYDhB(DNB?DOChDCC2C0C(CqC9CXC(CNDCB=DQCaDRCMDXCPDYCJDPB?DSB,DYB;DcB-DuB;DlB.DrB9DoB#DlB6DmByDsBsD2BxDwBpD1BlD9BoD4BdD*BRD*BYD>BXD?BJELBOETBDEhBLEzBdEwBuE8BfE.BiE=BpE>BhFHBpFHBhFMBgFABUFLA?FWA-FUA9FfA1FfAvFlAyFvAlFzArF;ArGDAnGCAaF)AVF8AQF%ANG8AoHCAeG=ApHCAnHGAvHKAvHKAnHRAiHbAtHRA5HPA+HCA-HDBIG,BjHXB9HuB-H7CEH?CJIECUIcCfIrCXI5B(I#BnI7BEI!A9I,A5I%AtI-AlI=AHJHABJOAeJVAi~Indien:AAFYATFUAVFHA4FNA@FEBGFKBRFEBEEmA-ElA(EdA)EIAtD@AuD&A=DgBJDsBtDjB9DGCCC/CQCrCfClCiCYC7CDC3B>C4B2DCBoC@BiC9BdC8BUCxBTCwBLCmBECrA.ClA&CuA4CiA0CkAuCeApCkAfCwAbDPAkDtAcEGAAEOABENAJEYAgEuAsElA2EoA/EzBFE2BdEsBiElBaEaBcEmBxEmB.EyB+E(CGFFCLFHCUFiCgFOCyFCDBF#DmF+DlGgD4G7D0G=D7G@D*HQD?HfD=HkEEH)EKH?EGIHENIfEMIlEAIfD&IkDjIzDeI6DhI4DzI9D6I4D#I,D=JLEAJeD:JsD?KGD;KJD7KGD1J/DxJ:DqKZDmKxDKK(DHLPC&LpC;L#C8L:C*L(C:L(DAL=C;MBDFL-DSMSDUMaDZMbDiMLDwMTD&MED5L%D!L4D+LeEJLgEZLOEzLSE9K?FXKzFRK1FyKuF2KtGDKlGMKfGHKaGNKPFeKEFeJ:F4J)FwJ#FzJ6FiJ&FQKCFMKKFEKOE)KWE&KIE4JiE5JNE0JNEcJIESJDEaI>EaI(ELI%ERI7ERIsEFIuENIiEeI#E1IuE4IgE=I4FJIyFfI4FuI#FxI)GYI8GVI4GbI1GHIzGYIpGVIjGZImGHIdF?IkGHIdGSIBGeH/GoH=G7H+G/H4HEH0HDHzHIHdHQHbHJHSHNHQHTHZHSHCHkG7H)GAIeF>IyF8I6FsI6FhI@FWI:FKJBFCJYFLKCFGJ:FDJ?FMKHE,LBE;LDE;LlE5LoEtL&EvL/E8L?EuL=EbMCETMJEPMcD=MnD9MeDsMJDkL+DhL0DpL(DlL0DQK@C+KkCyJtCkJYCgJDCbJBCPI2B@H2CEHoCDHjB?HqB>HmB>HeCDHfB=HcB.HLCAG8B-GjB;GfB-GfCHGVB*GXB/GNB)GNB*GGB>GDB4GCB7GIBzGSB6GdByGrBRG6A?G2AbGBAeF=AmGBA*F-A@F0AzF%AkF9AQFwAJFiAVFYACFiAAFY~Afrika:C0AfDUALD3AGD=AKENAEEgAHE5AAE)AIE>AGE*APE>AdE!ArE&AyFNA!F1A+F8BCGKBJGZBSGoBLGpA-G!A9HbA:HgBAIFBKIhA@IsBAIvBHI=BDJGBdI>B1I#BpI2BWIzBcJSCaJOCcJRCnJhCzJqDRJ5DbJ,D!KND;KqEZKrEfKgEmKoElK4E0K&E1L5EmL(EfL/EhL+E1L:E1L*E2L)E)LbF3KAG:J(HWJ8HpJ,H2J)H:J/IQKFIZKDI4KIJCJ;JZJqJpJbJ5JHJ.JDJ,JMKbJPKaJOK0I5K.I6LJIzLgISL-H!MTHlMdG;McGoMnGYMhGWMdGSMgGSMYGKMOGRMHGPL>F;LnF2LPFsK0FrKcFGJvFGJQFRI#FgItFjIeFXIDFcH/FNHqFYHmFMHmFGHUE4G,EwG3E2G7ErGtE0GqE0GgE9GiE0GeE4GdE1GVE9F;E5F9EvF9EuF2ElFxEmF2EVF0ETF4EQF0ESF5EHF6D@FyEAFpD;FpD?FnD%FdDzFcD2FaDVFgC3FzCmFuCnFrCKFtB6F5BwF2A,FPA7FAA%E?A8E?A1E8AeEqAiElAcEiAiEfAWEiAKEYAPEXALEWALELAdELAPEMANEDAAD/AND7AVDdAODJASC>AJC&AGC*AIC2AXCbAkCPArB:A3B)A%BzBDBtBWBeBdBUBbBCBjA(B)AvCBAWCKAUCTAeCqAbC0Af|LxIxL!JKL6JSLzJML1JaLuJzLQK9K/K-K1K#KqKaKzKGK6J*KzJpK6JWLFJSLGJMLNJILPJLLTJCLUJFLbJALbI(LnI9LnIxLsItLxIx~Südamerika:EGIkEBI%EUJAESJIEbJPEbJYEGJuDtJ3DcJ0DgJ8DbKDDKKHC*KDC,KWC?KbDHKWDKKeC-KeDAKjC)KsC9K&CrK+CiLBCtLPC6LSC7LYC1LcC7LdCjLtCdL8CYL!CSL5COL9CWL#CJL=CNMECHMECWMPCKMOB,MVB(MlB4MmBuMfB3MhB#MXBsMhBlMeBpMWB6MUBqMTBhMbBcMXBkMTBZMVBTMMBoMKBqMQBtMHBkMCBrMIBeMLBVMGBYMABJL.BOL(BaL;BdL,BYL/BVL,BYL*BOL#BYL8BTL3BaL3BYLuBSLzBTLnBXLmBRLlBPLeBgLhBbLZBULeBOLaBVLYBRLWBVLSBTLMBJLLBKLIBCLLBDLOA@LLBKLDBIK?BVK>BYK-BXLBBSLEBbK>BaLJBbK.BmK.BgK)BqK7BiK1BpKYBuKaBoKTBvKMBeKRBYKHBiJ6BcJeBiJbB4I2B8IjB4IJB9H:B6H#B-HYB-G6B@GdB;F%B6FwBIFTA=FIA,E=A.E+A0ElAkD>ATDxACDlAGDgABDMAXC(AVC6APC*AGC9AGCsAPClAMChASCZASCPAiCJAhCDAnCBAnB.AyB(A6BxA2BsA5BkA2BYA6BUAwA?AyA-A2A/A6A)A4A5A%A*A!A6BAAtA@AiBMAUBTAWBSAZBVARBhARB4AAB!ABB%AGB0ANB5AbByAnB5AzB&ApB7AWCCAOB=AICAAECFAOCWATCaAdC1AbC*AkDIAdDAAbDiAZDUAdDWAkDkAqDmAmDxAuDrA6DmA6DqA9D6A6D>A-ECA>D@BLEDBEEJBFEUBOEUBYEXBREmBVEqBRE%BUE6BiE&B3E6B/FBB:FUBqFYBuFfB;FqCCFrCKFXCdFOCwFECzFOCzFdCpFkC6FzC1FvC)F1C4F&CyF*CmGAClGZCwGbC1GfCxGlC2GjC9GpC#GkC=GrC&GrC,G3C#HCC-HXC,H!DVIHDaIPD1IND:IEELH8ElHvE9HnE8HiF2HbF!HZGCHJGbHIGnG?GrG:G1G6GyG5G2GlG3GZG(GGG.F)HKF7HJF%HNF7HXF6H6FtH,FdISFNIfFhIGFXIAFXILFOIUFEIuE#I,EiI/ELI)EDI3EGIk';
-const CAT={labor:['Im Labor','🔬','#6a3fb5'],natur:['Draußen im Grünen','🌳','#1b7a3d'],reise:['Auf Reisen','🧭','#1f6fd0'],zeit:['Zeitreise','⏳','#8a5a3b'],essen:['In der Küche','🍳','#c2410c'],sport:['Sport & Spiel','⚽','#b3173a'],medien:['Kino, Musik, Bücher','🎬','#3b3f8f'],alltag:['Mensch & Alltag','🧠','#0f766e'],
- eu:['Städte in Europa','🏰','#1f6fd0'],welt:['Länder der Welt','🌍','#1b7a3d'],profi:['Länder für Profis','🥇','#8a5a3b'],
- gesch:['Geschichte','🏛️','#8a5a3b'],erf:['Erfindungen','💡','#1f6fd0'],pop:['Kino, Musik, Sport','🎬','#b3173a']};
+const OUTLINE='Italien:AcBfAkBkA&BaBDBgBSBXBbBJBZA?BwA9BzBAB%BNB>BRB:BYCGBoCNBkCKBXCcA>CfA4CoA6CvA;C>A+DHBCDMBADEA6DHAuDPAsDgAzDiAVD.AdECAOEKAKEwAJE=AAE;AOFMAlGaA2GDA@GVBHGLBZGTBaGSBqGmB9GbB%GgB8GVBuGJB0F-BuF6B7FUB=FPB;FTB*FEB>FACRFWCrFMC8FEC4FCC)FNDjFiD5GQESGwFWHGF&HzGPIcGOIqGSIpGgIYGtIXG3JdHTJ4HoKKH6KlIFKwIfKmI6KTIvKEIOJ4IKJoICJjH.JYH-JRH>I?IcI*I&I/I;JJJBJeJUJiJ5JdJ%JSJ#I:J=I+KiIzKxIjK@ILK@IFK4ISKsIZKIItKAItJ!ImJ2IgJXIJIqIBIkH8IiHjISHjH=HWH4G.H#HAHzG+HrGzHrGcHCF7G@FtG&FdG7E,GOEyGBEmF9EOFwEDFzEFFlD0E@DmE=DmE1DYEXDTD,DED2C!DvCeDaB/DQB6DXBSD*A!D@A9D+A;DwA.DoAxDrATDYAPDHAdC)AaC5AICwAACiAECaAPCbAgCRAlCDAMBxANBqAcBf|IAK0H4LOHuLtHvL5H3L&HzL+H8MEHvMYHvMnHHMeG6L@GhL=F*LrFyLiFmLiFWLZFPLKFXK*FlK3FxK,F)K3GBK4GDK9GgK;GzK+HEK+HYK5HvK6H;KtIEKvIAK0|C3HkC)H/C4IPC8InCyJpCtJrCOJiCHJ8CBJ&B%J%BwJlBvJLByI)B5I)B5I4BvIxB0IMBgH6BiHhBsHnB7HnB>HdCaHAC2HXCxHfC3Hk~Deutschland:D!MHDhL*DJL,DFL#C=L%C#L2CxL&C1L,C!L+C!L:C0L?ChL=CKMCB8L=B5L)B&LECDKVCcJ*CbJ5B%JtBzJiBRJnBOJeBFJaA.JgA4JCAoI:A0IdAhITAXIGAUH,AaH0ApHpAoHXAaHOAfHEALG%AQGsAAGbAWGMASGCAcF6AcFvAHFGAZE=ApFEA/E.A?E#A-EyBMEhBREKBLECA/EAA*D-A/D5BPD6BdDOBeC0BSCoBXCRBfCECRB@CeCSCZCcCkCfCsCKC5CWC5CmC8B)C)B3DKB8DkB5D)CLEDCRD,CLDsB5DRBwDLBmDLBEDAA>C+BAC,A(DOA5DPAwC.APC-AADLABDnAND+AGD@AKEMAQEWAeEXAqEKA4EhA2EmA&EyA9FBA>FYA+FcBCFYBPFHBcFLBlFgBlF4BuGJBTGjBQG/A5HeA&HoBBH&BUIHBSITB6IgB+IzB:I%C9I8C=IpDSIpDZI.D4JBD-I;ENJGEcJMEyI@FCJLFdJKFrJZFzJiF?JNG3JBGyI;GgI4GbIzGfI8GtH/G,H%HEH7HBHvHHHrHQHdHSHXHdHIHaG,HfGwH7GoHtGhHrGrH,G)IQG5IlHBI@HMJKHVJKHzJpH9J5H/J7IPKEIMKbIHKhIDKkH*KcH7K5HTK?HILLHYLnHTL9HeL%HgL,HdMNHMMEHJL.HCL*G&L.GrL9GpL:GCL@FwMUFbMYFWMXFNMHE5MDEzMcEkMnElMcEaMYESMJEAMAD.MHD!MH~Frankreich:MiKkMnLVMNMUL)L@L.L*L8L!L!LtL2LtL7LhLyLQL5LJLyLCL8K!MKKsMWKuMZKPMgKTMiKk|K%EhKtEyKjEyKeEsKSEwKOE2KVE9J>FLJ#FSJ7FmJqF1JkF*JmGGJdGMJfGUJtGPJyGJJvGBJ9F-KFF/KFGSKWGqKHG1KGG8KfHPKaHfKKHpJ;HrKCH#KUH.KXIEKKIYKMIkKSIwKfI4KvI#K&I7K*I*K2JKK3JTKhJeJ&KAJnKJJSKHJIJ@I+J:I#J!IuJ8ItJ0IVJ7H)JxH3JlHtJoHAJ>G&KZG*K6G=K:G2K.GmK?GlLDGGK;F-LBFzK)FzK5FlK1FgK6FaKwE(KhE7KhE4KwEJKwD-KiDzKlDnKXDKKPDBKHC/KNC+KKC:J/CyJ%CvJ4C6J1C+JoDFITDRIGDMH@DFIJDRHBDjHRDsHuD2H3DvHuDpHQDfHBDJG#DIG5DUG8DMGDC;F@CvF!CaFbCfFJCTE>CZE)CzE-CiE!CIE&B>E!B=E3CDEuB:EoB7EpB9EhB6EeBmEfBgEXBMEWA8EJAfEKAXD=AGD*AeD3ANDrAkDqAaDjADDkADDSAQDKAxDBA/DBBKC,BbC*BrC/B%DSCCDHCbDHCgDOCnDCCtDJC=DHC#C-C!CfCuCCCrB#DEB#DGCCDNCMEBCWEpCGEVCAEZB9E3BtFTBfFeBWFrBFFtAcF(ALGcAAGhAWGtAjGyAnG+AgHBA5HXA#HeBAHwA>H#BGH%BjIJBjIZBRIfBRIaBjIgB0I9B#I=CAJQB>JgCHJwCCJ*CMKCCjKNCfKXCoK0CkK#CtLUC2LUC#K@DIK%D5K6EZK%Eh~Spanien:HhAlHkAuH#A3H6A.H!A=H.A+ICA>IjBGIxBUI.BSJMBgJgBcJ(BgJ-BQKrBgKzB6K-BzLJB7LOB(LfB7L)B*L*B!MGB4MgB7MnB/McB>MiCdMPCvLoC@LWDRKSDpJ/D&KHD=J#EHJTE+I,FpI@GIJNGaJcGhJgGoI2HGIfH!IeH*ImH>IeICH,IEHtIWHHJGHBJJG.JBG8JAGiJMGFJHF!JNFfJIE*JMErJiEXJiEEJqD+J.D!J,D9J@DwKDDPJ)DAJqC=JYC)JUC&JKDBI-C.I.C(JAC6I)CbIqCdIhCUIqB(IsB6ICB#H)CDHmCQHiCWHTCKHUB-G-B=GsCOGYCSGJCEGBB-FuB3FaCJFYCUFMCaE+CPE1ChEjCfD,CYDuC;DADAC+C/C8C2C5C1CkCwCdCGCZCBCiB(CpBZCjBGCrBBCiBHCTA>CJAfCfAcCMArB;AiB:AoB9AiB2AiBlAQBqAZBUAPBTAABCAFA9AdAtA4AtA@AiA?ATBqAAB6ADB>ASCNAWDLASDeAME3AkFwAaGNApGbAgG+AtHRAsHhAl~Großbritannien:EyKOEIKpD+KmDvKRDYKUDiKJDOKAC@KAC7KNCpKACjJ%CoJ4DZJSDpI)DiI8DhIYDQIaC:IlC>IbDWH>D1H7D?H3EFH2EVH%EQHwEXHtEhH7EsH6EhH2EXHjEgHJEZHFEaG+EiG#EmGrEkGmEQGsD+GED)F/D=FxEJFhEZFcD,FdDrFwDfFwDXFoDFFzC&FoC6F6CyFyCpFYCxFYC:EtC-EhC8EWC9EBC&D:DAD:C#D9C(DwC5D%CuD*ClEAClD7CvDsCZD)CbEHCPE5CLE%CDE%CAE5CGEeCSEKCKEICLD9CaDHCoC7CIDFB:DCB)C)B4C&CDCwB:CqCMCTCOCEB>B9CNBwCGBtCCBiCLBJCqBJCYA)CeAwC0AtCuAfCzAKC&AJC.AQDHAJDLAQDxAIEKAAEYAEEUAcENAmDoBADmBMDxBQDjBhDfBsEABdEZBhFKBeFYBoFeB2FNCBE>CvE3DCEGDZEjDVEzDeExDlErDrEdDsEDD%D2D4D(D&EYD.EmD%E2D%FFD?FmElF)F5GZGAG%GtG4G4G?HYG0HJGZHKGyHOG?HoHIH3HOH=G/IZHJIkHQIiHcISH=IXIWIrIcI#IRJkIFJzH/J1H=J*H%J;H2J.HpKBHyKGHyKUHSKgHZKeHkKpHyKsIFKsIEK&H8LAH3LOHqLNHKLgG4LbGRLhF2LSF8LbFvLjFNLmFRLxFML0E-LwE(L0EqLoEbLnEALwD9MOD2MPDbL=C-MIC0MXCsMlClMnCXMdCKMkCIMaCOMTCdMNC7L8DALgDELIDULDDbK%DyK7ESK!E(KAEyKO|ByGwBVG0BVGnBLGiA>GLA%GYA)GfA1GsAUGhAAGGAaF,AQF5AoFxA0FTA!FMA,FRBBFBBhE;B4E>CEFsCEFzB/F7B/F%CNF!CVGACUGHCHF;CIGOCPGPCLGbB>GfB%G0ByGw~Österreich:AAERAND7AADwARDvAeDlA)D5A;D=BJD@BGEPBXEIBfD?BoDqCRDwCfD.CnD/C/D)DFD3DvDkEdDdEgDKE*DaFODTFZDZFfDsF6D4F#DWF8DNFqDJFyC.FyC4FYCUFfCEF(B9GZBsGnBBG%BNG,BJG?BAHCAuHZA8HhA?H:BDIKA/IlA?InA%IyAxI2AsI*AtI=AAJGABJTALJmAFKJAbKZAbK4AwLRAzLfAnLoAoMEA6MNBAMCBoMfCbMnCiMfCqMXC(McDML-DSLuDDLYDSL0DfL5DtLyD!LbD.LdEQLXEaLaEpLhEuLcE*LME+K1FUKtFcKrF0KRFuKAFwJ3F!JaF7I#F(IuGHISGaHFGFF>F/E)F1E3FvEZFCEVE.EfE6EbE1D3E.DXE,C&E:CzFCCgFhCLFhB/FTBtFSBlE=BcE.BAFSAuFCAqE*AIE7ALExAAER~USA (ohne Alaska):K&BPLpBPLsBJL0BJMAApMFAvMQAsMZAyMZA@MfBCMfBJMnBTMUBcMOBaMMBfMHBdMIBYMCBkL!BsL1B!L4B)LxB/L7CGL)CEL&B@L*CHL4CKL3CGLvCLLrCFLoCOLQCQK?CbK?CRK/CgK?CjK=CwK%C&KzC3K7CsKyC0K8C?KsDaKxDIKtC@KmC?KrC:KlC.KtC2KhC8KkC@KfC;KlDFKWC?KZC*KVC:KVDAKmDJKjDOKYDEKnDUKjDXKeDSKkDdKVDWKjDfKrDfKzD3KsDkKuDwKoDtKhDyKeDuKeD0KqDzKqD5KvD2KoD&KZD9KiD)KeD/KYD+KaD.KjD=KTD?KKEPKJEKKIEQJ:EUJ3ErJrEvJsEzJoEwJqE1JjE8JbFCJ1GLJvGrJjGvJmGsJWGZJWGNJTGQJTGHJOGJJHF=JMF*JFF*JIFtI,FXI7FUIqFcIlFPIiFRIWFMIZFKIJFOINFJH;FQH@FPH;FGH/FNH8FMHwFSHlFNHkFUHtFRHvFXHzFUH0FZHuFdH6FmH0FrHmFfHlFpHiFkHcFoHSFlHTFfHIFZHCFfG3FbG2FWG1FcGmFjGqFfGiFcGkFjGdFsGNF2GRFzGGFxGKF3F>F9F.F@F(F=F>GbF/GfFrGSFkF:FEFbE)FYEzFrEgFeEXFID=E#DuE!DtE.C>E.CLEvCNEqBzEuBtEdBdEUBbEOA,ECA-D-AxDrAyDgAmDRAnDMAuDTApDHA3DGAoDEAmDLAeDHAfDDARC)APCxAGCkALCMADB#AKBrAMA*AaA,ALA)AOA7AKA3APA0AKA1AAAWAhAbAkAgAbAsAmAgAlAtAdAxAjAxApArArAeAhAIGfAIGgAAGjAAGpAOG+AQHOAcHZAZHyAeH+AXIxA2I3A#I!A!I&A-I-A-I.A>JKBHJRBuJKB)I@B>JHCHJ,B#J*BwJ:BuKdBtKoBeK&BP~Australien:JVAiJTAsJbA1JjBTJoBWJ1BQJ/BjJ>B;KJCJKOCdKMCuKTC2KUC&KuC=K2DHK@DVLCDaK>DdLKDsLWEALdEDLgD.LrEDLuD@LzEbL;EuMcFQMbFxMnGKMWHFMLHgL:HtL!H#LyIWLiItLcJLLRJRK5JWKgJqKQJrKWJvKVJ3J=JmJ?JeJ&JlJ7JhJ+JaJ#JVJzJbJ6JdJeJuJDJiI6JiIgJVIRJDIQI7H>ImIFInIFIgH6InH(IXH3H@HuIaHaIcHdIUHmIUHpH@H0H#H1HyHwHkHiH&HOH;HBINHDIVG;IUG!ILG,IKG%H:G0H2GqH0GlHpGoHjGEHTF,HUFsHGE,HMEdHbD;HcDhHwDTH,DIH:CrH,CFH:B;IFB9IIBqIWBCIWAtICAtH9A2H&A!H1A!HMAvG9ApGWADFXAEFTAKFgAQFeAHFGANFMANFUARFRAUFZAaFZAZFNAGE2ATD(AXD#AYEBAmD#BHDfBYDhB(DNB?DOChDCC2C0C(CqC9CXC(CNDCB=DQCaDRCMDXCPDYCJDPB?DSB,DYB;DcB-DuB;DlB.DrB9DoB#DlB6DmByDsBsD2BxDwBpD1BlD9BoD4BdD*BRD*BYD>BXD?BJELBOETBDEhBLEzBdEwBuE8BfE.BiE=BpE>BhFHBpFHBhFMBgFABUFLA?FWA-FUA9FfA1FfAvFlAyFvAlFzArF;ArGDAnGCAaF)AVF8AQF%ANG8AoHCAeG=ApHCAnHGAvHKAvHKAnHRAiHbAtHRA5HPA+HCA-HDBIG,BjHXB9HuB-H7CEH?CJIECUIcCfIrCXI5B(I#BnI7BEI!A9I,A5I%AtI-AlI=AHJHABJOAeJVAi~Indien:AAFYATFUAVFHA4FNA@FEBGFKBRFEBEEmA-ElA(EdA)EIAtD@AuD&A=DgBJDsBtDjB9DGCCC/CQCrCfClCiCYC7CDC3B>C4B2DCBoC@BiC9BdC8BUCxBTCwBLCmBECrA.ClA&CuA4CiA0CkAuCeApCkAfCwAbDPAkDtAcEGAAEOABENAJEYAgEuAsElA2EoA/EzBFE2BdEsBiElBaEaBcEmBxEmB.EyB+E(CGFFCLFHCUFiCgFOCyFCDBF#DmF+DlGgD4G7D0G=D7G@D*HQD?HfD=HkEEH)EKH?EGIHENIfEMIlEAIfD&IkDjIzDeI6DhI4DzI9D6I4D#I,D=JLEAJeD:JsD?KGD;KJD7KGD1J/DxJ:DqKZDmKxDKK(DHLPC&LpC;L#C8L:C*L(C:L(DAL=C;MBDFL-DSMSDUMaDZMbDiMLDwMTD&MED5L%D!L4D+LeEJLgEZLOEzLSE9K?FXKzFRK1FyKuF2KtGDKlGMKfGHKaGNKPFeKEFeJ:F4J)FwJ#FzJ6FiJ&FQKCFMKKFEKOE)KWE&KIE4JiE5JNE0JNEcJIESJDEaI>EaI(ELI%ERI7ERIsEFIuENIiEeI#E1IuE4IgE=I4FJIyFfI4FuI#FxI)GYI8GVI4GbI1GHIzGYIpGVIjGZImGHIdF?IkGHIdGSIBGeH/GoH=G7H+G/H4HEH0HDHzHIHdHQHbHJHSHNHQHTHZHSHCHkG7H)GAIeF>IyF8I6FsI6FhI@FWI:FKJBFCJYFLKCFGJ:FDJ?FMKHE,LBE;LDE;LlE5LoEtL&EvL/E8L?EuL=EbMCETMJEPMcD=MnD9MeDsMJDkL+DhL0DpL(DlL0DQK@C+KkCyJtCkJYCgJDCbJBCPI2B@H2CEHoCDHjB?HqB>HmB>HeCDHfB=HcB.HLCAG8B-GjB;GfB-GfCHGVB*GXB/GNB)GNB*GGB>GDB4GCB7GIBzGSB6GdByGrBRG6A?G2AbGBAeF=AmGBA*F-A@F0AzF%AkF9AQFwAJFiAVFYACFiAAFY~Afrika:C0AfDUALD3AGD=AKENAEEgAHE5AAE)AIE>AGE*APE>AdE!ArE&AyFNA!F1A+F8BCGKBJGZBSGoBLGpA-G!A9HbA:HgBAIFBKIhA@IsBAIvBHI=BDJGBdI>B1I#BpI2BWIzBcJSCaJOCcJRCnJhCzJqDRJ5DbJ,D!KND;KqEZKrEfKgEmKoElK4E0K&E1L5EmL(EfL/EhL+E1L:E1L*E2L)E)LbF3KAG:J(HWJ8HpJ,H2J)H:J/IQKFIZKDI4KIJCJ;JZJqJpJbJ5JHJ.JDJ,JMKbJPKaJOK0I5K.I6LJIzLgISL-H!MTHlMdG;McGoMnGYMhGWMdGSMgGSMYGKMOGRMHGPL>F;LnF2LPFsK0FrKcFGJvFGJQFRI#FgItFjIeFXIDFcH/FNHqFYHmFMHmFGHUE4G,EwG3E2G7ErGtE0GqE0GgE9GiE0GeE4GdE1GVE9F;E5F9EvF9EuF2ElFxEmF2EVF0ETF4EQF0ESF5EHF6D@FyEAFpD;FpD?FnD%FdDzFcD2FaDVFgC3FzCmFuCnFrCKFtB6F5BwF2A,FPA7FAA%E?A8E?A1E8AeEqAiElAcEiAiEfAWEiAKEYAPEXALEWALELAdELAPEMANEDAAD/AND7AVDdAODJASC>AJC&AGC*AIC2AXCbAkCPArB:A3B)A%BzBDBtBWBeBdBUBbBCBjA(B)AvCBAWCKAUCTAeCqAbC0Af|LxIxL!JKL6JSLzJML1JaLuJzLQK9K/K-K1K#KqKaKzKGK6J*KzJpK6JWLFJSLGJMLNJILPJLLTJCLUJFLbJALbI(LnI9LnIxLsItLxIx~Südamerika:EGIkEBI%EUJAESJIEbJPEbJYEGJuDtJ3DcJ0DgJ8DbKDDKKHC*KDC,KWC?KbDHKWDKKeC-KeDAKjC)KsC9K&CrK+CiLBCtLPC6LSC7LYC1LcC7LdCjLtCdL8CYL!CSL5COL9CWL#CJL=CNMECHMECWMPCKMOB,MVB(MlB4MmBuMfB3MhB#MXBsMhBlMeBpMWB6MUBqMTBhMbBcMXBkMTBZMVBTMMBoMKBqMQBtMHBkMCBrMIBeMLBVMGBYMABJL.BOL(BaL;BdL,BYL/BVL,BYL*BOL#BYL8BTL3BaL3BYLuBSLzBTLnBXLmBRLlBPLeBgLhBbLZBULeBOLaBVLYBRLWBVLSBTLMBJLLBKLIBCLLBDLOA@LLBKLDBIK?BVK>BYK-BXLBBSLEBbK>BaLJBbK.BmK.BgK)BqK7BiK1BpKYBuKaBoKTBvKMBeKRBYKHBiJ6BcJeBiJbB4I2B8IjB4IJB9H:B6H#B-HYB-G6B@GdB;F%B6FwBIFTA=FIA,E=A.E+A0ElAkD>ATDxACDlAGDgABDMAXC(AVC6APC*AGC9AGCsAPClAMChASCZASCPAiCJAhCDAnCBAnB.AyB(A6BxA2BsA5BkA2BYA6BUAwA?AyA-A2A/A6A)A4A5A%A*A!A6BAAtA@AiBMAUBTAWBSAZBVARBhARB4AAB!ABB%AGB0ANB5AbByAnB5AzB&ApB7AWCCAOB=AICAAECFAOCWATCaAdC1AbC*AkDIAdDAAbDiAZDUAdDWAkDkAqDmAmDxAuDrA6DmA6DqA9D6A6D>A-ECA>D@BLEDBEEJBFEUBOEUBYEXBREmBVEqBRE%BUE6BiE&B3E6B/FBB:FUBqFYBuFfB;FqCCFrCKFXCdFOCwFECzFOCzFdCpFkC6FzC1FvC)F1C4F&CyF*CmGAClGZCwGbC1GfCxGlC2GjC9GpC#GkC=GrC&GrC,G3C#HCC-HXC,H!DVIHDaIPD1IND:IEELH8ElHvE9HnE8HiF2HbF!HZGCHJGbHIGnG?GrG:G1G6GyG5G2GlG3GZG(GGG.F)HKF7HJF%HNF7HXF6H6FtH,FdISFNIfFhIGFXIAFXILFOIUFEIuE#I,EiI/ELI)EDI3EGIk~Schweiz:J-BCKOBVKLBtJ#CkJ#C.KNC:K#DKK,DhLQDyLvD8L5D5MPDRMeDYMnDtMaEpMjE4MhE@MSFAL?E:L9E4LkE!LaFULqF8LyGPLuGULbGULEF8K.F6KyF&KRGBJ.F?J!F%JyFVJWFQJNFXJKGFIjHNItH6IoH*IZH/INH!IJHsH&HTH=G?H:G.HjG!G:GSG+GGG+FlG(FhG3FhGYF)F/GKF,GOGAGlF@GtFzHNFTHjFFHrEeHZD!HuDSH5C:HqC7HMCTGsCcGICVF=CUFtCQFqB3FjBWFmA@FyA7F+A4F:A)GPAzGjAaGyAAGxAAGcAcGHAiF3AUFmAqE7BSEMBcDdB;DDC7CFC+B!C0B3CvBsC!BZDBBNDUBNDiBfD&BfEDBYETA:EuA7E&A)FjA+F/A&GQA3G*A8HQAxHPAmG.AoG%AlG!AcG+AOHFADHUAAHdADH2AYH+ATH>AXIIAnI;AiJ-BC~Portugal:BZAmB2AQCWAACeABCqATCdAvCnA#C:AxDcAwD4A6D.A7EVAvEXAjEeAeEwAkFdAmFnAzFpBLF=BQGJBgGLBmF@B1FmCCE#C8E>DZFADxE:EKFBEdEyE3EvE#E*FME4F3EvF.EiF?D0GCD&GaECGoEGG&EaHYEuHeE1HoEtH+EKIaEBI=ElJyE7JxExJ>EZKED(K6D5LGD-MFD6MHDHMnC-MnCqMZB0MQBfMZBPMZBCMlA.MiBULkBXK5BTKeBKKNBWJyBUJbBKI?BqJDBWI&AoI?AqI9AjImA6IeA+IUA=IJA.H,BCHzBXHjA@HwA0IVASIdABIXAAIKAKHdATHCAQG&AjGwAyGZBRE/BJE9BLEuBaD6BnDdBrCsBfCGBUBOBdBGBPBEBJA.BKA7BZAm~Polen:L+G7L=G@L;HNMPHrMbH/MmIEMnIIMaISMmItMmI7MaI@MAJELxJlLMKCK1K8K!LUK7LoK/L3K+L&J,LiJ5LMJgLBI4LAIwLNIjLRIKLEH%LGHsLRHiLnHULgHDLjHFLIG-LCG0KzGhK&GXLDGFLEGCK)F-K&F+KwFvKZFsKFFXJ>FSKAE,J8E3J,EeJvEaJoEpJcEmJQEJJYD#JEDjI=DvJbDLJxC9JGCwI>C&I!C+I0C%ItC4InCcIuCWIlCAIZBrIOBhH,BHH9BFICA*IGBJHWA?G*A8G6A9GpAvGIA!FvA6FrA3FUArFCAxE3AnEkAAD?ABD+AYDpAcDXANCUAtCjArCFAJB>AHB+AIB%AaB*BkBhCuBJDDAuDkAnD:ARE0ADFUAAF%AZF*AhFgAPFvA1F3A(GGA@GxA/G*A9KFA?K!A@K-A.LGA=LNBHLtBXL5BrL4B#L+CpMIDOMUD:MTEaLxE5LaFOL*FsL:F2L-GML#GcL!GrL+G7~Griechenland:E/FJFGFeFuFxF;F2GDF,GCGBGMGlGWGtGwGzGvG(GmG:GFG0GCGnF&GMFgGKFUGEFQF*EqFZEcFVELFZEKFWE3E?E9E?E/FJ|JSEiJQErJlE)JmE?JaE.JhFDJPFGI+E@I#E-I@E6JCE2I-E2I7E+IoE!IgE1IoEoI8EmI+EiI,EcJKEaJSEi|LXK1LLK4LIKxLNKgLIKRLeJ.L)J7L)J*LwKYLzKhLlKkLXK1|FrLfF!LgF-LWF@LWGDLfF/LlGKLpGQL4G#LvHQLxHbL6H,L&ITL6IVMIIaMLI1L?I,L?JDL%JHL#I@MXI,MbIfMaG.MnG(MlG!MQGiMGFvL/FNL.FILwFLLfFPLaFWLiFeLNFlLcFrLf|JHAEJlAVJqAyJoA5JJA:JLBeI#B(I3B+IiB0HsBnHbBeG-ByGjBlF,B,FhB(FfB>FuCQFpCZFtCjF%CkGFCwGUC:F?C3FyCrFoCqFdCwFcC2F4C@F8DMF2DVFpDNFWC#E:C5E,C#E@DFFXDWFSDbE-DRE#DDE9C%ENClEICYEQCJD!CXD%CqD4C?D6DLEGDtEXEAE0EeE#E5ErE*EnE#EsEtEYEiEQEmEHEtEME6EVE?EhE>EDFRD4FWEcFpEpFzE2F0E*F.FLF>FYGSF4GdF#GxF(HgF5HlFMG*FDG%E/G-EvG;EdHHEqHTEwHtE-HzFBH-EsIHElICEkH-ESH8D@HyD:H5D?H?EgI>EeJcEsJ5EXJtEAJHD/JGD8JIDuJnDvJ5DhJvDhJUC@I0C&I5C#I.C6JOCoI=CWIsCWIbCjILChH@CVH5B/HmB*HWBzHLB0HBB,G&CCGpCfGsCyGVC&GWEQG;ENG!EnG7EuGyEkGpEGGjDnGFDbGRC(GJCJGWB/F?B,GPB4GTBwGNBiF1BVFjBJFfBIFVBJFNBXFLBwFSB1FOBxE?BKFBA2EtAjEjAWEDAAD6APD(AdD#AjDuAsDtAkDTAvDJA=C@BNCeBdCXBmCFBeB!BfBzB.BxCCBrCVBwCtBkC+BKDLBGDvBMD:BDEAA9ErA!E1A1FSA0F9AqF)AgGoAcGxAsG+A5G?AzHOA4HsA:IaA9IpA#I(A1I*AtI8AGI/AAJHAE~Türkei:KXAnKoAtKtApK:AtLBAjLLAkLhA9LtA%L4BAL9BOL1BeL6B3L.B!MRB#MnCHMbB@MUCGMQCXL>CaMKC#MLDOMTDRMHDuMbD8MaD@MmEJMkETMcEQMKEeMBEIL6ENLKEDK/EUK*EVK8EIKXEWJ8EWJYEoI+EyIlExIUEmIGEjHuE1HbE0HUEtHFEqG@E(HEFBG,FFG*FRG6FcGsFXGwFRGoE=G8E0G7EqG1EjGSE6F9EpFHFEEnFOERFED?E8DrEqDVEnDFEmDCEqC;E?C#E=CiFGCJE;B=EwB*EzBpEpBaE1BdEtBGEzA;EwBZEoBlEaA&EeA)EUBAERA@ELA#ECA3D#A#D7A%DpANDVAUDPASDCAVC=AdDCAiDRAlDLAsDOA7DJAuDHAnC-A0C7ApC2ArCsAiCgAuCOAECUADCQAIB%AlBkA(BgA>BpBKBpBQBlBKBeBSBcBYBeBWBmB?BkCABiB(BbB;BUCrBNCRBICEA@CAA:CFA8DlA)DwA1ENAZE-AFF#AJF>ACGFAFGDAOGNAZGaAfG1AcG7AuG-A4HLAyHbA!IRBAI.A*JMA=JlA>KAA5KXAn|BZAJBYAQBjAlCBA7B;A:B(A>BiA+BUA;A?A>A&BQAnBdAJB6ALBqAoBUAEBVAABNAQA?AQA6AfAvAdAiAPAYAZASAdAKA%AABAAMBZAJ~Norwegen:GkB>GTB?GbCLGOCjGXCoGPCxFoCiFjCkFkC9FbC@FIC*E,DEE#DZEwDoE7D9E5D*EZEgEbEuENE4D=E7D@FFD:FrDvGSD9GbD9G3D5G9DgG4DTG!C@HNC/HkDAH6C>IKDDIhC?I=DWJYDQJvDDJzDMKNDJKoC-K6C!K@C(LWC9LyC4LzC0LkCjLeCcLOCbK(CaK@CULECVLXCNLsCCLvB/LkB=LuB&L3B&L%BbMeBEMnA+MnA&MdA8MjA3MhA5MVAmMMAaMBAUL&AXLrAnL2AwLsAnLwAgLlAiLVAxLBAPLfAJLgAHLbANK;ATK,AcK:ArK!AeK#AbK6AoKeA1KRA1KkA7KQA+KJApKVAgKqAIK;AKKpAaKmAMKgAHKOAYJ;ALKEAHJ@ADJwA9JoA,J3A,JsBJJjBCJiBAJcBDJSA:JnA5JkA4JdAwJpAOJrAHJlADJSAOJOABI>ABI%ASI#AkI-A8I&AoI(AMI8AGI1AIIrAPIrAVIfAhIXAnIcA3IYA7ITAoIYAvIIA)IHBFINBLIKBGIEBZH@A8IAA)H%BHHzBZH0BqH,BbHuBeHlBqHgBhHUBoHNBxHJB7HNB7HXB&HPB>HLCIHdCNHYCgHXCfHLC0G>CuG,C3G!CyG6CrG#ClG*CqG:CmHACJHTCFHTCAHFB:HHB;G?CaGeC5GFC6GACyGEC4F)C?F0DDF7DKF6DXFoDHF0C>FsC>FmDPE>DbE.DTE9DwE3D8EuDeE0DhEUDuEID5EIDvEAD,D9EZD5EVD1D/D0EKDdEZDlEfDuEiDhEUDbEVDOEHDWEFDLEQC?EgDAEWC-EsC7E3DFE1C=E5C+EzC0E5CvE;CxFPCsFLCnE#CpE#CfFBCXFUB.FhB*FgB3FmBsFzB3F8B2FyBqF!BlF+BXGGBUGEBwGOBRGaBIGbBhGRB2GgBmGoBoGhBbGkBKG2BMG5BDG#BCHABQG;A?G8A(HIA8HMA#HYA3HgA8HkA=HuBFHvA%H*AuIBAeH=AUIMAGIcATIiAOItAVIdApIUA)IVA;IhA&I+AOI:AMI>ASI-AgI.A0JFAsJLAbJXAWJNALJZAAJzAJJxAUJjAgJvAgJtA%J6AZJ(ARJ:ASKPAiKaAeKfAqKrArK2A1K3A!KhA:J%A.J&A=KLBFKMBUKRBYKbBZKgBOKmBZKoBTK0BUK0BnKdBgKbBvKEB5J>B:J,B?J(B(KCBsJ=BdJ0BRJeA@JKBLI,BKI3BbItB6IsCBIcCOISCfH)CPHtCbHPCVG*B7GzB%GzB>GkB>|EkChEuCYExCME3CJE8CPE9CcErCuEaC0EVCwENC3D,C#D)C5D?CuEPCrEZCdEeCKEaCGEbB>EpB7EwB7EmB?EqCUEkCh~Schweden:AIJKALJTARJSAWI-ASIxAbIdAuIMAxH)AnHaA1HWA7HBAiG2AnGNAhF,AkFoAdFTAkFFAjE>A4EvA,EqBQEuBTEpBUEOBFEFBhDgBnC>BkC0B0CxB*CnB(CaCTB&CUB5CJBmCZBXCgBDCyA*C,A?C@A9C@AlDEAjD8AyD,ApD8AkD,AaD/AOD&ABEDAAExAmE@AxFZA@FVBFFTBjFcBmFZB7FlCCFbCaFbCrFrC=FbC:FHDBE;C-E*C>E#C.E6DLEvDQEtDYEjDZEkDjEdDfEjDtEUD*EdEIEfEUEQEjEHE5D6E=D0FHDsFDDsFKDnFGDdFXDVFWDXFZDOFbDEFpDKFpDJFwC@F4C+FyC,F&C;F,C9GAC1F=C0GAC9GQC0GrC3G4CuG2CsG%CwHwC6H0C!H8C.H4DMIBDLIIDUIODbIgDNIzC.I(C?I+DMI%DOI+DHI-DDJECnJmCMJnCgJrClJxCbJ2CfJ,CYKTCbKqCVK7CXK/CDL7BpL9BrL+BkL*BYMEBdMaBXMjBLMhA:MnA7MiA!MKAtLyA4L0AzLnA6LmA7LaArLFAZKdAUKaATKHAKJ>AKJ8ADJ6AAJNACJHAIJK~Finnland:B(FPB7E,BvEzBvEdB7D>BtDuBwDRBlDOBnC1BtCuBfCdBaCcBMCFA5B,AMBhALBaAABUASBUASBDAbA>AoA>A:BzBfB6BvB0B1BrB7BrCSB#CfBpCtBjC0BZC0A=C#AoDEAPDdAPDwACD8AAECAYEgAmEoA6EUBGEYBWECBhERBnEEB:ENCXEoCjE(C.E&DFEkDxEdD+E#E)E-FRE-FbE3FhE8FmEzF+E7F:E8F@EzGNE3GdE.GoE)G5E.G;FIHMFIHdE=HyE)H4E+H9FkIcFzI8FkJTEkK3DzL0DqL4DgLwDEL9DGLoC?L8C-L9C8L3C%L*C0L;CwL+CEMKB?MTBlMWBaMkBRMmBaMTBNMABKMOA=MSBBL%AzL0AxLrApLxAiLrAeLHAnKkAkKeApKaAaJ)AeJnAWJaAUJFAjItArItAmIdA1IcA,ISA)IGA-IFA,IAA/IBA@H&BIH!BrHbCCGhCSGZChGbCjFvCHFcCFFKB=FSB(FP~Dänemark (Festland):H:GTH,G0HmG,HbHDHXHVHgHiHvHpHzH)HmIAHFIMHAJbG1JmGkJCGXIMF*IFFzIIFiH4FlHVFdHDFbG(FUG7FLG3FHGkF4GcF=F;F?F7GTF3GdF*GcGhGvGqG9GIG#F-G2F1HYFOHnFNH;FcH@FkH)F&H:GT|C-JZC1JRCOJeCBJdB.JUBgJHA?JFA:IwA&IaA?IUA-HhACG)AMFxAAFJAGDxAXDuA!D9A?D?BIDsBdDQB3DBB/DZCBCaB9CRBsCYBNDTA+DWAyDiAVDLAYC(AsCgA-CABSCABzB+CIB-CbB%CsBxDWAoD%AfEXAAEjAAENAfELAsEYA:EWBuD,CdD*DuERD-E*D-FAELE,ExE3E!EkE/EYE/EJE2EBE8D/E,D2F@DzGCDeF=DOGFDfGZDNGnCyHOC9H.C5IIClIeCeIyCvIyC#I8C,I*C(I@C-JZ|EnG%E%H6E7H-E#IIE7IaElIvELIvDaISDXIIDIHxDIHID+G%EIG>EUG>EnG%|F9JIGHJYGYJXGjJdGnJ!GbJ+GOJ)F;J;FPJmFSI;FvI.F9JI|MgI3MbI7MDIzL2IiL7H@L(H%MmIXMnImMgI3~Niederlande:HrMnG)MkG3MeGqMFGsL=G*LtG*LfHDK;HFK8G?KxGjKhGFKAFvKKFZKDE@J6E,JTE#JMEsJjEWJlEBJED1JeDqJeDXJKC=JcDBJyC/J2C6J0B+JWBcJjA?JTA2JSAXI(AiI0AtIwBJItBqI1CVJRCzJMCrI@CHI!B+ItCeIoCTIRB4HuCIG6CkGiDTFUDlEzD#C;EECaEfCmE,CTF6BwF?BEGSA%HQAYH6ANJ-AAKZArK?A7K=CEKsDSKoD1KkD8J3D8JtD/JxECJqESJsEeJ3ErJ:EzKZEzKpE:KlFkKcF7JxGZJwGqJ)G#J)G)J1HIJDHeI9HcIuHpIgHeICHTHuHlHhHwHhH#H&IeH&IsIJJFIJJTICJ3H!KXH#KoH=KuH:K0HeLLHPLJHMLPHVLhHuLtH4L!HrMn|CoJrCcJ/B?KPBuKdBeKcBNKMA=KEA1KAAcKRATKPAHJ@AAJuARJpA3JmBEJyBqJ3B-JnCOJ1CoJr~Belgien:FqArF#A1GBA3GJAyGEAaGiAGG5AcG+AcHVAAHjAQHmAgHsAkH,AiIMAJIUAQIeA7I8BHJFBOJwBEKCBnK0B6K7B+K5CGKoCtKoC9KNDPKLDZKZD1KnD7LWD#MGEuL*E(L?FGMVFLMhFZMnGAL,GjL3HBLwG)LTG9K,HQKmIDKhIwKxI*K/JjK5J/KyJ@KdJ@J4KKI>JWIlJEIGI9HyI5HrIFHdH)HwG:HlG)HZG/HIHLG;HxGuH(GAH.FeH(FXH!FUHyFgHcFiHLFTG-FdGdE;F?EJF*D@F,D#GFD5F>DvFXDmFPDHFGCuFCCjE.CZETCLD,B.DzBxD4BXD/BCD@AlDmATDMAOC>AUC7ADCUAACBBhBMCWA5C3AuC!BCC=BUDGBWDjBED9BIEBBREUBiEmBkE;BTFdA;FqAr~Irland:GFA,F9BGFyBtFiB/FGCIE&CGE7CLE#CUFFCgFECmEnC7EYC:EbDEE#DmE*D3FPD#FaD:F%D@F+D=GPDxGIDhGfDGGmDGG5DaG+D3HND*HMEQHyEPH(EGH?EIIFERIIEaH%EcH7EiH6EtH-E-IKF7IJGhIZHYIbH(IGIiH@JFH7JpHpJ3H!KAHtKMHaKPG.KKG4KXGsKAGmKVGaKcGGKbFmKnFXK&E,K>E1LSElLdEYLgECLMD#LND/LXD.LzD1L7DkL/DNL>DBMKCHMhB!MZBUMnBFMkBYMGB1L(A;L:ApMGAxL.BKLoBSLdBpLQAvLqAcLnAXLgAILjACLRAYK,A*KrA:KgA)KdAAKdABKUAGKLAcJ:AzJ/A+KDBPJ@BEJ+BDJvA:JoBkJDCsI%DGIxC&IpC2IeCaI9B/I&BvI4BQI;A/I>B2IXB/H:B!H9CHHWCQHPCxHIC%G:CgG#B2G(BsG5BlGpBGGtA@GnBLGaAuGVA0GEAsF=AqF(BWF0A:FmA;FVBTFGBsFBBsE9BTE6A/E&BCEdBCEGA,ELA#D#AuD-AzDsA9DnBGDqBXDhBvDfCFDiCfD5C1DlDkDzDqDwDeDWD2C>EKC8EZCaD4CiDJCQDRCDDsB+DtB#D*BqD#BXD(BJD=A@EEA4EtAsFEAuFCAeFRAcFgAyFhA!FWBAFcBHFSBVFuBCFlAsFnAeFxAVF.ARF#ABF-AAGtAhGMA6GFA,~Island:KRA%KcA&KtA6LAAfLYAfK;A0K4BMK=BZLGBVLPBdLPB4LDCFLrCALxCWLjCuL#CfMEClMSC3McCzMhC6MdDEMQDNMfDfMeDnMVDwMnD#MjECMMELMMEoL:E(L(E-LrE&LsFALkFJLnFeLVF4K&GCKsGCJ-GcJyGqJNHEI>HPHxHwHoH&HrH;HlIHHZIPHJIIHMIUHFIYG1IjF?IbFeIGE-ICEsH2EuHpE4HlE0HcEjHsEeHrEXHfEJHdD&HLD+HAD%G?D3HADlHRCHHXB?G!CCGwCUG*C9GzDRF-DkF%DTF8C-F?C!F?C=F9C(F5C-FjDYFLDQFGC/FZC0FeClFLCsE+CYE2CAE4BXEwA8E(AyE6ApEoArEgAyEcA-EdBXEUBlEKBtERB:EACMEEC=D@DFD)DHDxC#D#CeD3CUDwCXDpDAC@DBC/C(C#CmC(CfC2CICvB.C0B%CtA1DCAXC%ACC!AAC5AMCoAVClA5C2AqClAjCCA0CEA@CXBdCIA,CBA7B(A)B7BHB8A%BeA*BTBPBcBABKBOA;BbA?BxBPB1BlB.BlCABZCGBcCLBnCKB!CQB2CaB2CaBTB/BBB8A*B*A7CWA4CHAwCEApBsApB&ASCbAVCzAvC,A6DVBODpBcDfBpDyB4DsCKDkCTDSCNDjChDkCrDtCtDmC)D5C@D(DgEDCwEQCgEbCbEnCtEwCuE5CPE5BbE#BPE,BMFHBXFqB>F4CEF9B:F7BlF(BRGDBNGjA:HHB7HTCLHXB-HEBNHFBAHpBDH/BqIeA,ImA-I7BHJLA-JQA2JGARJKAKJhABJ5ADKCAkKDA0KRA%~Tschechien:MnEeMEEjL5E6LyE-LTFILIF1LDF8K!F*KoGNKUGYJ@GbJjGUJbGYJRGmJBHAI,G4ItGxIUGjIKGiH:GwHcGsG/GTG3GUF>F:F3GAFpF*FeF)FUGoFFGoE@GuE*G#E&HAEjG:ERHFDyG@DpG6DPGpC4F>CoF?CSFtB=FfBqE.BbE.BSE%BAEqA9EBAsD6A!DWA2DIASC4AACRABCHAMCMAcCkA2B?A*B*BUB7BuB&B2B2B5BuCCBpCKBaCZBSCeBPCnBUCtBQC5A>DcA#ESAgEBAIEFACEsAKE3AcE2AqE,AzE=AyFDApFcAjFeAFF+ASF.AjGEA0G7A*HMBEHUBSH9BIH/BQIBBaH;BoH9BvHyB9H1B*H+B:IiC3IoC4JGCYI+B8JeB-J+CUKKCRKgCIKkCZKhCiKOCqKUC0K5DFK/C?LAC,LpDSLvDOL@DaMED2MjEHMnEe~Ungarn:LJAgLbAgLqA%L)A;L=BLMJBRMXBQMkBiMnBzMACKL!CJLhCTK,C)K+DLKzDeKmD(KUEHKTEYJ/E,J=FAJyFWJoFwJpF%JfF*JVGMJJGUI7GRIvGUIoGkIZGsIKGlH5GsHzGxHnGqHGGmGaGnGKG7F+G.FyG=FpG+FfHCFRHIE7HNEoHlEOHuDMHmC)HWC#HMCiHECTG:CJG5BtGSBjF@BRF#A!FtAqFPAcEvAAEuAXEXAjEQA1EPA7D,AzD&AwDwA2DlAzDKA?DABGC8BBCtAyCiAwCeA)COBCCQBWCeB#CXB7B)B(BwB@BlCUBqC)CBDGCKE*CGE=B.E-B#E>BoFPBdF)BYGRBQGfA:GoA-HABLH&A4IHAGIeABI#ACJMAKJ+AAKFAMKWAmKkAvLJAg~Kroatien:AKDCAQDMA!DXBBDEBRDMB&DKB;DECSCxCgC+C5DLC(DODEDGDfDSD1DUD+DOD8C)D9C7D.CzD7CfEmCGEqCAEtBkEhBOEoA@FKA9FWA3FhAnF8AmF%AjF!AMF(AGF=AAGOACG+AcHJAuHVA)HlBDH.BdIEBwIVB7I2B)I8B@JICRKWCaK0CQK:B+LEB-LjB#LhB@LYCGLqCxLlC!LrC.L!DCL0DOL0DeL(DtMbD9MnEAMlEEMFEFL:D?L/EJL!EML*EzL&E!L0E%L0E=LXE/LPE&LIEmK:EaKsEYKKENJ&ERJoELJUEaJJEaI!EGIkEQIGEGH1EEHRD7G=D?GfD/F-ErF9EmFaEAFPD;FDD/E(EDE5FVFBFpFeF;FnF@F6G.F.HNGqH%G#IPHuI?H?JPIBJwI9KnI8KyIyK3IHKOH1J,HPJbGsJLGII.FsJAFTI>FMI&FMItERH%DsHCDhG!D8G2EMG6D6GgDJF7C:FjC=E0C)EaCPD2B*DsB3DtBwD6BqEHA=FEA7FDATETAADKAKDC|KjL&KjL:KxMPJLLJIyLAH;KwHnKlH+KjI:K=I%K&I>K9JHK%JOK?J!LiKNL4KjL&~Rumänien:KpFbK0FrLTF8LVFwLiF0L*FiMHFgMZFnMnF4MXGnLxG0L1GuLxGbL2GTLrGRLhGcLlGsLYHCLhHALHHqLIIKLBIuKqIqKYIiKHIJJ.IOJ%IIJmIEJDH!IUH;H-IGHpIbHdIrG;I5GnI3FqInFVIrD;IaDrIhDlIcDlIPD2H=DUHzC?HVDEHFDUHDDWG;C?G8C#G&CvHCCjHFCcG/CQG(B)G8B3GwBmGqBmGkB4GfBlGOBtGLB0F/A:FoA4FWA3FFA4E!AxE%AkEsANEbAAEHAcD?AnEDAxD>A3D(BED)BQD5BUDsBcDpBbDeBiDMB1C>ByC+B+ClB,CZCDCLCMB(CZB0CZBjC4BBDKA;DmAwD5AnD(AbEOApEqApFPA2FwAwF6AyGLBDGUBCGoA)G-A2H&ApIAAJIrAAI-AQJKAuJdBPJ6B8KECPKaCjKsDGKtDjKfEDKeEcKkE>KbFFKpFb~Russland:H:FcH;E>IBE-IJE/ISEkH;EqH/EcH2ERHtD!HeD0HOD3HJD9HMD-HEEOG;EVG1ELGfEZGSEXGHELF(EMF8EIF6D?FnD+FdESFMEOFKEIE@EEEwEaEsEREjETEXEDEMEGEHD@EDEFD9DuD#DpDqD1DsDuDcDsDaDfDPDeC-DqCwDuCwD3C1D6CvD7CoD-CyD@CuEGCpEEClEJCbECCOEICHECCHEIB@D>B%D:ByEHBzEQBrEKBmEiBqEqBwEqB2E7BrE)BnFAByFhBuFpBbFWBVFYBOFRA>FOA5E/A*E!A%E3A/EyA)EvA=EoA?EUA!EKAzEKAnD(AbD+AYD6AhD1AVDlAWDbAGDWACDMAEC5ARC3AHCuADCwAaCTAQCJARB%ALBzAQBpAIBjAHBbAcBOAjBRAfBUAlBUAjBZA0BXBDBpBFB0A+B9AcBwAtB!AvCAA!CIA(CFA5B=A6B.A=B@BAB=A=B(BLB3BXB9BXBiBSBdBiBgBnBnBcBtBlB0BtByBzBnB:BhCCBZCGBZB@BiCJBjCiBZCjBgCoBgCuBaCpBSCuBPC(BTDMBhDQBaDCBTDFBEDBBADLA/DSA6DfA6DnA9DhA=DmBCDlBaDsBgDfB1DRB3DkB6DzBoDyBcD7BaD(BgD(BoD=BqD*BoD*BbDtBXDwBGDoA=D0A)DzA7D4A!D5A?D>BCD6A,D.A,D)A)D:A%EWA/EQBGEVBCEWBMEZA/EIA#EGAyEtAuEmA0EsA4EnA0ExAvEoApEvApEmAlEuAkEuAfFJAWFEAUFYAWFlASFrAXFsATFnAPF3AQF0AJF-AAGDAEF-AIGLAKGFAPGiAMGzAXGwAaGqAXGyAcGtAhF>A8GgAxGZAwGcAtGtAuGxA9G0AyG@AyHHA5HYA7HeA3HdAxHkAwH%A4H9A6H&A9H8A#H&A*H3A%H>BEIGA,IMA=IbA:ImBAIoA:IzA;IvA,I0A)ItA&I7A7JJA%I>A)JNA(JDA/JPA&JdA)JgA,JaA/JvBDKFBCKNBHKMBQKTBSKTBfKcBSK!BRK.BcLBBZK=BSK?BMLfBPMFBpMMB7MJBwMaByMnB9MhB(MdB%MeB*MUB&MYB/MSB=MXCBMEB=MAB*L(B*L&B5L9B5L1B=LvB?LiB/LmB=LXB>LgB;LgB@LoB=LtCBL1CVLzCaLmCULMCkK>C2K,CvK6CxK0C4K0CwKsC4KkC2KZC>KhDBKiDTKfDVKeDQKaDVKaDlKODsKOD5KED6KCD/J/EDJ(DgJ+DNJ:DAKDC?KaCwKkCrKnCaKuCYKiCXKgCjKcCiKOCuKPCfJ=CiJ6C4J%C%JoC*JtC#JeC5JYC#I&C%IVDkIfDnIfDxIkDrIiD0IqDvIpD0IrDrIxDrI7D3IzEiIVFNIJFXIBFQH:Fc~China:HBIPG8IFG!H+GvH(GlH5GQH:GKH+GAH=F.H+F(H>F7H;F7IWF0IVFxIKFiIPFeIEFSICFXH&FNH8FMHpE-HuE=HSFJHGFJGzFDGzE/GgE)GmEyGiE3GbE1GVEwGXE0GREuGNEkGVEXGPD8GwDaGkDKG4DFGoC+GuC1GoCqGsClGlCcGkCdGeCOGYCLGRCDGSB6F;BwF:BrGBBKF1BEF3A?FeBMFeBEE@BIE/A=E(A.ExAqErAkEZANEQAZEKAUD,ADD&AADwAGDkAUDbAfDYAiDfAsDeA2DQA:DPBEDFBcC;BbC#BlC0BeChBgCVBWCRB0CIB(CMB)CGB!CDB:ByCXB5CiB1ClBcCzBXC5BLC.BKC;BWDhBoDtB#DnCEDqCLEFCQEjCeE0C9F4C&F(C/GMDBGZC@GZDDGhDEG!C,HYC)HpC8H(CpH5CcH(COINCUIVCPIdCHIvCFI!B*I:B)I=B!JkB9JhBzJNBiJCBiI;BpI&BkIzBoItBfI%A=JDBDJaA-JYA%JyAeJxAUJoAQJ2AGJ=ABKRAAKyALK!AYLCA*LBA>LhBFLyBQL5BnMCBnMgBaMmBcMnBnMdBwMMCML.CIL5CSL!CwL7C6LwC9LyC&LoC4LkC)LYC;LJC=LLDJK*DCK4DTKcDnKEDtJ5D#J*DyJ7DuJ;DbJ*DRJ5DTJuDgJcDqJVD2JCD3JAD+JVD>JXEOJiEPJyEBJ&EJKCEKJ=EWJ,ETJzEaJwEkJpEjJrEnJYE!JqE:J0FbJ*FrJ)FvJuFmJnFqJyFpJ*F8JzF:JpF=J7F;J.GEJ#GMJ,GMJ+GTJ!GTJ%GkJ5GkJyGqJnG,JfG)JkG=JYHBJgHDJgHQJZHOJaHTJVHTJQHfJDHiJGHnI;H0I)HzI8H(IUH:IMH!INIAIFIBH>IJH/IFH.IKH(IIH9IOHpISHlIaHrIjHoIoHhImHdIbHhIPHbILHVIRHKIHHKIMHBIP~Japan (Hauptinsel):JzBQKTBdK2BBKpBhKqBvK1B.K@B(K!CBKeCNJ-CPJ7CVJdC1JTDCIYCqIACsH5C6HqCsHeCrHWC!HgC/HsC:H(DPH!DSHnDPHZDjHIDpHEDfHKDIG;C#G:CzG?ClHbCQHeCKHZB.HeB,HuB?H&CBH?B:H@BxINBXITA-IUA3IJAYIOAIIdAAJAA6JzBQ|BGKVBRKXBcKRBiKVBaKrBtKtBrK2BzK*BgLTBPMMBBMKBCMWA8MnA&MVA9MAA(L:A6L,A1MBA0MMA5MWA3McAiMUAfMMAnMJAoL@AhL)AhL3AhLtAsLkA5LIAyLGA0K:AjKyAdK3AgK.AoK.ApLDAaK?AKLMANLBAGK-AFK6ANK,AWK.ARK9AAKuACKmAOKoANKgAqKSAxKFA9J?A:KCBGKV|DTJ4DiJ6DnKGDTKUDJKtC>KfC7KbCoKlCYK/COK@CGK@CJK+B?K*B:K6B@KtB/KnB/KgB1KnCGKPCNJ:CWJ)CjJ?C4J.C6J4C=JxDTJ4|H,DtICDrIBEKIVEoIgE:IfFTIbFpIOFyIIF&IDGKH%GOH4GbH6HTHrHtHjH@HzIiHmInHdIxHXI.G@JLG/JHG:I%HJIsHDImG;InG&I4G,I)G(I:G3I%GrI&GlI:GiJPGYJeGRJZGTJGGYJDGOI=GHI?F(JgFfJcFFJhFRJZFQJUFDJUE@JQE>JYE=JCE-JBE4JaE;JrE:JzEtJ9EXKXELKdD?KYD8J/D7J1D,JtD=JfD4JeDfJUDKJZC>JlCNJ4B*JzB7KEBlJ,BJJ>BBJ.A.J;A:JxBQJtB&JDCJI3CVIxCnIuCtI1C?IxD#IhD*IjD(IsD-IwEQIuEgIfEcIQEfIHE&HsE(HNE/HAFTG,FUG=E=HSFCHmFPHrFdHeF/HLGKG:GXGwGzGcG6GDG/F5HHFGHEE,G,E&G@E6HEEqHCENHTEBHZD3HmD5HsEDH2D;H%D@H,D.H-D5HvD9HvD1H2DkH,Dt~Thailand:CVAHCWAMCiADCvARCxAXCnAtCvA7C2A#C=A3DNA7DRBSDCB2DIB:C.CgC=CjDKCmDsCLDyCBD-B,EVCGEcCQE2CCE+B#E+B4FhB!F%CYGFCoGKCzGFC@GKDbGZDwGxD8GwD,G%ECG2EdG6EzG1E?GbFTGUFJGHFFFjFKFKFGE#FMEsFZEUF!EFF&ERGsEiG8EhHDEuHdEYG;EUHCECG#D@G)D2GuC.GtC=F.C0F#CcF+COF?CMGFCTGTCKGqCMG?B*HtB7IEBmIrBmJCBuJYBsJiB1JlCCJgCMKACXKJCXKFCcKLCfKVCxLMCqLICmK,CfK,CiK7CeK3CXK6CXK(CpLOCzLPDALkDfLkDzL!D-L?D4MaDrMeDjMVDPMdDGMnC>MeDEMRDCL?C,L?C!L#CjL5CeLwCYLxCVL&B/LjB:LUB#LMB(LDBzLCBsK&BnK6BgK6BeKvBNKjBHKWA@KQA&KbA5KLA5J*BHIzBLIUBnH,B)HYB2G0BpGnBjGUBkF1BXFfA@FKA2EwA2EhA?EWBAD4BPDvBUDjBQDfBFDlA,C/AWCSAYCIARB%AFB8AABxAYBsAWBVAcBHAdA&AqAuA(AyBVAsBgAWBxAXB7ATB5AEB:AHCGAACVAH~Vietnam:E8BsEyBtEYB7EUB;EICCD4B@D9CRDwCfDuCvDXC)DLC-C)D4DFEIDsEtDrE9DjE6EzF;E%F;FUGtFjG7F1HYF)ICF(IIF#ICF&IpF;I#F=JHF+I>F9JEF)JVF9JUF%JzF9JvF6J2F8J(F4J;FyJ;FuKNFjKOFAKoE*KqE!K2EOK=EDK+D>K6D:K=D7K)DzK.D8K/D9LDDqLDD#LPDzLhDVLIDtLjDxLvDrL1DlL1DBLXDWLzDXL%C7MECwMYCiMkCMMmCUMcCPMYCRLyCVLkChLeCgLXCOLJCFLMB,K;B@K*CRK)CeK4CeKpCvKuC1KnC=KkDCKtDXKxDWKhDDKPDCJ.DMJ%DmJ+DnJzD5JxELJbEXJeEeJXEhJLEcI6ElIfESH%EVHvEgHcEcHGEoG)EIGeEWGUEXGOD.F/D)F!D8F(D3F%DvF1DtFgC.E7C5EfClETChELClD?CID)BjDhBuDVBsDICADMCWC&CRC1CHC0CCCpB(CkCACXBwCCBSCTA#CGAvB9A1BhAtBYAoBhAjBhAeBSAAA&AWAoA4A9A?AnBJAzBRAmBmA2BzAlB(ArCHAjCOAdCSAOCtAAC#ASDCAdDWAZDeAhDvAdD#AmDwA5D3BMD;BQEUBlEuBiE8Bs~Mexiko:AAAHA@AAA;AHCoAyD1AyD1AiEgAiFCA>FTBhF4B1F+BuF:BeGHBWGmBbG7BvG:B?HUCaHWCrHhC&IKDGISDDIGDlH?ECH;EvH>E9IMFBIJFLIKFAH?E%IBE@ISFjIoF9IuGAI#GUI6GTJCGXJPGeJXGqJ?GgKNGYKcGXKeGeKqGgKzGaKuGRK*GAK,F(K>F7LBFULTFLL#FAMXFFMZFBMTFAMeFAMnFPMJF,MSF.MKGAMPGCMDGnL>GfL=GTL0GyLpGyLoG3K8G3K8G;KuG;K@HaK?HmKkHmKUH(KYH:KTINJsHnJdHeJpHoJTHhJVHcJPHeJMHZJIHeJPHhInH1H?HqHsHVHOHPG4G>GVGyFyGlFjGTFBGCE5FrE-FkE!FcE-FRE.FDE6E&E1EqEPD>D*D4D=D8D=D4D!DzDzDiD7DjDjDSDbDUDfDLDRDODODADYC.DSC!DMC4DDC4C=CqC7CiC2CWC5COCmCLCTB.B&BSB0A+B2A3BjAxBfAqBZAnBSArA.AdA>AmA:A4BCBMBfBoBnB4BxB9B1B-B8B:B&CQB?CbCNC5CTC8CQCyCXC4CgDJC0DqC1D9C#D+C(D9DOEMDLEXC:EhC#EHCGDrCGDRB=C:B3C8BzCvBkC3BIClA,CTA+CPBNCOBVCVBOCMBVB:A.BpAwBaAjA+AbA#APApARAfAJAaAAAH~Kuba:DrADD*AHERADEcAOE:AJFUAZF-AeF*AkGEAtGQA9GqA?HQBCIiB7IvB8InByIvB0JAB;I=B@I7B?I,CKJECAJcCTJZCaJmCXJuCeKCCkKTCuK0CwK%C7K5C+K#C;KyC?KzDHLrDLL%DVMEDoMkDxMlD!McD-L/D/LcEILZD?LMEJKLEAJXEHIaENIqD,I@DsJDDeI.DOH+DDHjC1HaCRHMCAHDB>GyCEGiCAFhB0FJBaFIBhEmBgEYBMEVBZEPBcEIBdEABVDtBTDVBAD3A+D4A8DrA0CoAyB8BRBMBWBABtAkB9AkBuAFB4AAB1AhBkA0BgAvBNAxBBA?A0B.AWCuAPDTAADrAD|C4CCCTCPCJCMB?CACPCCCSCACIB8CQBtCqByC4CC~Brasilien:CRBXCeBjCvBdC0BlC9BaDDBPDIBFDWA@DYA/DHA-DDArC+AZDIAiDZAiDlArDuAdEDASEMAJELABEcAEEYATEjAWEnAiEfArEcA(EkBKE4BYE&BWE+BOE=BQFTBDFwBHFsA>FwA,F2A/F.A*GNBAGWA:GqA@HAAYHGAeHSBAHlBMHmBZHEB5G)CKGyCOG*CPHOB@HTCUHaCaH1CTHtCrH3CYH*CNH:CQH>CNH:CEIDB:IYB-I+CJI.CTI?CMJJCTJMCbJGChJICjJOCeJPCjJHC5JTCmJUCvJoCkKHCxKtCwLCC,LiDVL@DdMMD;MJEeL:E7LeFXLIF%LBF)K>F6K/F!K)GDK.G9K&HcK1HqKyH=KUInKTI6KCI(J/JCJzJDJuI>JsJEJJJFJLJLI+JYI4JYIiJjIGJ4IBJ(H=J!H:J(H)J&H=J,H)KIH,K2H(K)HwK@HRLzG&L>G&L,HEL9HVLiHWLeHKLhHELYHHLgHELqG)L7G#L@GyMYGgMnGdMlGdMXGmMNGXL=F5LtFvLzFuLrFaLaFRLeFHLcFyK9F3K!F2K5GVKdGZKIGTJ.GBJ,GLJfGBJZF9JcF0I)FkI8FYI&E?I9FCIhE/ILFBIGE:IAFKHpFBHXE)HQE+G.EXG-EWGzENGpEVGpEPGIEBGAD#GBDfF7C?F1C%FpC2FXC2E#CYE*B2FTBUFPBLFSBDFRBGE4A+E,AuE-AoE6AUE4AZEtAAEIAHECAGD.AVD8ATDzAcDaA2DKA@DCBUDFBiCFBcB*BSB6BSBoBoBmBkBcBXBcBXBLB&BLB%BEB-BKCEBACMBNCMBYCRBX~Argentinien:FQDiFKDvFHEBFBELFCEtE;EyE.E*E=FFE/FIE@FVFcFrFYF&FeF:FnF=FpGMFSG0FCG%EFHCD1G=D2HKD9HPDzHpD4H5D0H%DUH/C)H7C8H%C%IYC@IjDHIhDEIcDPIYDUIrDJIxC>IlC%IqC#ItDBI0C5I.C4JSCvJbCvJnChJlCNJvB=J/B?KGCRKYCpKdCrKqCgKzCrK3B@LIB*LpB7LtBwLiBwLoBoLqB2LvBpL2BeL=BiL:BmMMBbMOBoMRB2MnBOMcArMbAeMMAgL%ALL(ACLuABLYADLUALLTAOLKAZLCAZK:AhK%AcK1AgKoAsKeArKSAxKMAsJ=AzJ,AwJ5A6JuAnJfA8JfA#JYA!JUAuJSAxJDAsI%AwI9AlI1AmIdAwIWArH9AyHkAwHXA1HWA5HAA-G)A#GqA!GMA(GBBDF(A@FoBMFJBRFGBSE3BLE1BNEqBEEQBHEMA?D@BJDpBRDiBNDGBrCPB5CJByB/B3B!ByBoB3BcB0BMCCA/CLAnCGAhCTAOCcAKCgAACsAKC:AODBAiDMAHDoAGD%ApEHA%ElA;FLBdFRBqFDB#E-CUFvCcF2CUF(CXGLB;GPBrGbBqGhBuGnB)GjCOGJCcF(CxF)C3F9C3FQDi~Chile:BiAWBtATBuAFB2AAB#APB&AnB=AzB,A?CCBVCJB!CXB!CbB)CUCOCBCYB:ChB?CrB/CzB>C-B/C@B@DNB*DSB9DmByDzBqD=BuESBoEXBgEsBeE4BmE(BpFTBvFVBuFvBfF:BiGQBRGlBSG9BZHCBNHMBKHeBGHfBGHyBBH!BFIPA?IVA>IeA?IrBFIvBEI?BSJDBQJIA@JIBOJVBFJeBIJoBDJtBGJ6A+KLA:KVA)KkA3KxAwKyAuK5A3LIA/LGA-LdBBLoBsLqB>LzB7LvBaL!BWMJBPMMA=MFA-L>BBL:BEMBBRL#A:L.A*MAA5L:A!L#BAL7BKL6BEL4A&L4A4L,AsL%A4L2AkL6AfLsAoLwA#LoA*LvA%LzA+LwA*LhA3LbA)LkAvLqAhLhAmLfAmLWATLQANLGAWLGAXK?ApLNAsLBAlLKAhLEAmLCAXK/AeK)AmK*AeK!AeK5AoK5AjK1AmKqAgK3AdK0AdKeAlKbAbKbAYKOAyKSArKFAgKOAXKHAiKEAaJ@AhJ/AeJ!APJ9AQJ3AEJ8AGJ(AAJ8ARJtAOJmAhJjAmJZAkJrAcJvAlJtArJkAoJ4AuJmArJbA8JaAxJVAyJRA&JDA(I@A1I.A5IyA%IqA#IVA-IZA+IOA!IMA/IBA*IGA7IBA1IIArIHAtIDAlH)A1HUAsGyA2GtA(GDA;F,BHFfBFFQBMFFBGEiBPEEBKD&BdC=BjCCBeB:BpBbBiAW|B/L7B.MmBCMfBEMaBaMXBkMdBYMSBgMFBjMOBdMPBmMWBxMXB6MeB%MaBpMPBoMIB5L@BkL?BhL,BoL(BjL9BsL#B4L2B9L7B/L7|AqIyAcIvAjIJArILAxITAwIbApIeAxInAqIy|AbKtAZK*AUK*ASK9AVK0AOK%ADK!AJK2AFKzANKwALKrAUKhAZKjAbKt~Peru:H1C+HwC:HdC%HIC&G?C;GfDEF3DlFyD&FkELFqEfFIE3FGE%FKE>E>FAE;FKFKFWFHFfFUF1FzGJFzGQFmGfGDGlGOG3GNG%G%G!HWGhHQG2HQHnHWHjHjHqH1HiH/HjIqIoIaI9IaJOIVJZIgJzIFKFIFKOIPKdICKzINK@IhLJIXLRIYLaH-L4H>L/H7MEH9MUH3MfHcMnG7MDG1L(F?LeFKLCEQKnD/KLDzJ=DgJxDbJiDiJfDjJIDDIgC.IWC&IQC!H:CoH2CiHdCKG*B7F*BaFZBFE#A(EpAKEIAJD?AWD>AZD&AJDoAMDgAADNAGC+AdCpA5CZA!CxA4C4AuC5AuC&A1C)AuDAAzDBA&C.BDDCBMDBBcDbBsDdBzDPB#DHB#C:CBCXCLCbCKCVCbCADLB6DrBiD-BBD@AwEIAyEHAeD*AEEDAFELAAEgAJEyAaE!AzFNA(FVA>FWBKFnBSFpBqF0BwGLBxGkBjG4BtG@BmHuB#HvB*HLCsHWCxHhCuH1C+~Kolumbien:F9AiFWAuFFA:E/A@E7BQEwBkEoB?ESCiElCeErCmE0CnE8C*E;DDE?DRE.D2E=D9FID#FUEEF.EGGPEAG0EIHOE6HrE2H-E4IcEwIyE3IzE,IdFdIcF;InGiI8G8IcHSIqHSI(HqJGIgI:IiI:III3H6IXIAIIH(IEH;IJICHHH@G+IDG*IqHVIqHeI1HeI)HLI9G4I,G3JhHBJ4HDJ-HPKRG!MnGnMOGcMRGQMMG4LbGFK?F/LAF4LFFjK:FHLJEsLJEfLCEcK3ELKvEJKgEAKUDuKDDjJ8DMJlCiJUCFI@B-JLBRJCBNI)A@I3ArIrAAIIAOH:AbH@AaHsAkHkA5HjA/HWBBHNBAHDBIHBBUG%BkGfBZGgBZGWBUGdBRGLBKGNBUGCBYF!BTFaBJFNBaE@BNE3BTEfA)D.A>D1A=DsBJD0BUDrBUDkBdDbBNC=BSC)ByDUBuDbB2DeB3DHBuC-CECuCTCYCrCTCoCCCxB2CmB5C2BdDKA@DpBGDeBODlBUD0A)EWA*E5ArFEAhFMAPFlABF%AGF.AXF9Ai~Ägypten:MnLIG/LJG>K;G,K,G2LJAXLJAXC*AAB2AOBeAWBBAMAdAlAAArALA4ANBSADCxAaC/ApDRAqDcAzD/A4EnA=E*A)FdAnF1AkF*ASGfAIGBAWGYAUGlASGsAFHAASHeAKHyAdHeAQHUAhHoAoHwA0H!AqH8AhIJA2I0AtI5A1JQAwJ8AfKmCoKYC7KODbKAD#J=EPJ9EmJvEgJYEMI!DsI0DGITCkIGB;H?B@H@CGH+CaIIC3INDLIhDsJGEaJGE0JfFLJoF9KKG+K!IVLFIyLeI,LKI.LHJFLIJkLXKBLoKUL(KeMCK0MkK@MnLI~Südafrika:J&ADKDAAKjAKLJALLWASLmBML1BpL!B-L!DYL6DZLeDJLRDQK/D3K/EBK>EBLIEXLVEgLyElL#ElL&EDMnEFMSFSMIFnL)F#L0F+LZGUK0HgKWH:I2JiIGJ(H6J@HJKBG@KJG@KUGoKSGdKfFpKTFPKZEzKUEgKYEFKtDkKtDIK0C5K:CiK.CNK!CPK2CBKsB&KtB8KZBvKZBrKrBnKoBjKZBkKPBrKMBpKABHJcBIJNBMJKBRJPBeJGBiI=BbIXA3HOAfGWAAFvATFkAaFOAlFHA3FXA3FnA9F1BVF&B&F&CFF,CcFsC3FkC3CWDCCwDYDVDZDmDOD5DSEDD@EFE2DkE-C+FCC7FWC5F1C@GZDOG)DHG;C@HPCUHtCLH-B&IHBTIvA/I;AmJhAXJzAFJ&AD|JbG,JxG5J)GNJ9GAJUFtIuF,IbGTIFGoIZHFIvHYI(HbJGG/JbG,~Madagaskar:FoAaF*A/GFB&GJCkGYC)GaDFGHDvF:DkF&DKF3DKFxDPF0D4F9D+F!EGF2EWF4EfFsEnFiE!FkFfFcF#EZJDEGJxD!K/DjL9DZL;DDMICrMOB?MmByMlBdMWA=MNA3L=AuLyAdLZAfKoAWKPAHJ/AAJjADJKARIvAmIiAuILA=HlBEG/BEG%A+GmA*GNA3F8AwFHAzE/BCEWBDD*BkD#B6DvB(D1CEDyCLDlCrDfC8DtC#DrC3DdC(DODSC.DYDKDdDIDdC)DvCnD3CjD0C4D4C5D>CdEKCgD@CXD>CKEMB7EEBwEIBlEPBgEeBpE*BIE>A4E+AbE?AbFRAAFYADFoAa~Kenia:AAH>AEGqAaF@AyF2A5FkBIFRBHFDBZE6BaEtBPDtBDDWA*DMA9C/A2C*AxCsA1CVAaCFAcB@AXB>AHBtB2AAB2AIB8AMB:AHCVAOCaAhCXA)CwBUD3BaFLCVG+CoHFCcHXCBIhBoI,B,J#B+JKC&I1DXI2H%JcI1JdI&JDJKI)JNI4JKI0JUIuJRIvJpIVJ*H?J,H8KCH4KPH6KjHyK6HmK)HZLKHMLzG5MhGxMfGnMmE!LTE2LGEsLCEzK#EvKmAPIBAAH>~Iran:GhB+GvB,G/B9HDBqHcBaH;BYIDBNIqBPIzBeJDBnJSBxJuBwJ.B7KAB:KZCHKtCgLGCgLODVLFDkLED!K&ECK:EPK9EPK1EcK2E4K;E%K5FMK-F!K,GcLiGjLnGpLqG%K-HwLQH?LgIiLuIxL,I5MBI*MLI*MLJwMgJwMnJ3MgKEL:KLL%KXLrKfLeLOLVLUK!LJK2LAKwLHKAK>J6LBJtK/I:K)IyK6IiJ=IXJ6H@J0H)J3G=KOGyKCGWKBGJJ)FxJsFmJaFPJNE*JIE4I:EtImEhIaEjIREZIMEXH;D?HtD/HcDvHmDTHTDfHODeHLDSHJDLHkC:HqC*HlC#HWCvHLCvG7CeG6CeGiClGKCNFzCBFwBqFUBcFSBeFBBYE,A-EkA@EVA/EJA=D?BED@BGD&BdDtBWDPBlDFBLDCA+C,A#CyA1CqAmCCAoB.AdB#AdBuAKBiAWBIAOBFANA5AAAYATAVAWAGAdAAApAHA6AgA=AvBfA3BzA1CTARCuAFC#AXC0AgC9AuCuA4C>BDDLBCDWBxDlB6D=B&ERCJEwCaFBCiFXChGZCOGhCOGUCTGjCVGmCQGhB+~Saudi-Arabien:KZIsItI(IEJIH4JtHxJ!HjJ-HbJ-HPJ2GnJ1GUJuFqJzFSJpFHJyFGKEE+KVEtJuETJWD:I9D0IFDUH6DDH0C9HVC1HEC3G/CwG2CzGRCXFmB>FOB7FIBqE9BuE1BoEkAbC1AFCwAAC0AQB%A+B.BIB5BWBmB4BfB#BOCABFB4A6BfAhCuAHC3AADhAKEiA2F@B.HxCDH8CbIRCbIiC8IiC+I3DBI0DEI#DSJSDtJLDsJVD#JSD:JMD/JlEvJ3E.J?E:J/FGKGFJKHFTK0F@MOGPMRGLMnGwMIH.KZIs~Grönland:HFABH8AOG6AWG6AaH+ASH>AeIiAmIjAsIPA2HKA8HGA&HLA,HhA&H*A)IABAIKA>IPA)InA%IoBEIPBmI9BCJKBMJbA>J0A;J=BAKJBKJ#BcJxBdJ0BjJxBnJTBvJeB1JXB9JCB%I%B8I2B-I3CBI&CCI%CTI,CaIpCwIiDHItC@I#DHI#DNI2DIIvDLIyDSI(DcI>DaI?DpI;DvI3DoIsDqIjDyIcDuIWDyIgD3IlD*I3D,I#EJI#EiIyEcIjEoIbEkIiErIrEmItE4IzEqI5EqI(E8I&E-I1E-IwE>IfE/IfE7IaE,IcFEIzFKIyFZIZFiIOFdICFNH;FUH%FJH/FYH4FjHoFbHyFjHlFnHnFqH,FdICFcIdFxIaGCIDF(H;FsHxF5H/FxH;F#H+F/H=F,IfGSIYGhIYGnIaGfIhGdIkG+IZG.IYG3IVG/IMG.IEG%H=GoH7GZHsGXHrGbH7GdH9GpHwGzHaGyHfG2HeG!HRG/HxG.HyG=HlHGHnHMHsHDH#G=IIHFIaHGIaHKIQHUIFHWIHHcIAHdIAHjH*HqH9H6HzH)HCIHG;IFG=IKG.ING2H>G4IQGrIfGXJBGQJJGHJBGKJNGAJaF?JTF>JcF-JZF!JkF7JfF+JGF5JDF!JIF5JXF0JTF4JfFeJmFlJxFdJ7FSJ8FeKDFWKOFMKLFZKSFZKjFOK#FEK4FLK(FHK=E:K>FELDFFLhE@LnFCLrE/MJE9MHE-MRE+MiE9MeE%MlE3MjE5MUE0MfEqMXEyMEEqMNEhMFEjL8EWL>EKL=EJMBEEL>EKL+ECL+ECL!D,LsD+LgD=LYD(LbD)LRD5LHD%K#D4K/DpKhDoKXD5KOD3KKDoKTDqKED2J:D9KED7J:D2J-DwJ1DzJ.DtJ>DsJ-DlKNDiKJDbJvDuJdDmJfDeJqDTJkDRJQDtI!DVJLDNJNDQI.DdI!DMI6DLIoDcIZD1IjDtIcDwIXDmIaDeIWDMIiDTIGDoINDtH@DgIGDQIDDVH,DaH&DnH/DuH,DyH!DsH%DvHwD5HuDvHsD5HKDfHJDIG/DBG!DGG5DYG8DpG/D0G;DrG(DsG3DlGxDvGxDrGsDVGqDXGeDlGUDPGZDTGPDNF.DJF:DPGNDIGWDJGeC>GhC)GaC>F-C)GAC-F.C)F*C=F#C?FzC:FtC-FwC(FtC-FfC8FWC%FNC7E?CuE?C6E9CcEaCgEUCdEMB/D/BuD%BSD:BMD+BED/A>D,A@EBA7D;AsD!A!D0ApDwApDmAdDtAWDiAdDdAzDdA!DVBFDZBGDNA@DIA*DPA3DMAuDSAeDIAkDCAYDEAJC>AAC+ABC8APCxAyCnA7CgBMCaBaB-BiB)A@B*A:B!A>B2BdBdBoBbBxBiByBUB,BYB/A?CDA-CSA.C2BOCTA)DBA0DMA8DOBCDVA/DVA2DxA.D)A-DxAzDwAwD8AvD=AyEyA=E4AvEnAkFPAkEgAfEbAbEfAXEpAYE/AOFQAVFcALF5AZF8ASFxAKF#AEHFAB~Alaska:MnLUMmL2MYMFMRMCMML!MUL1MJLNMMLIL/LUL*LnL%LmL9LbL-LEL@LBL,K@L!K+L2KxLuKpLtKgLcKZLYJ?LaJ;LmKCLbJ)LjJ%LaJ!LWJ(LOJ1LSJbLJJsK:JfK7I3K3I*K(JrK1JhKtJiKpJKKuJFKpJHKmI>KkJNKQI?KOJHKaJKKdJVKkJWKoJfKoJkKaJrKBJYJ4I,JXIxJeInJeIYJjIcJkIsJlIgJsIfJgIVJGImI8IbI8IOI1IXIUIQH*IUH)INHwICH2H#HnH@HWH:HcH%HFH7HJH2HDHsHJHjG%HwG6HsG0HyGvHtG2HfGmHoGlHrGqHqGmH0GgH3GoH(GeH/GsH*GwH/GkIWGOIVGKIPGFIjGCIaGAIkF:IiF+IuF7IvFyI&FsI!FsI(FdI*FXI%FZI5FmIxFvIjFkIqFaIiFmIFFnH7F#HqGTHyF/HhGJHOGDHQF;HbF8HaFyHgFdHxFdH6FPH-FMICFFIIE;IEFFIOFFIVE,IeE;IgE/ImE(IpE&IkE7IqEtI,E&JCE%JNEqJoErJwEXJ4EDKCD(KOD9KjDnKvDkK4DYK7DaK#DOK*DKK;DRLCDLLKDJLCDELOC&LYC9LjC6LWCnLoCdLpCVLxCOLxCPLoCVLoCMLjB?L#B,L*B#L5B!L-B5L:ByL)BuMBBuL%B4L8B=LdCILTCULMCVLQCdLOCaLUCfLbCiLVCtLZCmLNCsK;DBKqDHKvDHKhDQKSDdKFDnKGDhJ=DjJ2DuJuDmJrDlJhD0JPD4I.DvJGDUJWDLJIDOI@DXJBDOI:DHJDDDJBDEJgDAJiC9JEC2JKCrI=CTJLCQJSB=JUCHJLCJI/CDI;CAI-CEItB+IFCBH!B=H!B!IGB(IKB&IWBeIhBKIEA@H>BAH.A.H,BGHyBTH5BRH)BbH5BiH)BqH5BeH0BmHxBiHtBbHzA?HvBEHlA:HhA:HbA-HlA(HlA6HYA7HMA0HOAyHGA8HDA1G>A&G/A!G8A=GmBHGlBFGgBMGYBGGdBGGMBJGGBRGGBOGABRF;BdF/BlGABiGGBoGBBuGFB#F.B.F5CNF8CcFxCgFoCaFPCNFECPE@CcE=CdE#CXE4COE#CGE!B9FIBwE.ByFFBjE;BTE=BCFDAzE=AqE)AsE4AeEqApEqAzEjASEbAAENAbEBAsD&A&D(A9D3BPDnBlDoBeDoBhDrBaD9BjD+CBD-COD5CZD#CXD2CCDyB;DhB&DbB%DWB,DTB@DcCCDpCKDvCWDtCjD0CuDxCrDmCdDjCQDpCEDhCHDOBnDKBYC8A-CjAiCRAtCNAxB(BAB(BfB5BxBlB3BQCDA!CGA)B?A.CaA%CxAvC1AxCyA!C4A&C5A1C*AzCyAtC9AkC,AfC.AmDbAgD&AAD&AHEIARD/AcD?AhEIAeETASEZATEgAYEdAeEtAjE,AcFOAhFKAsFPAxFcAxFYA3GOA1G3A+HYA.HpBBH4BDINA;I8BWI-BWI-IEJDIJJFIEJSILJZICJpIBJmIQKAI(KEJFKVI-KbI-KiIsK4IhK)IuK,I#LeJhL9KYL6KfL(KiL%KsL,KvL-K7L?K6MUK/MdLGMlLHMnLU~Sizilien:MVAdL+BMK:CpK9DOKgEKKmE6K/FOK3FcLLF.LNGILNGZKuG.KlHOKkH/KCH,JuH7JLH%IXHmIGHdHrGpHJGMG1F+F7F,FaF5EoFKDxE1C,EBCdD,B.DtBUDuBCDtA%DkAcDGAACbAjBQA-A:BNAsBxBLB(BXCCBUCfBDChA&C(ApDuAtD4A(EKA=E+BkFXBsF+BbGYBVHSBdH7BTIHBSIvBDI@A5JQAzJ;AyKmA4K4AyK-AhLJAZLcAfL>ABMTAAMnALMVAd~Ukraine:I:G/JUHcJpHVJzHXJ7HRKCHWJ.HxJrH2JgHuJVHuI@H-I7H-ItH?IXIXIOIaIAIWH*IMH>H!H:HuH&HnH2HmHnHZHWHbHQHVIAG3H=GrH)GuH3GkHOGsG,GdG6GbG4GYG)GUG*GPGrGFHIGLHUF@HIGEG,F>G&FxG2FeG#F1G9F>GqF;GsF(GjF?GBGFF/GdFxG!FQG:FUHhFEHTE3HeExHdEwHjEfHeESHREiHLEhG@EuG#EvG4E6GvE!GkE7GNE.GHE/GTE?GMFPGSFUGNFcGWFsGQFhGGFeF!FNFyFLFZE+FGE/E#E*EvE5EwExEiEjEfEgEkEWEYELEWD=EJD9EEDrENDWELDJEWC.EbC%EsCZEzB?E)B/E)B4ExBiE0A-EtA8ElApEwAjEjAZEgAMEWAHEKAAEKABD=AXDiAnDlAgDaAdC;A-CWBICFBWCCBdB.BXBzBdBsBFBHBCA!BXA%BsApCOAjCzAlDmAyDvA#D+A&D+A/D?A%EGA(EQA!EnA*EuA>E)A9FABBFuA/F3BGF)BLF.BDF(A#F+A4GLAaGsAUG;AZHEAUHMAEHhAIH7AAIJADIpAwIoA1IZA4IiBHIfBMI9BTI?BQJDBcJMBdJTB4JRB.JbCGJgCIJsCAJ4CCJ)CNJ?CNKECTKMCMKxCCK&CcLDCrLPCgL0CzL(CxL/C6MUC.MkC.MnDJMkDXMODoMSDvMgD3MUD4MMD:MXD?MXESMeEVMRE5LuE5LkE.LRFBLNFoK4FpKsF2KcF6KOF-KBF)J&F=JoF@JRGTJCGoI;GqJKGcJHGOI?GdI(GjI(G0I:G/';
+const CAT={labor:['Im Labor','🔬','#6a3fb5'],natur:['Draußen im Grünen','🌳','#1b7a3d'],reise:['Auf Reisen','🧭','#1f6fd0'],zeit:['Zeitreise','⏳','#8a5a3b'],essen:['In der Küche','🍳','#c2410c'],sport:['Sport & Spiel','⚽','#b3173a'],medien:['Kino, Musik, Bücher','🎬','#3b3f8f'],alltag:['Mensch & Alltag','🧠','#0f766e'],technik:['Technik','⚙️','#475569'],
+ eu:['Städte in Europa','🏰','#1f6fd0'],metro:['Städte der Welt','🏙️','#6a3fb5'],welt:['Länder der Welt','🌍','#1b7a3d'],profi:['Länder für Profis','🥇','#8a5a3b'],
+ gesch:['Geschichte','🏛️','#8a5a3b'],erf:['Technik & Erfindungen','💡','#1f6fd0'],pop:['Kino, Musik, Sport','🎬','#b3173a']};
 // city: [name, latitude, longitude]
-const CITY=[['Lissabon',38.72,-9.14],['Madrid',40.42,-3.7],['Barcelona',41.39,2.17],['Paris',48.86,2.35],['London',51.51,-.13],['Dublin',53.35,-6.26],['Edinburgh',55.95,-3.19],['Brüssel',50.85,4.35],['Amsterdam',52.37,4.9],['Berlin',52.52,13.4],['München',48.14,11.58],['Hamburg',53.55,9.99],['Kopenhagen',55.68,12.57],['Oslo',59.91,10.75],['Stockholm',59.33,18.07],['Helsinki',60.17,24.94],['Riga',56.95,24.11],['Vilnius',54.69,25.28],['Warschau',52.23,21.01],['Krakau',50.06,19.94],['Prag',50.08,14.44],['Wien',48.21,16.37],['Budapest',47.5,19.04],['Zürich',47.38,8.54],['Mailand',45.46,9.19],['Rom',41.9,12.5],['Neapel',40.85,14.27],['Palermo',38.12,13.36],['Athen',37.98,23.73],['Istanbul',41.01,28.98],['Sofia',42.7,23.32],['Bukarest',44.43,26.1],['Belgrad',44.79,20.45],['Sarajevo',43.86,18.41],['Zagreb',45.81,15.98],['Kiew',50.45,30.52],['Minsk',53.9,27.57],['Marseille',43.3,5.37],['Bergen',60.39,5.32],['Sevilla',37.39,-5.98],['Tirana',41.33,19.82],['Tromsø',69.65,18.96]];
+const CITY=[['Lissabon',38.72,-9.14],['Madrid',40.42,-3.7],['Barcelona',41.39,2.17],['Paris',48.86,2.35],['London',51.51,-.13],['Dublin',53.35,-6.26],['Edinburgh',55.95,-3.19],['Brüssel',50.85,4.35],['Amsterdam',52.37,4.9],['Berlin',52.52,13.4],['München',48.14,11.58],['Hamburg',53.55,9.99],['Kopenhagen',55.68,12.57],['Oslo',59.91,10.75],['Stockholm',59.33,18.07],['Helsinki',60.17,24.94],['Riga',56.95,24.11],['Vilnius',54.69,25.28],['Warschau',52.23,21.01],['Krakau',50.06,19.94],['Prag',50.08,14.44],['Wien',48.21,16.37],['Budapest',47.5,19.04],['Zürich',47.38,8.54],['Mailand',45.46,9.19],['Rom',41.9,12.5],['Neapel',40.85,14.27],['Palermo',38.12,13.36],['Athen',37.98,23.73],['Istanbul',41.01,28.98],['Sofia',42.7,23.32],['Bukarest',44.43,26.1],['Belgrad',44.79,20.45],['Sarajevo',43.86,18.41],['Zagreb',45.81,15.98],['Kiew',50.45,30.52],['Minsk',53.9,27.57],['Marseille',43.3,5.37],['Bergen',60.39,5.32],['Sevilla',37.39,-5.98],['Tirana',41.33,19.82],['Tromsø',69.65,18.96],
+['Porto',41.15,-8.61],['Valencia',39.47,-.38],['Málaga',36.72,-4.42],['Bilbao',43.26,-2.93],['Bordeaux',44.84,-.58],['Lyon',45.76,4.84],['Nizza',43.7,7.27],['Toulouse',43.6,1.44],['Straßburg',48.57,7.75],['Nantes',47.22,-1.55],['Luxemburg (Stadt)',49.61,6.13],['Antwerpen',51.22,4.4],['Rotterdam',51.92,4.48],['Köln',50.94,6.96],['Frankfurt am Main',50.11,8.68],['Stuttgart',48.78,9.18],['Bremen',53.08,8.8],['Hannover',52.37,9.73],['Leipzig',51.34,12.37],['Dresden',51.05,13.74],['Nürnberg',49.45,11.08],['Rostock',54.09,12.1],['Kiel',54.32,10.14],['Genf',46.2,6.15],['Basel',47.56,7.59],['Bern',46.95,7.45],['Innsbruck',47.27,11.39],['Salzburg',47.8,13.04],['Graz',47.07,15.44],['Venedig',45.44,12.33],['Florenz',43.77,11.25],['Turin',45.07,7.69],['Genua',44.41,8.93],['Bologna',44.49,11.34],['Bari',41.13,16.87],['Ljubljana',46.05,14.51],['Bratislava',48.15,17.11],['Split',43.51,16.44],['Dubrovnik',42.65,18.09],['Skopje',42,21.43],['Thessaloniki',40.64,22.94],['Danzig',54.35,18.65],['Breslau',51.11,17.03],['Posen',52.41,16.93],['Tallinn',59.44,24.75],['Göteborg',57.71,11.97],['Malmö',55.61,13],['Trondheim',63.43,10.4],['Aarhus',56.16,10.2],['Turku',60.45,22.27],['Glasgow',55.86,-4.25],['Manchester',53.48,-2.24],['Liverpool',53.41,-2.98],['Birmingham',52.48,-1.9],['Cardiff',51.48,-3.18],['Belfast',54.6,-5.93],['Sankt Petersburg',59.94,30.31],['Odessa',46.48,30.73],['Lwiw',49.84,24.03],['Granada',37.18,-3.6]];
+// The same for the world map
+const METRO=[['New York',40.71,-74.01],['Los Angeles',34.05,-118.24],['San Francisco',37.77,-122.42],['Chicago',41.88,-87.63],['Miami',25.76,-80.19],['Las Vegas',36.17,-115.14],['Houston',29.76,-95.37],['Washington, D.C.',38.9,-77.04],['Seattle',47.61,-122.33],['New Orleans',29.95,-90.07],['Toronto',43.65,-79.38],['Vancouver',49.28,-123.12],['Montreal',45.5,-73.57],['Mexiko-Stadt',19.43,-99.13],['Havanna',23.11,-82.37],['Panama-Stadt',8.98,-79.52],['Bogotá',4.71,-74.07],['Caracas',10.48,-66.9],['Lima',-12.05,-77.04],['Quito',-.18,-78.47],['Rio de Janeiro',-22.91,-43.17],['São Paulo',-23.55,-46.63],['Buenos Aires',-34.6,-58.38],['Santiago de Chile',-33.45,-70.67],['Kapstadt',-33.92,18.42],['Johannesburg',-26.2,28.05],['Nairobi',-1.29,36.82],['Lagos',6.52,3.38],['Kairo',30.04,31.24],['Casablanca',33.57,-7.59],['Marrakesch',31.63,-7.99],['Tunis',36.81,10.18],['Dakar',14.72,-17.47],['Addis Abeba',9.03,38.74],['Jerusalem',31.78,35.22],['Dubai',25.2,55.27],['Mekka',21.42,39.83],['Bagdad',33.31,44.37],['Teheran',35.69,51.39],['Moskau',55.76,37.62],['Kabul',34.53,69.17],['Neu-Delhi',28.61,77.21],['Mumbai',19.08,72.88],['Kalkutta',22.57,88.36],['Kathmandu',27.72,85.32],['Colombo',6.93,79.86],['Bangkok',13.76,100.5],['Singapur',1.35,103.82],['Hanoi',21.03,105.85],['Jakarta',-6.21,106.85],['Manila',14.6,120.98],['Hongkong',22.32,114.17],['Shanghai',31.23,121.47],['Peking',39.9,116.41],['Seoul',37.57,126.98],['Tokio',35.68,139.69],['Osaka',34.69,135.5],['Ulaanbaatar',47.89,106.91],['Wladiwostok',43.12,131.89],['Sydney',-33.87,151.21],['Melbourne',-37.81,144.96],['Perth',-31.95,115.86],['Brisbane',-27.47,153.03],['Auckland',-36.85,174.76],['Honolulu',21.31,-157.86],['Reykjavík',64.15,-21.94]];
 // Simplified coastlines as longitude,latitude
 const COAST=[
 '33 69.4 31 70.3 28 71.1 25.7 71.1 23 70.6 20 70 18 69.4 16 68.6 14.5 67.3 13 66 12 65 10.5 64 8.5 63.2 6.5 62.5 5.1 61.8 5 60.5 5.3 59.2 6.6 58.1 8 58.1 9.5 58.9 10.6 59.4 11.2 59 11.3 58.2 12 57.5 12.7 56.3 13 55.5 14.2 55.4 14.4 55.9 16 56.2 16.6 57.4 17 58.6 18.9 59.7 18 60.6 17.2 61.5 17.6 62.6 19.5 63.5 21.3 64.8 22.2 65.7 24.2 65.8 25.4 65 24 64.1 21.5 63.1 21.4 61.5 21.5 60.6 23 59.9 25 60.2 27.5 60.5 30 59.9 28 59.5 25.5 59.5 23.5 59.2 23.6 58.6 24.4 58.3 24.3 57.4 23.2 57 22.5 57.7 21.4 57.3 21 56.5 21 55.3 20 54.9 19.4 54.4 18.6 54.7 16.5 54.5 14.3 53.9 13 54.4 11.5 54 10.8 54.1 10 54.6 9.9 55.3 10.6 56.3 10.3 57 10.6 57.7 9.5 57.2 8.2 56.9 8.1 55.6 8.7 54.6 8.8 54 8.2 53.6 7 53.5 5.3 53.3 4.6 52.5 3.5 51.5 2.5 51.1 1.6 50.8 1.5 50.1 .2 49.6 -1.2 49.4 -1.6 49.7 -1.8 49.5 -1.5 48.7 -3 48.8 -4.7 48.4 -4.3 47.8 -2.5 47.4 -1.2 46.2 -1.2 44.6 -1.6 43.4 -4 43.4 -8 43.7 -9.2 43 -8.8 41.8 -8.7 40.6 -9.4 38.8 -8.8 38.4 -8.9 37 -7.4 37.2 -6.4 36.7 -5.6 36 -4.4 36.7 -2.1 36.8 -.8 37.6 .2 38.8 -.3 39.5 .8 40.7 3.2 41.9 3.1 43.1 4.6 43.4 6.2 43.1 7.5 43.8 8.8 44.4 10.2 43.9 10.6 42.9 12.3 41.7 13.8 41.2 14.4 40.6 15.7 40 16.1 38.8 15.7 38 16.6 38.4 17.1 39 16.6 39.7 17 40.5 18.4 39.8 18.4 40.3 16.2 41.7 16.1 41.9 15.3 41.9 14 42.7 13.5 43.6 12.4 44.3 12.3 45.3 13.7 45.7 13.6 45 14.3 45.2 15.2 44.2 17 43 19.4 41.8 19.4 40.4 20.7 39 21.3 37.7 22.4 36.5 23.1 36.5 23.2 37.3 24 37.7 23 38.9 22.9 40.4 23.9 40 24.4 40.1 24 40.7 26 40.8 26.2 40.1 27.3 40.6 29 41.1 28 42 27.7 42.7 28.6 43.7 29.6 45 30.8 46.4 32 46.4 33.5 46 36 46 36 69',
@@ -832,15 +1666,15 @@ const COAST=[
 ].map(s=>s.split(' ').map(Number));
 
 const INFO={
-tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage. Dann setzt jeder einen Stein auf den gemeinsamen Turm: Dein Stein pendelt am Seil und fliegt mit Schwung weiter, wenn du tippst. Die Punkte zeigen nur den Anfang der Flugbahn, den Rest musst du schätzen. Wer falsch lag, bekommt einen krummen Stein.','Richtig: 5 bis 1 Punkte, je schneller, desto mehr. Stein sitzt: 1, genau mittig: 2. Je umgeworfenem Stein minus 1'],
-curl:['Schätz-Curling','#bfe6f7','Jede Antwort ist eine Zahl. Zieh den Finger über die Bahn, bis die Linie deine Zahl zeigt, und lass los. Dein Stein rutscht genau dorthin, wenn kein anderer im Weg liegt. Rempeln ist erlaubt.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
-atlas:['Fallschirm-Atlas','#3aa5de','Lande so nah wie möglich an der gesuchten Stadt oder im gesuchten Land. Leg den Finger auf die Karte und zieh in die Richtung, in die du fliegen willst. Achte auf den Wind.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
-cable:['Kabelsalat','#7a35ad','Zieh Kabel zwischen passenden Paaren. Kabel dürfen sich nicht kreuzen und kein fremdes Feld berühren, also auch mal außen herum. Tippen auf ein verbundenes Feld löst das Kabel. Ob deine Paare stimmen, siehst du erst am Ende.','Jedes richtige Paar 2 Punkte. Schnellster ohne Fehler: 2 extra'],
-hockey:['Wahrheits-Hockey','#7ed957','Stimmt die Behauptung? Dann muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat. Zieh deinen Schläger mit dem Finger.','Richtiges Tor plus 4, falsches Tor minus 2'],
-outline:['Umriss-Zeichner','#f0b878','Du bekommst ein Land oder einen Kontinent, das jeder kennt. Male den Umriss in einem Strich aufs Papier. Größe und Platz sind egal, es zählt die Form. Neu ansetzen fängt von vorn an.','Bis zu 5 Punkte, je ähnlicher, desto mehr. Beste Zeichnung: 1 extra'],
-train:['Zeitzug','#8fd0f0','Der Zug fährt vorbei, die Wagen sind nach Jahren geordnet, vorn das Älteste. Wisch deine Karte nach oben in die richtige Lücke. Vor den ersten und hinter den letzten Wagen geht auch. Bei Filmen zählt die Uraufführung.','Fünf Karten je Zug, jede richtige 1 Punkt. Schnellster ohne Fehler: 2 extra'],
-scale:['Kipp-Waage','#ffd58f','Wie viele Katzen wiegen so viel wie ein Pferd? Kipp dein Handy nach rechts, dann kommen welche dazu, nach links werden es weniger. Mit dem Finger ziehen geht auch.','Bis zu 5 Punkte, je genauer, desto mehr. Am nächsten dran: 1 extra'],
-fish:['Antwort-Angeln','#5cc4e4','Alle angeln im selben Teich. Dein Haken folgt dem Finger. Fang die passenden Fische, bevor es ein anderer tut, und weich den falschen aus.','Richtiger Fisch 2 Punkte, falscher minus 3']};
+tower:['Wackelturm','#8fd8f5','Alle beantworten die Frage, dann setzt jeder einen Stein. Tipp zum Loslassen, er fliegt mit Schwung weiter. Wer falsch lag, bekommt einen krummen Stein.','Schnell richtig: bis zu 5. Stein sitzt: 1, genau mittig: 2. Je umgeworfenem Stein minus 1'],
+curl:['Schätz-Curling','#bfe6f7','Jede Antwort ist eine Zahl. Zieh die Linie auf deine Zahl und lass los. Andere Steine wegrempeln ist erlaubt.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
+atlas:['Fallschirm-Atlas','#3aa5de','Lande an der gesuchten Stadt oder im gesuchten Land. Zieh den Finger dorthin, wohin du fliegen willst. Achte auf den Wind.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
+cable:['Kabelsalat','#7a35ad','Verbinde passende Paare, ohne Kabel zu kreuzen oder fremde Felder zu berühren. Tippen löst ein Kabel. Ob es stimmt, siehst du am Ende.','Jedes richtige Paar 2 Punkte. Schnellster ohne Fehler: 2 extra'],
+hockey:['Wahrheits-Hockey','#7ed957','Stimmt die Behauptung, muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat.','Richtiges Tor plus 4, falsches Tor minus 2'],
+outline:['Umriss-Zeichner','#f0b878','Male den Umriss in einem Strich aufs Papier. Neu ansetzen fängt von vorn an.','Bis zu 5 Punkte, je ähnlicher, desto mehr. Beste Zeichnung: 1 extra'],
+train:['Zeitzug','#8fd0f0','Vorn ist das Älteste. Wisch jede Karte in ihre Lücke, auch ganz vorn oder ganz hinten. Bei Filmen zählt die Uraufführung.','Fünf Karten je Zug, jede richtige 1 Punkt. Schnellster ohne Fehler: 2 extra'],
+scale:['Kipp-Waage','#ffd58f','Wie viele wiegen gleich viel? Kipp dein Handy nach rechts für mehr, nach links für weniger. Mit dem Finger ziehen geht auch.','Bis zu 5 Punkte, je genauer, desto mehr. Am nächsten dran: 1 extra'],
+fish:['Antwort-Angeln','#5cc4e4','Alle angeln im selben Teich. Fang die passenden Fische, bevor es ein anderer tut, und weich den falschen aus.','Richtiger Fisch 2 Punkte, falscher minus 3']};
 const ICON={tower:'🏗️',outline:'✏️',curl:'🥌',train:'🚂',atlas:'🪂',scale:'⚖️',cable:'🔌',fish:'🎣',hockey:'🏒'};
 const ORDER=['tower','outline','curl','train','atlas','scale','cable','fish','hockey'];
 // Five disciplines per game: those not played for the longest time come first
@@ -1103,7 +1937,7 @@ function simulate(step){const g=gen;return new Promise((ok,no)=>{let last=now(),
  HKt=t-acc*1000;if(frame&&(t-sent>14||r)){sent=t;fast(frame())}
  if(r||t>=HS.dl){clearInterval(iv);ok(r||'time')}},12)})}
 // Topics: everybody votes once at the start, then a wheel decides before each discipline. More votes make a wider field.
-const TOPICS=Object.keys(MC),FIXED={atlas:[['eu',2],['welt',2],['profi',1]],train:[['gesch',1],['erf',1],['pop',1]]},PLAIN=['outline','scale'];
+const TOPICS=Object.keys(MC),FIXED={atlas:[['eu',2],['welt',2],['metro',2],['profi',1]],train:[['gesch',1],['erf',1],['pop',1]]},PLAIN=['outline','scale'];
 async function vote(){phase('vote',20000);await wait(allIn);HS.votes={};
  on().forEach(p=>{const v=box[p.id];if(Array.isArray(v))[...new Set(v)].filter(c=>TOPICS.includes(c)).slice(0,3).forEach(c=>HS.votes[c]=(HS.votes[c]||0)+1)})}
 function fields(){if(FIXED[HS.d])return FIXED[HS.d];const free=shuffle(TOPICS.filter(c=>!HS.usedCats.includes(c))),o=free.filter(c=>HS.votes[c]).map(c=>[c,2*HS.votes[c]]);
@@ -1198,14 +2032,14 @@ async curl(){const rn=3;for(let r=0;r<rn;r++){const card=draw('num-'+HS.cat,NUM[
   g.turn=null;g.y=y;const pts=give(score(best,[12,27,50,84,133]));
   phase('tell',6500,{q:{t,a:fmt(a)+(u?' '+u:'')},pts});await wait()}
 },
-async atlas(){const rn=4,world=HS.cat!=='eu',pool=world?lands().map((l,i)=>[l.n,i,l.lv]).filter(l=>l[2]===(HS.cat==='profi'?2:1)):CITY;
- for(let r=0;r<rn;r++){const [t,la,lo]=draw('ort-'+HS.cat,pool),land=world?lands()[la]:null,[x,y]=world?land.mid:[mx(lo),my(la)];
+async atlas(){const rn=4,world=HS.cat!=='eu',metro=HS.cat==='metro',pool=metro?METRO:world?lands().map((l,i)=>[l.n,i,l.lv]).filter(l=>l[2]===(HS.cat==='profi'?2:1)):CITY;
+ for(let r=0;r<rn;r++){const [t,la,lo]=draw('ort-'+HS.cat,pool),land=world&&!metro?lands()[la]:null,[x,y]=land?land.mid:world?[ux(lo),uy(la)]:[mx(lo),my(la)];
   let sx,sy;do{sx=world?rnd(15,375):rnd(40,350);sy=world?rnd(15,150):rnd(50,510)}while(Math.hypot(sx-x,sy-y)<(world?70:150)||Math.hypot(sx-x,sy-y)>(world?190:300));
   const a=rnd(0,6.28),w=rnd(22,42);
-  phase('jump',world?17500:15000,{r:r+1,rn,q:{t},g:{w:world?1:0,sx,sy,wx:Math.cos(a)*w,wy:Math.sin(a)*w}});await wait(allIn);
-  const got={};on().forEach(p=>{const v=box[p.id];if(Array.isArray(v)){const lx=clamp(fin(v[0],0),0,W),ly=clamp(fin(v[1],0),0,HH);got[p.id]=[lx,ly,world?toLand(land,lx,ly):Math.round(km(lx,ly,x,y)),p.c]}});
-  const pts=give(score(Object.fromEntries(Object.entries(got).map(([id,l])=>[id,l[2]])),world?[0,400,1000,2000,4000]:[50,150,300,600,1200]));
-  phase('tell',6500,{g:{w:world?1:0,i:la,x,y,land:got},pts});await wait()}
+  phase('jump',world?17500:15000,{r:r+1,rn,q:{t},g:{w:world?1:0,c:land?0:1,sx,sy,wx:Math.cos(a)*w,wy:Math.sin(a)*w}});await wait(allIn);
+  const got={};on().forEach(p=>{const v=box[p.id];if(Array.isArray(v)){const lx=clamp(fin(v[0],0),0,W),ly=clamp(fin(v[1],0),0,HH);got[p.id]=[lx,ly,land?toLand(land,lx,ly):world?Math.round(hav(84-ly/1.25,lx*360/W-180,la,lo)):Math.round(km(lx,ly,x,y)),p.c]}});
+  const pts=give(score(Object.fromEntries(Object.entries(got).map(([id,l])=>[id,l[2]])),metro?[200,500,1000,2000,4000]:world?[0,400,1000,2000,4000]:[50,150,300,600,1200]));
+  phase('tell',6500,{g:{w:world?1:0,c:land?0:1,i:land?la:-1,x,y,land:got},pts});await wait()}
 },
 async outline(){const rn=3;for(let r=0;r<rn;r++){const n=draw('umriss',shapes().map(s=>s.n)),i=shapes().findIndex(s=>s.n===n),me=shapes()[i].m;
   phase('sketch',24000,{r:r+1,rn,q:{t:n},g:{i}});await wait(allIn);
@@ -1263,7 +2097,7 @@ async hockey(){const rn=5;for(let r=0;r<rn;r++){const [t,ok,why]=draw('tf-'+HS.c
 }};
 
 /* ---------- View ---------- */
-const cv=$('cv'),cx=cv.getContext('2d');let fallAt=0,sc=1,ox=0,oy=0,L={},lastPk=-1;
+const cv=$('cv');let cx=cv.getContext('2d'),fallAt=0,sc=1,ox=0,oy=0,L={},lastPk=-1;
 function fit(){const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;sc=Math.min(r.width/W,r.height/HH);ox=(r.width-W*sc)/2;oy=(r.height-HH*sc)/2;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(fit).observe($('stage'));
 const col=id=>COL[S.ps.find(p=>p.id===id)?.c]||'#888',pname=id=>S.ps.find(p=>p.id===id)?.n||'';
@@ -1305,7 +2139,7 @@ function ui(){const s=S;
  if(s.ph==='ask')sub='Je schneller, desto mehr: 5 bis 1 Punkte';if(s.ph==='told')sub=s.pts?.[ME]?`Richtig nach ${String(s.q.secs[ME]).replace('.',',')} s: +${s.pts[ME]}`:'Leider falsch';
  if(s.d==='tower'&&(s.ph==='drop'||s.ph==='fell')){q=s.note||(mine()?'Du bist dran: Tippe zum Loslassen':pname(s.g.turn)+' ist dran');if(s.ph==='drop')sub=s.g.cr.k?'Falsche Antwort, krummer Stein':'Richtige Antwort, gerader Stein'}
  if(s.d==='curl'){if(s.ph==='tell')sub='Richtig ist: '+s.q.a;else sub=mine()&&s.ph==='aim'?'Du bist dran: Linie auf deine Zahl ziehen, loslassen':pname(s.g.turn)+(s.ph==='aim'?' zielt':' schießt')}
- if(s.d==='atlas'){q=(s.g.w?'Lande hier: ':'Lande in ')+q;if(s.ph==='tell'){const l=s.g.land[ME],n=s.pts?.[ME]||0;sub=l?(l[2]?`${fmt(l[2])} km daneben`:'Genau im Land')+`: +${n}`:'Nicht gelandet'}}
+ if(s.d==='atlas'){q=(s.g.c?'Lande in ':'Lande hier: ')+q;if(s.ph==='tell'){const l=s.g.land[ME],n=s.pts?.[ME]||0;sub=l?(l[2]?`${fmt(l[2])} km daneben`:s.g.c?'Genau getroffen':'Genau im Land')+`: +${n}`:'Nicht gelandet'}}
  if(s.d==='outline'){q='Zeichne: '+q;sub=s.ph==='tell'?(s.g.got[ME]?`${s.g.got[ME][0]} % getroffen: +${s.pts?.[ME]||0}`:'Nichts abgegeben'):`Runde ${s.r} von ${s.rn}`}
  if(s.d==='train'){if(s.ph==='tell')sub='So fährt der Zug richtig'}
  if(s.d==='scale'&&s.ph==='tell')sub=s.g.got[ME]?'Du: '+fmt(s.g.got[ME])+', das gibt +'+(s.pts?.[ME]||0):'Nichts abgegeben';
@@ -1317,8 +2151,59 @@ function ui(){const s=S;
  if(ask){a.replaceChildren();s.q.o.forEach((o,i)=>{const b=el('button','',o);const my=s.ph==='told'?s.q.ans[ME]:L.a;
    if(s.ph==='told')b.className=i===s.q.c?'ok':my===i?'no':'';else if(my===i)b.className='mine';
    b.onclick=()=>{if(S.ph!=='ask'||L.a!==undefined)return;L.a=i;tock();act('go',i);ui()};a.append(b)})}}
+/* ---------- Explaining animations on the intro cards: small loops of 340 x 170 units, drawn with the game's own helpers ---------- */
+const lerp=(a,b,k)=>a+(b-a)*k,ease=(t,a,b)=>{const k=clamp((t-a)/(b-a),0,1);return k*k*(3-2*k)},still=matchMedia('(prefers-reduced-motion: reduce)');
+const finger=(x,y,down)=>{if(down){cx.globalAlpha=.3;circ(x,y,15,'#1c1730');cx.globalAlpha=1}emo('👆',x+3,y+(down?14:19),28)};
+const cap=s=>{rect(0,146,340,24,0,'#1c1730');text(s,170,159,13.5,'#fff')};
+// Position on a polyline at 0..1, and the part drawn so far
+const along=(p,k)=>{const d=p.map((q,i)=>i?Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0);let r=k*d.reduce((a,b)=>a+b),o=[p[0]];for(let i=1;i<p.length;i++){if(r<=d[i]){const f=d[i]?r/d[i]:0;o.push([lerp(p[i-1][0],p[i][0],f),lerp(p[i-1][1],p[i][1],f)]);break}r-=d[i];o.push(p[i])}return o};
+// loop length and the moment shown when motion is switched off
+const DEMO={
+atlas:[8,4.2,t=>{const k=ease(t,2.2,5),d=clamp(t/2.2,0,1),X=lerp(lerp(252,284,d),176,k),Y=lerp(lerp(44,34,d),82,k),h=clamp(1-t/5.2,0,1);rect(0,0,340,170,0,'#3a9bcf');
+ cx.save();cx.translate(170,75);cx.scale(1.15,1.15);cx.translate(-208,-433);PAINT.land??=landPath();cx.fillStyle='#1a5f8f';cx.translate(0,4);cx.fill(PAINT.land);cx.translate(0,-4);cx.fillStyle='#f3dfa2';cx.fill(PAINT.land);cx.restore();
+ rect(8,8,104,22,11,'#fff');text('Lande in Rom',60,20,13,'#1c1730');
+ if(t<5.2){cx.save();cx.translate(X,Y);cx.scale(.62,.62);cx.translate(-X,-Y);chute(X,Y+20*h,COL[0],h);cx.restore()}
+ circ(318,24,17,'#ffffffd0');line([[309,27],[327,19]],'#1c1730',3);line([[320,17],[327,19],[324,26]],'#1c1730',3);text('Wind',318,50,11,'#fff');
+ if(t>2&&t<5.1){const q=ease(t,2.1,2.8);cx.globalAlpha=.45;circ(70,86,24,'#fff');cx.globalAlpha=1;circ(70-15*q,86+13*q,10,'#fff');finger(70-15*q,86+13*q,1)}
+ if(t>=5.2){circ(176,82,6,'#fff');circ(176,82,4.5,COL[0]);line([[171,79],[171,55]],'#1c1730',3);poly([[172,54],[190,60],[172,67]],'#d42c39');tag('14 km daneben: +5',238,104,COL[0])}
+ cap(t<2.1?'Der Wind treibt dich ab':t<5.2?'Finger ziehen: Dorthin fliegst du':'Je näher am Ziel, desto mehr Punkte')}],
+tower:[7,2.4,t=>{rect(0,0,340,170,0,grad(0,150,'#8fd8f5','#e8f8ff'));rect(110,136,120,10,2,'#5a9e4b');const B=(x,y,c)=>{poly([[x-32,y+11],[x+32,y+11],[x+32,y-11],[x-32,y-11]],c);rect(x-32,y-11,64,6,0,'#ffffff40')};B(170,125,COL[1]);B(174,103,COL[2]);B(169,81,COL[3]);
+ const T0=3.008,sw=u=>170+92*Math.sin(u*2.1-.95),c=t<T0?sw(t):sw(T0),f=clamp(t-T0,0,.62),x0=sw(T0),v=(sw(T0)-sw(T0-.02))/.02,x=t<T0?sw(t):x0+v*f,y=t<T0?36:36+23*(f/.62)**2,k=t<T0?t:T0;
+ line([[0,6],[340,6]],'#7b8496',4);const tr=170+70*Math.sin((t<T0?t:t)*2.1-.95);rect(tr-16,3,32,9,4,'#4d5566');if(t<T0){line([[tr-10,10],[x-22,25]],'#4d5566',2);line([[tr+10,10],[x+22,25]],'#4d5566',2)}
+ if(t>1.9&&t<T0){for(let i=1;i<5;i++){const u=i*.13;circ(x+(sw(t)-sw(t-.02))/.02*u,36+60*u*u,2.5,'#1c1730')}}
+ B(t>=T0+.62?x0+v*.62:x,t>=T0+.62?59:y,COL[0]);if(t>2.2&&t<3.6)finger(284,96,t>T0-.1&&t<T0+.25);if(t>3.7)tag('Sitzt: +1',272,60,COL[0]);
+ cap(t<T0?'Dein Stein pendelt. Tippen lässt ihn los':t<4.2?'Er fliegt mit Schwung weiter':'Genau mittig gibt es 2 Punkte')}],
+curl:[7,2.6,t=>{rect(0,0,340,170,0,'#bfe6f7');rect(20,34,300,92,8,'#f4fbff');text('Wann war der Eiffelturm fertig?',170,18,14,'#1c1730');for(let i=0;i<=4;i++){const x=90+i*52;line([[x,38],[x,112]],'#a9d3e8',1.5);text(1800+i*50,x,119,11,'#4a6a80')}
+ const X=y=>90+(y-1800)*1.04,yr=lerp(1812,1885,ease(t,.8,3)),x=X(yr),s=ease(t,3.5,5.4),sx=lerp(44,X(1885),1-(1-s)**2*1);if(t>.7&&t<5.5){cx.setLineDash([4,4]);line([[x,38],[x,110]],COL[0],2.5);cx.setLineDash([]);tag(String(Math.round(yr)),x,48,COL[0])}
+ if(t>5.6){line([[X(1889),38],[X(1889),110]],'#118a45',3);tag('1889',X(1889)+8,48,'#118a45');tag('+5',x-34,78,COL[0])}
+ circ(t<3.5?44:sx,80,13,'#7b8496');circ(t<3.5?44:sx,78,8,COL[0]);if(t<3.5)finger(x,84,t>.6&&t<3.2);
+ cap(t<3.3?'Ziehen, bis die Zahl stimmt, dann loslassen':t<5.6?'Der Stein rutscht genau dorthin':'Je näher dran, desto mehr Punkte')}],
+cable:[7.5,4.4,t=>{rect(0,0,340,170,0,'#7a35ad');const F=(s,x,y,on)=>{rect(x-42,y-13,84,26,9,on?'#ffd23f':'#fff');text(s,x,y+1,13,'#1c1730')},a=[[112,38],[228,92]],b=[[112,92],[112,130],[326,130],[326,38],[270,38]],k=ease(t,.6,2.2),q=ease(t,3,5.6);
+ const draw=(p,k,c)=>{if(k<=0)return;const o=along(p,k);line(o,'#0005',9);line(o,c,6);return o.at(-1)};const e=draw(a,k,'#5ecb7f'),g=draw(b,q,'#ff9f43');F('Frankreich',70,38,t>.6);F('Japan',70,92,t>3);F('Tokio',228,38,t>5.6);F('Paris',270,92,t>2.2);
+ if(e&&t<2.6)finger(e[0],e[1],t<2.3);if(g&&t<6)finger(g[0],g[1],t<5.7);cap(t<2.6?'Zieh ein Kabel zum passenden Feld':'Kabel dürfen sich nicht kreuzen: außen herum')}],
+hockey:[6,2,t=>{rect(0,0,340,170,0,'#7ed957');text('Spinnen haben acht Beine',170,12,14,'#1c1730');rect(90,26,160,116,12,'#eafbe0');line([[92,84],[248,84]],'#b9dca8',2);rect(142,23,56,9,4,'#118a45');rect(142,136,56,9,4,'#d42c39');text('Stimmt',46,30,14,'#0c5a2c');text('Stimmt nicht',44,136,13,'#8a1420');
+ const k=ease(t,.6,1.8),m=ease(t,1.8,2.6),hx=lerp(lerp(222,176,k),173,m),hy=lerp(lerp(122,124,k),98,m),f=clamp((t-2.4)/.6,0,1),px=lerp(168,170,f),py=lerp(80,28,f);circ(px,py,8,'#1c1730');circ(px,py-2,5,'#4d5566');circ(hx,hy,14,COL[1]);circ(hx,hy-2,7,'#fff6');if(t<3.4)finger(hx+4,hy+4,1);
+ if(t>3)tag('Tor: +4',290,30,'#118a45');cap(t<3.2?'Schlag den Puck ins richtige Tor':'Falsches Tor: minus 2')}],
+outline:[7,3,t=>{rect(0,0,340,170,0,'#c98545');rect(60,6,220,136,4,'#fffdf6');for(let i=1;i<11;i++)line([[60+i*20,6],[60+i*20,142]],'#dcebf5',1);for(let i=1;i<7;i++)line([[60,6+i*20],[280,6+i*20]],'#dcebf5',1);
+ const s=shapes()[0],P=L.demoIt??=s.m.filter((_,i)=>i%3===0).map(([x,y],i)=>[170+x*37+1.5*Math.sin(i*.9),74+y*37+1.5*Math.cos(i*.7)]),k=clamp((t-.5)/3.6,0,1);text('Italien',98,20,14,'#1c1730');
+ if(t>4.6){cx.globalAlpha=ease(t,4.6,5.2);poly(s.m.map(([x,y])=>[170+x*37,74+y*37]),'#5ecb7f88');cx.globalAlpha=1}
+ const o=along([...P,P[0]],k);line(o,'#1c1730',3);if(t<4.4)finger(...o.at(-1),t>.4);if(t>5)tag('84 % ähnlich: +5',214,126,COL[0]);cap(t<4.5?'Den Umriss in einem Strich malen':'Größe und Platz sind egal, die Form zählt')}],
+train:[6.5,2.6,t=>{rect(0,0,340,170,0,'#8fd0f0');rect(0,78,340,70,0,'#8ccf6e');line([[0,74],[340,74]],'#7b6a58',4);const o=14-t*7,W1=(x,a,b,c)=>{rect(x,34,82,34,6,c);circ(x+16,70,6,'#1c1730');circ(x+66,70,6,'#1c1730');text(a,x+41,45,11.5,'#fff');text(b,x+41,59,13,'#fff')};
+ rect(o,40,40,28,6,'#d42c39');rect(o+6,26,10,16,2,'#1c1730');circ(o+12,70,6,'#1c1730');circ(o+30,70,6,'#1c1730');const g=ease(t,1.8,2.6),ok=t>2.9;W1(o+50,'Titanic','1912','#1f6fd0');W1(o+144+88*g,'Mondflug','1969','#1f6fd0');
+ const k=ease(t,1.5,2.8),x=lerp(129,o+141,k),y=lerp(92,34,k);cx.save();cx.shadowColor='#0005';cx.shadowBlur=ok?0:6;rect(x,y,82,34,6,ok?'#118a45':'#fff');cx.restore();text('Mauerbau',x+41,y+(ok?11:18),12,ok?'#fff':'#1c1730');if(ok){text('1961',x+41,y+25,13,'#fff');circ(x+16,70,6,'#1c1730');circ(x+66,70,6,'#1c1730')}
+ if(t>.6&&t<3)finger(x+41,y+24,t>1.2);cap(t<2.9?'Wisch die Karte in die richtige Lücke':'Vorn das Älteste, hinten das Neueste')}],
+scale:[7,3,t=>{rect(0,0,340,170,0,'#ffd58f');const k=ease(t,1,4.4),n=Math.round(Math.exp(k*Math.log(111))),a=(1-k)*-.2,g=t>.8&&t<4.4?.38*Math.min(1,(t-.8)*2,(4.4-t)*2):0;cx.save();cx.translate(118,64);poly([[-7,68],[7,68],[3,0],[-3,0]],'#8a5a3b');rect(-34,66,68,8,4,'#8a5a3b');const lx=-74*Math.cos(a),ly=-74*Math.sin(a);line([[lx,ly],[-lx,-ly]],'#5b3a22',6);circ(0,0,6,'#ffd23f');
+ for(const[x,y]of[[lx,ly],[-lx,-ly]]){line([[x-22,y+34],[x,y],[x+22,y+34]],'#5b3a22',1.5);rect(x-28,y+32,56,7,4,'#c2410c')}emo('🐎',lx,ly+16,32);const m=Math.min(9,1+Math.floor(k*9));for(let i=0;i<m;i++)emo('🐈',-lx-16+(i%3)*16,-ly+25-(i/3|0)*11,15);cx.restore();
+ tag(n+(n>1?' Katzen':' Katze'),192,18,'#1c1730');cx.save();cx.translate(282,72);cx.rotate(g);rect(-20,-36,40,72,7,'#1c1730');rect(-16,-30,32,60,3,'#8fd8f5');cx.restore();if(g>.05){line([[312,36],[326,50],[329,68]],'#c2410c',4);line([[320,62],[329,69],[335,58]],'#c2410c',4)}
+ cap(t<4.5?'Handy nach rechts kippen: Es werden mehr':'Im Gleichgewicht: genau richtig')}],
+fish:[6.5,2.4,t=>{rect(0,0,340,170,0,grad(0,150,'#5cc4e4','#14678f'));rect(0,0,340,26,0,'#d8f3fb');text('Fang: Planeten',62,13,14,'#1c1730');const F=(s,x,y,c,d)=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,36,15,0,0,7);cx.fill();poly([[x-d*32,y],[x-d*50,y-12],[x-d*50,y+12]],c);circ(x+d*24,y-4,2.5,'#1c1730');text(s,x-d*4,y+1,13,'#1c1730')};
+ const g=ease(t,.6,2.4),up=ease(t,2.7,4),mx=lerp(40,218,clamp(t/2.6,0,1)),hx=lerp(140,232,g),hy=lerp(lerp(48,112,g),30,up),c=t>2.6;F('Mond',310-t*10,66,'#ffb3a7',-1);line([[hx,0],[hx,hy]],'#fff',1.5);line([[hx,hy],[hx,hy+8],[hx-6,hy+10],[hx-8,hy+4]],'#1c1730',2.5);if(!c||t<4.2)F('Mars',c?hx-14:mx,c?hy+6:112,'#ffd23f',1);
+ if(t<4)finger(hx+4,hy+16,1);if(t>3.9)tag('+2',hx,46,'#118a45');cap(t<2.7?'Der Haken folgt deinem Finger':'Falscher Fisch: minus 3')}]};
+// Runs on its own canvas as long as the card is on screen; cx is lent to the demo for one frame
+function demo(d){const c=el('canvas','demo');c.width=680;c.height=340;c.setAttribute('role','img');c.setAttribute('aria-label','Animation: So geht '+INFO[d][0]);const my=c.getContext('2d'),t0=L.demo0??=now(),[len,key,f]=DEMO[d];
+ const step=()=>{if(!c.isConnected)return;const o=cx;cx=my;cx.setTransform(2,0,0,2,0,0);cx.globalAlpha=1;try{f(still.matches?key:(now()-t0)/1000%len)}finally{cx=o}if(!still.matches)requestAnimationFrame(step)};requestAnimationFrame(step);return c}
 function panel(){const s=S,p=$('panel');p.replaceChildren();p.classList.toggle('still',!!L.shown);L.shown=1;p.style.background=s.ph==='intro'?INFO[s.d][1]:'#ffd23f';
- if(s.ph==='intro'){const c=el('div','intro');c.append(el('div','big-ico',ICON[s.d]),el('p','step',`Disziplin ${s.di} von ${s.dn}`+(s.by?', ausgesucht von '+s.by:'')),el('h2','',INFO[s.d][0]),el('p','',INFO[s.d][2]),el('p','pts',INFO[s.d][3]));p.append(c)}
+ if(s.ph==='intro'){const c=el('div','intro');c.append(el('div','big-ico',ICON[s.d]),el('p','step',`Disziplin ${s.di} von ${s.dn}`+(s.by?', ausgesucht von '+s.by:'')),el('h2','',INFO[s.d][0]),demo(s.d),el('p','',INFO[s.d][2]),el('p','pts',INFO[s.d][3]));p.append(c)}
  else if(s.ph==='vote'){const v=L.v??=[],sent=L.a!==undefined,send=()=>{if(L.a===undefined&&S.ph==='vote'){L.a=1;act('go',L.v);ui()}};
   p.append(el('h2','',sent?'Gleich geht’s los':'Eure Themen'),el('p','',sent?'Die anderen wählen noch':`Tipp bis zu drei Themen an, noch ${3-v.length}. Mehr Stimmen, größeres Feld auf dem Rad.`));
   const w=el('div','topics');TOPICS.forEach(c=>{const b=el('button','cat'+(v.includes(c)?' on':''));b.style.background=CAT[c][2];b.append(el('span','ico',CAT[c][1]),el('span','',CAT[c][0]));b.disabled=sent;b.setAttribute('aria-pressed',v.includes(c));
@@ -1356,6 +2241,9 @@ const dark=c=>{const n=parseInt(c.slice(1),16);return`rgb(${(n>>16)*.72|0},${(n>
 const theta=()=>S.g.cr.s+S.g.cr.v*(now()-L.t0)/1000,phaseNow=()=>{const c=2*Math.PI;return Math.round(((theta()%c)+c)%c*1e4)/1e4};
 
 const grad=(y0,y1,...c)=>{const g=cx.createLinearGradient(0,y0,0,y1);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));return g};
+const landPath=()=>{const p=new Path2D;COAST.forEach(c=>{for(let i=0;i<c.length;i+=2)p[i?'lineTo':'moveTo'](mx(c[i]),my(c[i+1]));p.closePath()});return p};
+const chute=(x,y,c,h)=>{const k=1+h*.5,yy=Math.max(y-h*70,8+60*k);cx.fillStyle='#0003';cx.beginPath();cx.ellipse(x,y,11-4*h,5-2*h,0,0,7);cx.fill();line([[x,y-5],[x,y+5]],'#d42c39',2);line([[x-5,y],[x+5,y]],'#d42c39',2);
+  cx.save();cx.translate(x,yy-8);cx.scale(k,k);line([[-22,-34],[0,-8],[22,-34]],'#fff',1.5);line([[0,-34],[0,-8]],'#fff',1.5);cx.fillStyle=c;cx.beginPath();cx.moveTo(-24,-33);cx.bezierCurveTo(-20,-66,20,-66,24,-33);cx.quadraticCurveTo(16,-39,8,-33);cx.quadraticCurveTo(0,-39,-8,-33);cx.quadraticCurveTo(-16,-39,-24,-33);cx.fill();circ(0,-8,5,'#f2b48c');rect(-5,-4,10,11,4,'#1c1730');cx.restore()};
 const poly=(p,f)=>{cx.fillStyle=f;cx.beginPath();p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill()};
 const emo=(e,x,y,s,flip)=>{cx.save();cx.translate(x,y);if(flip)cx.scale(-1,1);cx.font=s+'px "Apple Color Emoji","Noto Color Emoji",system-ui';cx.fillStyle='#000';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(e,0,s*.06);cx.restore()};
 // Text on up to three lines inside a width; shrinks if one word is too long
@@ -1421,7 +2309,7 @@ curl(t){const g=S.g,val=y=>g.lo+(430-y)/380*(g.hi-g.lo),A=S.ph==='tell';
 atlas(t){const g=S.g,T=g.w?12:10,ft=t-2.5,h=clamp(1-ft/T,0,1);rect(-400,-400,1200,1500,0,grad(0,HH,'#58bdea','#2477b3'));for(let i=0;i<40;i++)wave((i*97)%430-20+6*Math.sin(t*.8+i),(i*53)%600-10,26,'#ffffff38');cx.lineJoin='round';let X=x=>x,Y=y=>y,z=1;
  if(g.w){ // World: starts with the whole map and zooms in while falling; afterwards shows target and landings
   let C;if(S.ph==='jump'){z=Math.pow(7,1-h);C=PAINT.C={z,x:clamp(L.p.x,195/z,W-195/z),y:L.p.y*(1-1/z)+88/z}}
-  else{const b=lands()[g.i].box,ps=Object.values(g.land),x0=Math.min(b[0],...ps.map(l=>l[0])),x1=Math.max(b[2],...ps.map(l=>l[0])),y0=Math.min(b[1],...ps.map(l=>l[1])),y1=Math.max(b[3],...ps.map(l=>l[1])),q={z:clamp(Math.min(310/(x1-x0),330/(y1-y0)),1,7)};q.x=clamp((x0+x1)/2,195/q.z,W-195/q.z);q.y=(y0+y1)/2;
+  else{const b=g.i<0?[g.x,g.y,g.x,g.y]:lands()[g.i].box,ps=Object.values(g.land),x0=Math.min(b[0],...ps.map(l=>l[0])),x1=Math.max(b[2],...ps.map(l=>l[0])),y0=Math.min(b[1],...ps.map(l=>l[1])),y1=Math.max(b[3],...ps.map(l=>l[1])),q={z:clamp(Math.min(310/(x1-x0||1),330/(y1-y0||1)),1,7)};q.x=clamp((x0+x1)/2,195/q.z,W-195/q.z);q.y=(y0+y1)/2;
    C=PAINT.C??=q;const k=1-Math.exp(-4*L.dt);for(const i in q)C[i]+=(q[i]-C[i])*k;z=C.z}
   X=x=>(x-C.x)*z+195;Y=y=>(y-C.y)*z+270;
   const path=l=>{const p=new Path2D;for(const r of l.rings){r.forEach((q,i)=>p[i?'lineTo':'moveTo'](ux(q[0]),uy(q[1])));p.closePath()}return p};
@@ -1429,13 +2317,11 @@ atlas(t){const g=S.g,T=g.w?12:10,ft=t-2.5,h=clamp(1-ft/T,0,1);rect(-400,-400,120
   cx.save();cx.translate(X(0),Y(0));cx.scale(z,z);cx.translate(0,3/z);cx.fillStyle='#1f7db0';cx.fill(PAINT.world,'evenodd');cx.translate(0,-3/z);cx.lineJoin='round';
   // Only the coast is drawn: a wide dark line, then land in one colour over all borders between countries
   cx.strokeStyle='#a98d4c';cx.lineWidth=2.6/z;cx.stroke(PAINT.world);cx.fillStyle=cx.strokeStyle='#f3dfa2';cx.fill(PAINT.world,'evenodd');cx.lineWidth=1.1/z;cx.stroke(PAINT.world);
-  if(S.ph==='tell'){L.goal??=path(lands()[g.i]);cx.fillStyle='#5ecb7f';cx.fill(L.goal,'evenodd');cx.strokeStyle='#1b7a3d';cx.lineWidth=1.6/z;cx.stroke(L.goal)}
+  if(S.ph==='tell'&&g.i>=0){L.goal??=path(lands()[g.i]);cx.fillStyle='#5ecb7f';cx.fill(L.goal,'evenodd');cx.strokeStyle='#1b7a3d';cx.lineWidth=1.6/z;cx.stroke(L.goal)}
   cx.restore()}
  else{cx.fillStyle=cx.strokeStyle='#f3dfa2';cx.lineWidth=3;
- PAINT.land??=(()=>{const p=new Path2D;COAST.forEach(c=>{for(let i=0;i<c.length;i+=2)p[i?'lineTo':'moveTo'](mx(c[i]),my(c[i+1]));p.closePath()});return p})();
+ PAINT.land??=landPath();
  cx.save();cx.translate(0,5);cx.fillStyle=cx.strokeStyle='#1a5f8f';cx.fill(PAINT.land);cx.stroke(PAINT.land);cx.restore();cx.save();cx.strokeStyle='#ffffff50';cx.lineWidth=11;cx.stroke(PAINT.land);cx.restore();cx.fillStyle=grad(0,HH,'#d3e6a6','#f3dfa2','#efd08a');cx.strokeStyle='#fff3cf';cx.fill(PAINT.land);cx.stroke(PAINT.land)}
- const chute=(x,y,c,h)=>{const k=1+h*.5,yy=Math.max(y-h*70,8+60*k);cx.fillStyle='#0003';cx.beginPath();cx.ellipse(x,y,11-4*h,5-2*h,0,0,7);cx.fill();line([[x,y-5],[x,y+5]],'#d42c39',2);line([[x-5,y],[x+5,y]],'#d42c39',2);
-  cx.save();cx.translate(x,yy-8);cx.scale(k,k);line([[-22,-34],[0,-8],[22,-34]],'#fff',1.5);line([[0,-34],[0,-8]],'#fff',1.5);cx.fillStyle=c;cx.beginPath();cx.moveTo(-24,-33);cx.bezierCurveTo(-20,-66,20,-66,24,-33);cx.quadraticCurveTo(16,-39,8,-33);cx.quadraticCurveTo(0,-39,-8,-33);cx.quadraticCurveTo(-16,-39,-24,-33);cx.fill();circ(0,-8,5,'#f2b48c');rect(-5,-4,10,11,4,'#1c1730');cx.restore()};
  if(S.ph==='jump'){
   if(ft>0&&h>0){const dt=Math.min(.05,L.dt),p=L.p;let jx=0,jy=0;if(L.d){jx=L.c[0]-L.d[0];jy=L.c[1]-L.d[1];const m=Math.hypot(jx,jy),k=m>60?1/m:1/60;jx*=k;jy*=k}
    p.vx+=(jx*88-p.vx)*2*dt;p.vy+=(jy*88-p.vy)*2*dt;const gust=1+.45*Math.sin(ft*1.7);p.x=clamp(p.x+(p.vx+g.wx*gust)*dt/z,4/z,W-4/z);p.y=clamp(p.y+(p.vy+g.wy*gust)*dt/z,4/z,(g.w?WH:HH)-4/z)}
@@ -1447,7 +2333,7 @@ atlas(t){const g=S.g,T=g.w?12:10,ft=t-2.5,h=clamp(1-ft/T,0,1);rect(-400,-400,120
  else{const ls=Object.entries(g.land),fx=X(g.x),fy=Y(g.y);ls.forEach(([id,l])=>{if(!l[2])return;cx.setLineDash([3,7]);line([[X(l[0]),Y(l[1])],[fx,fy]],COL[l[3]],3);cx.setLineDash([])});
   ls.forEach(([id,l])=>{circ(X(l[0]),Y(l[1]),8,'#fff');circ(X(l[0]),Y(l[1]),6,COL[l[3]])});
   line([[fx,fy],[fx,fy-34]],'#1c1730',4);cx.fillStyle='#d42c39';cx.beginPath();cx.moveTo(fx+1,fy-36);cx.lineTo(fx+26,fy-27);cx.lineTo(fx+1,fy-18);cx.fill();tag(S.q.t,fx,fy>70?fy-52:fy+24,'#1c1730');
-  ls.sort((a,b)=>a[1][2]-b[1][2]).forEach(([id,l],i)=>tag(`${pname(id)}: ${l[2]?fmt(l[2])+' km':'im Land'}  +${S.pts?.[id]||0}`,300,HH-26-(ls.length-1-i)*30,COL[l[3]]))}},
+  ls.sort((a,b)=>a[1][2]-b[1][2]).forEach(([id,l],i)=>tag(`${pname(id)}: ${l[2]?fmt(l[2])+' km':g.c?'Volltreffer':'im Land'}  +${S.pts?.[id]||0}`,300,HH-26-(ls.length-1-i)*30,COL[l[3]]))}},
 
 outline(t){const g=S.g,sh=shapes()[g.i],A=S.ph==='tell';
  // Wooden desk with a sheet of squared paper
