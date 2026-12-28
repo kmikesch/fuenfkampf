@@ -557,11 +557,11 @@ Wie ist der Durchschnitt von 4, 8 und 12?|8|6|10|12
 Welche Zahl ist durch 9 teilbar?|72|56|64|82
 Wie heißt ein Viereck mit vier gleichen Seiten und schiefen Winkeln?|Raute|Trapez|Rechteck|Drachen
 Welche Zahl ist größer als ihr Quadrat?|0,5|2|1|10
-Wie lauten die ersten Stellen der Eulerschen Zahl e?|2,71828|2,17828|2,78128|1,61803
-Wie lauten die ersten Stellen der Kreiszahl Pi?|3,14159|3,14195|3,12159|3,41519
+Wie lauten die ersten Stellen der Eulerschen Zahl e?|2,71828|1,28459|4,53017|7,11236
+Wie lauten die ersten Stellen der Kreiszahl Pi?|3,14159|2,41593|4,35914|6,11592
 Welche Zahl ist der Goldene Schnitt?|1,61803|1,41421|2,71828|1,73205
-Wie viel ist die Wurzel aus 2 ungefähr?|1,41421|1,73205|1,61803|1,21412
-Wie viele Teilchen sind ein Mol?|6,022 · 10²³|6,022 · 10²⁶|3,142 · 10²³|9,81 · 10²³
+Wie viel ist die Wurzel aus 2 ungefähr?|1,41421|2,23607|3,16228|4,58258
+Wie viele Teilchen sind ein Mol?|6,022 · 10²³|6,022 · 10⁹|6,022 · 10⁴⁵|6,022 · 10⁸⁰
 Wie schnell ist das Licht im Vakuum ungefähr?|300 000 km/s|30 000 km/s|150 000 km/s|3 000 000 km/s
 Wie groß ist die Fallbeschleunigung auf der Erde?|9,81 m/s²|8,91 m/s²|3,71 m/s²|1,62 m/s²
 Wie lautet Einsteins berühmte Formel?|E = m · c²|E = m · c|E = m² · c|E = c / m²
@@ -787,7 +787,13 @@ Wie schwer ist ein Mol Kohlenstoff?|12|g|1|100
 Wie viele Meter pro Sekunde sind 36 km/h?|10|m/s|0|50
 Wie viele Watt sind ungefähr ein PS?|736|W|100|1500
 Was ergibt 5 Fakultät?|120||10|300
-Wie viele Kanten hat ein Würfel?|12||0|30`},a=>[a[0],+a[1],a[2],+a[3],+a[4]]);
+Wie viele Kanten hat ein Würfel?|12||0|30
+Wie groß ist die Eulersche Zahl e?|2.718||1|3.5
+Wie groß ist die Kreiszahl Pi?|3.14||2|5
+Wie groß ist der Goldene Schnitt?|1.618||1|2.5
+Wie viel ist die Wurzel aus 2?|1.414||1|2
+Wie stark beschleunigt ein fallender Stein auf der Erde?|9.81|m/s²|8|12
+Wie viele Zentimeter sind ein Zoll?|2.54|cm|1|4`},a=>[a[0],+a[1],a[2],+a[3],+a[4]]);
 // tf: statement|true?|short explanation
 const TF=rows({
 labor:`Diamanten bestehen aus Kohlenstoff|1|Genau wie der Grafit im Bleistift.
@@ -1861,6 +1867,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const fmt=n=>Math.round(n).toLocaleString('de-DE',{useGrouping:Math.abs(n)>=10000});
+const places=a=>(String(a).split('.')[1]||'').length,fmtD=(n,d)=>d?n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):fmt(n); // curling answers with decimals
 // Keyed by location.search so that several test players can live in one browser tab
 const KEY='fk-pid'+location.search;
 let ME;try{ME=sessionStorage.getItem(KEY)}catch{}
@@ -2339,7 +2346,7 @@ async function runGame(){gen++;HS.ps=HS.ps.filter(p=>p.on);HS.ps.forEach(p=>p.s=
 
 // Shift the curling scale by chance so that the middle of the lane is no safe guess
 function span([,a,u,lo,hi]){const f=rnd(.15,.85),w=hi-lo;
- if(lo!==0){const st=w%20?1:w/20,l=Math.round((a-f*w)/st)*st;if(l>=0||lo<0)return[l,l+w]}
+ if(lo!==0){const st=Number.isInteger(a)&&w%20?1:w/20,l=Math.round((a-f*w)/st)*st;if(l>=0||lo<0)return[l,l+w]}
  const q=a/Math.max(f,.2)/4;let best=1;for(let e=1;e<1e10;e*=10)for(const k of[1,1.5,2,2.5,3,4,5,6,8]){const v=k*e;if(Number.isInteger(v)&&4*v>a*1.1&&Math.abs(Math.log(v/q))<Math.abs(Math.log(best/q))||4*best<=a*1.1)best=v}
  return u==='%'&&4*best>100?[0,100]:[0,4*best]}
 const DISC={
@@ -2373,7 +2380,7 @@ async tower(no=0){
    if(res.fell.includes(true))for(let z=0;z<6;z++){const q=towerSim(left);left=q.b.filter((_,j)=>!q.fell[j]);if(!q.fell.includes(true))break}
    const old=g.b;g.b=left;pre=prep(order[i+1]);g.b=old;await wait();g.b=left;g.nb=null}}
 },
-async curl(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const card=draw('num-'+HS.cat,NUM[HS.cat]),[t,a,u]=card,[lo,hi]=span(card),y=430-(a-lo)/(hi-lo)*380,g=HS.g={st:[],lo,hi,u,turn:null};
+async curl(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const card=draw('num-'+HS.cat,NUM[HS.cat]),[t,a,u]=card,[lo,hi]=span(card),y=430-(a-lo)/(hi-lo)*380,g=HS.g={st:[],lo,hi,u,dec:places(a),turn:null};
   const order=rotate(on(),r+HS.first),q=[...Array(on().length<=2?3:2)].flatMap(()=>order); // two stones each, three if only two play
   for(const p of q){if(!isOn(p.id))continue;g.turn=p.id;
    phase('aim',14000,{r:r+1,rn,q:{t}});await wait(()=>box[p.id]!==undefined||!isOn(p.id));
@@ -2385,7 +2392,7 @@ async curl(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const card=draw('num-'+HS
    g.st=g.st.filter(s=>s.y>14&&s.y<456).map(s=>({...s,vx:0,vy:0}))}
   const best={};g.st.forEach(s=>{const d=Math.abs(s.y-y);s.val=lo+(430-s.y)/380*(hi-lo);if(!(best[s.id]<d))best[s.id]=d});
   g.turn=null;g.y=y;const pts=give(score(best,[12,27,50,84,133]));
-  phase('tell',6500,{q:{t,a:fmt(a)+(u?' '+u:'')},pts});await wait()}
+  phase('tell',6500,{q:{t,a:fmtD(a,g.dec)+(u?' '+u:'')},pts});await wait()}
 },
 // No topic to pick: every round is a country, a city in Europe or a big city of the world, each kind at least once
 async atlas(){const rn=5,all=['eu','welt','metro'],kinds=shuffle([...all,...shuffle(all).slice(1)]);
@@ -2719,15 +2726,15 @@ curl(t){const g=S.g,val=y=>g.lo+(430-y)/380*(g.hi-g.lo),A=S.ph==='tell';
  rect(32,-300,346,1300,0,'#6fc3ff30');rect(38,-300,334,1300,0,grad(0,HH,'#f4fbff','#bcd9f2'));for(const[a,w]of[[70,26],[250,44]]){cx.save();cx.beginPath();cx.rect(38,-300,334,1300);cx.clip();poly([[a+160,-300],[a+160+w,-300],[a-120+w,900],[a-120,900]],'#ffffff90');cx.restore()}for(let i=0;i<9;i++)line([[60+i*38,-200],[40+i*42,900]],'#dcf0fa',2);for(const x of[38,372]){line([[x,-300],[x,1000]],'#b23a2f',9);line([[x-2,-300],[x-2,1000]],'#e2685b',3)}
  for(const[x,d]of[[10,1],[380,-1]]){flood(x,-30,x+d*150,330,170,'55');circ(x,-2,9,'#fff');circ(x,-2,17,'#ffffff40')}
  if(A){const k=Math.min(1,t/.5);rect(38,g.y-46*k,334,92*k,0,'#d42c3933');rect(38,g.y-22*k,334,44*k,0,'#d42c3966');line([[38,g.y],[372,g.y]],'#d42c39',4)}
- for(let i=0;i<=4;i++){const y=430-i*95;line([[38,y],[372,y]],'#8db8d288',2);const l=fmt(g.lo+i*(g.hi-g.lo)/4)+(i===4&&g.u?' '+g.u:'');cx.font='800 15px Nunito';const w=cx.measureText(l).width+12;rect(42,y-12,w,24,8,'#1c1730');text(l,42+w/2,y+1,15,'#fff')}
+ for(let i=0;i<=4;i++){const y=430-i*95;line([[38,y],[372,y]],'#8db8d288',2);const l=fmtD(g.lo+i*(g.hi-g.lo)/4,g.dec&&2)+(i===4&&g.u?' '+g.u:'');cx.font='800 15px Nunito';const w=cx.measureText(l).width+12;rect(42,y-12,w,24,8,'#1c1730');text(l,42+w/2,y+1,15,'#fff')}
  const stone=(x,y,c)=>{circ(x+3,y+7,18,'#3c6a8850');ball(x,y,18,'#7b8496');circ(x,y,13,'#5b6474');ball(x,y,12,c);rect(x-10,y-1,20,8,4,'#0003');rect(x-10,y-4,20,8,4,'#fff')};
  if(!L.st){L.st=g.st.map(s=>({...s}));L.acc=0}if(S.ph==='slide'){L.acc=Math.min(.25,L.acc+L.dt);while(L.acc>=1/120){L.acc-=1/120;curlStep(L.st,1/120)}}
  L.st.forEach(s=>stone(s.x,s.y,COL[s.c]));
- if(A)g.st.forEach((s,i)=>tag(fmt(s.val),s.x,s.y+(s.y>400?-28:28),COL[s.c]));
+ if(A)g.st.forEach((s,i)=>tag(fmtD(s.val,g.dec),s.x,s.y+(s.y>400?-28:28),COL[s.c]));
  if(S.ph==='aim'&&mine()&&L.d&&!L.aim&&S.endAt-now()<350&&Math.hypot(L.d[0]-L.c[0],L.d[1]-L.c[1])>10){const p=aimAt(L.c);if(p){L.aim=p;act('go',p)}}
  if(S.ph==='aim'){const p=mine()&&(L.aim||L.d&&aimAt(L.c));
   if(p){line([[195,490],p],'#1c173040',6);line([[38,p[1]],[372,p[1]]],col(ME),4);cx.globalAlpha=.45;stone(p[0],p[1],col(ME));cx.globalAlpha=1;
-   const l=fmt(val(p[1]))+(g.u?' '+g.u:'');cx.font='800 24px Nunito,system-ui,sans-serif';const w=cx.measureText(l).width+24,hi=p[1]<72,x=hi?(p[0]<205?368-w:112):clamp(p[0]-w/2,112,368-w),y=hi?p[1]:p[1]-46;rect(x,y-20,w,40,14,col(ME));text(l,x+w/2,y+1,24,'#fff')}
+   if(!g.dec){const l=fmt(val(p[1]))+(g.u?' '+g.u:'');cx.font='800 24px Nunito,system-ui,sans-serif';const w=cx.measureText(l).width+24,hi=p[1]<72,x=hi?(p[0]<205?368-w:112):clamp(p[0]-w/2,112,368-w),y=hi?p[1]:p[1]-46;rect(x,y-20,w,40,14,col(ME));text(l,x+w/2,y+1,24,'#fff')}}
   stone(195,490,col(g.turn))}},
 
 atlas(t){const g=S.g,T=g.w?9:10,ft=t-2.5,h=clamp(1-ft/T,0,1);if(!g.w)rect(-400,-400,1200,1500,0,grad(0,HH,'#24489a','#121a52'));for(let i=0;!g.w&&i<40;i++)wave((i*97)%430-20+6*Math.sin(t*.8+i),(i*53)%600-10,26,'#ffffff24');cx.lineJoin='round';let X=x=>x,Y=y=>y,z=1;
