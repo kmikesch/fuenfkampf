@@ -1674,7 +1674,7 @@ curl:['Schätz-Curling','#bfe6f7','Jede Antwort ist eine Zahl. Zieh die Linie au
 atlas:['Fallschirm-Atlas','#3aa5de','Lande an der gesuchten Stadt oder im gesuchten Land. Zieh den Finger dorthin, wohin du fliegen willst. Achte auf den Wind.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
 cable:['Kabelsalat','#7a35ad','Zieh ein Kabel zum passenden Feld und lass dort los. Kabel dürfen sich nicht kreuzen. Tippen löst ein Kabel. Mit dem letzten Kabel bist du fertig, danach siehst du, was stimmt.','Jedes richtige Paar 2 Punkte. Schnellster ohne Fehler: 2 extra'],
 hockey:['Wahrheits-Hockey','#7ed957','Stimmt die Behauptung, muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat.','Richtiges Tor plus 4, falsches Tor minus 2'],
-outline:['Umriss-Zeichner','#f0b878','Male den Umriss in einem Strich aufs Papier. Neu ansetzen fängt von vorn an.','Bis zu 5 Punkte, je ähnlicher, desto mehr. Beste Zeichnung: 1 extra'],
+outline:['Umriss-Zeichner','#f0b878','Male den Umriss aufs Papier, Inseln als eigene Striche dazu. „Zurück“ löscht den letzten Strich.','Bis zu 5 Punkte, je ähnlicher, desto mehr. Beste Zeichnung: 1 extra'],
 train:['Zeitzug','#8fd0f0','Vorn ist das Älteste. Wisch jede Karte in ihre Lücke, auch ganz vorn oder ganz hinten. Bei Filmen zählt die Uraufführung.','Fünf Karten je Zug, jede richtige 1 Punkt. Schnellster ohne Fehler: 2 extra'],
 scale:['Kipp-Waage','#ffd58f','Wie viele wiegen gleich viel? Kipp dein Handy nach rechts für mehr, nach links für weniger. Mit dem Finger ziehen geht auch.','Bis zu 5 Punkte, je genauer, desto mehr. Am nächsten dran: 1 extra'],
 fish:['Antwort-Angeln','#5cc4e4','Alle angeln im selben Teich. Fang die passenden Fische, bevor es ein anderer tut, und weich den falschen aus.','Richtiger Fisch 2 Punkte, falscher minus 3']};
@@ -1735,9 +1735,29 @@ function toLand(l,x,y){const lo=x*360/W-180,la=84-y/1.25;let ins=false,d=1e9;
 
 /* ---------- Outline drawing: compare shapes regardless of place and size ---------- */
 let SHAPES=null;
-// 100 = identical, 50 = no better than a plain circle, so that round countries are not a gift
+// A plain circle is the zero line: round countries are not a gift. Two things count, the covered area and how close
+// the two lines run. A tilt of up to 20 degrees is turned straight first.
 const DISK=[...Array(40)].map((_,i)=>[Math.cos(i*Math.PI/20)*.565,Math.sin(i*Math.PI/20)*.565]);
-function like(q,m){const v=iou(q,m),c=iou(DISK,m);return Math.round(v>c?50+50*(v-c)/(1-c):50*v/c)}
+const areaOf=p=>Math.abs(p.reduce((n,a,i)=>{const b=p[(i+1)%p.length];return n+a[0]*b[1]-b[0]*a[1]},0))/2;
+const centre=p=>[p.reduce((n,q)=>n+q[0],0)/p.length,p.reduce((n,q)=>n+q[1],0)/p.length];
+// n points at even distances along a closed line
+function even(p,n=100){const len=p.map((a,i)=>Math.hypot(p[(i+1)%p.length][0]-a[0],p[(i+1)%p.length][1]-a[1])),all=len.reduce((a,b)=>a+b,0),out=[];
+ for(let k=0,i=0,done=0;k<n;k++){const at=all*k/n;while(done+len[i]<at)done+=len[i++];const a=p[i],b=p[(i+1)%p.length],f=len[i]?(at-done)/len[i]:0;out.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}return out}
+// Mean distance between two lines, both ways
+function gap(a,b){let sum=0;for(const[x,y]of[[a,b],[b,a]])for(const p of x){let m=1e9;for(const q of y)m=Math.min(m,(p[0]-q[0])**2+(p[1]-q[1])**2);sum+=Math.sqrt(m)}return sum/(a.length+b.length)}
+const turned=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return p.map(([x,y])=>[x*c-y*s,x*s+y*c])};
+const islands=sh=>sh.rings.slice(1).filter(r=>areaOf(r)>=.03);
+// drawn: list of closed lines in screen units, the largest is the country, the others are islands.
+// Returns {score 0..100, rings: the lines moved, scaled and turned onto the shape} or null for a dot.
+function judge(drawn,sh){const big=drawn.reduce((a,b)=>areaOf(b)>areaOf(a)?b:a),z=norm(big);if(!z)return null;
+ const m=even(sh.m);let ang=0,d=1e9;
+ for(let deg=-20;deg<=20;deg+=4){const t=deg*Math.PI/180,g=gap(even(turned(z.q,t)),m);if(g<d-(deg?.001:0)){d=g;ang=t}}
+ const q=turned(z.q,ang),v=iou(q,sh.m),c=iou(DISK,sh.m),cd=gap(even(DISK),m);
+ const area=(v-c)/Math.max(.3,1-c),line=(cd-d)/Math.max(.08,cd),both=(area+line)/2;
+ let score=both>0?30+Math.min(70,85*both):30*v/c*Math.max(0,1+line/2);
+ const rings=[q],free=drawn.filter(r=>r!==big).map(r=>turned(r.map(z.f),ang));let extra=0;
+ for(const is of islands(sh)){const at=centre(is),i=free.findIndex(r=>Math.hypot(centre(r)[0]-at[0],centre(r)[1]-at[1])<.4);if(i>=0){extra+=4;rings.push(...free.splice(i,1))}}
+ return{score:Math.round(Math.min(100,Math.max(0,score)+Math.min(8,extra))),rings:[...rings,...free]}}
 const GN=120,GS=1.8; // raster of 120 x 120 cells over -1.8..1.8, where the shape's area is 1
 function fillGrid(p){const m=new Uint8Array(GN*GN);for(let r=0;r<GN;r++){const y=((r+.5)/GN*2-1)*GS,xs=[];
   for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a[1]>y!==b[1]>y)xs.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
@@ -2093,10 +2113,13 @@ async atlas(){const rn=5,all=['eu','welt','metro'],kinds=shuffle([...all,...shuf
   const pts=give(score(Object.fromEntries(Object.entries(got).map(([id,l])=>[id,l[2]])),metro?[200,500,1000,2000,4000]:world?[0,400,1000,2000,4000]:[50,150,300,600,1200]));
   phase('tell',6500,{g:{w:world?1:0,c:land?0:1,i:land?la:-1,x,y,land:got},pts});await wait()}
 },
-async outline(){const rn=4;for(let r=0;r<rn;r++){const n=draw('umriss',shapes().map(s=>s.n)),i=shapes().findIndex(s=>s.n===n),me=shapes()[i].m;
+async outline(){const rn=4;for(let r=0;r<rn;r++){const n=draw('umriss',shapes().map(s=>s.n)),i=shapes().findIndex(s=>s.n===n);
   phase('sketch',24000,{r:r+1,rn,q:{t:n},g:{i}});await wait(allIn);
-  const got={},pts={};on().forEach(p=>{const v=box[p.id];if(!Array.isArray(v)||v.length<16||v.length>200||!v.every(x=>typeof x==='number'&&isFinite(x)&&Math.abs(x)<2000))return;
-   const q=[];for(let k=0;k+1<v.length;k+=2)q.push([v[k],v[k+1]]);const z=norm(q);if(z)got[p.id]=[like(z.q,me),z.q.map(p=>p.map(v=>Math.round(v*1000)))]});
+  const got={},pts={};on().forEach(p=>{const v=box[p.id];
+   // one list of x,y numbers per stroke
+   if(!Array.isArray(v)||!v.length||v.length>8||!v.every(l=>Array.isArray(l)&&l.length>=8&&l.every(x=>typeof x==='number'&&isFinite(x)&&Math.abs(x)<2000))||v.flat().length>240)return;
+   const j=judge(v.map(l=>{const q=[];for(let k=0;k+1<l.length;k+=2)q.push([l[k],l[k+1]]);return q}),shapes()[i]);
+   if(j)got[p.id]=[j.score,j.rings.map(r=>r.map(p=>p.map(v=>Math.round(v*1000))))]});
   const best=Math.max(...Object.values(got).map(g=>g[0]));
   Object.entries(got).forEach(([id,[c]])=>{pts[id]=(c>=80?5:c>=72?4:c>=64?3:c>=55?2:c>=40?1:0)+(Object.keys(got).length>1&&c===best&&c>=40?1:0);add(id,pts[id])});
   phase('tell',8000,{g:{i,got},pts});await wait()}
@@ -2239,7 +2262,7 @@ hockey:[6,2,t=>{rect(0,0,340,170,0,'#7ed957');text('Spinnen haben acht Beine',17
 outline:[7,3,t=>{rect(0,0,340,170,0,'#c98545');rect(60,6,220,136,4,'#fffdf6');for(let i=1;i<11;i++)line([[60+i*20,6],[60+i*20,142]],'#dcebf5',1);for(let i=1;i<7;i++)line([[60,6+i*20],[280,6+i*20]],'#dcebf5',1);
  const s=shapes()[0],P=L.demoIt??=s.m.filter((_,i)=>i%3===0).map(([x,y],i)=>[170+x*37+1.5*Math.sin(i*.9),74+y*37+1.5*Math.cos(i*.7)]),k=clamp((t-.5)/3.6,0,1);text('Italien',98,20,14,'#1c1730');
  if(t>4.6){cx.globalAlpha=ease(t,4.6,5.2);poly(s.m.map(([x,y])=>[170+x*37,74+y*37]),'#5ecb7f88');cx.globalAlpha=1}
- const o=along([...P,P[0]],k);line(o,'#1c1730',3);if(t<4.4)finger(...o.at(-1),t>.4);if(t>5)tag('84 % ähnlich: +5',214,126,COL[0]);cap(t<4.5?'Den Umriss in einem Strich malen':'Größe und Platz sind egal, die Form zählt')}],
+ const o=along([...P,P[0]],k);line(o,'#1c1730',3);if(t<4.4)finger(...o.at(-1),t>.4);if(t>5)tag('84 % ähnlich: +5',214,126,COL[0]);cap(t<4.5?'Den Umriss malen, Inseln extra':'Größe und Platz sind egal, die Form zählt')}],
 train:[6.5,2.6,t=>{rect(0,0,340,170,0,'#8fd0f0');rect(0,78,340,70,0,'#8ccf6e');line([[0,74],[340,74]],'#7b6a58',4);const o=14-t*7,W1=(x,a,b,c)=>{rect(x,34,82,34,6,c);circ(x+16,70,6,'#1c1730');circ(x+66,70,6,'#1c1730');text(a,x+41,45,11.5,'#fff');text(b,x+41,59,13,'#fff')};
  rect(o,40,40,28,6,'#d42c39');rect(o+6,26,10,16,2,'#1c1730');circ(o+12,70,6,'#1c1730');circ(o+30,70,6,'#1c1730');const g=ease(t,1.8,2.6),ok=t>2.9;W1(o+50,'Titanic','1912','#1f6fd0');W1(o+144+88*g,'Mondflug','1969','#1f6fd0');
  const k=ease(t,1.5,2.8),x=lerp(129,o+141,k),y=lerp(92,34,k);cx.save();cx.shadowColor='#0005';cx.shadowBlur=ok?0:6;rect(x,y,82,34,6,ok?'#118a45':'#fff');cx.restore();text('Mauerbau',x+41,y+(ok?11:18),12,ok?'#fff':'#1c1730');if(ok){text('1961',x+41,y+25,13,'#fff');circ(x+16,70,6,'#1c1730');circ(x+66,70,6,'#1c1730')}
@@ -2300,7 +2323,12 @@ const yr=y=>y<0?-y+' v. Chr.':String(y);
 const kg=k=>k>=1000?(k/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+' t':k>=1?k.toLocaleString('de-DE',{maximumFractionDigits:1})+' kg':(k*1000).toLocaleString('de-DE',{maximumFractionDigits:1})+' g';
 const card=(e,x,y,k)=>{cx.save();cx.translate(x,y);cx.scale(k,k);cx.save();cx.shadowColor='#0006';cx.shadowBlur=12;cx.shadowOffsetY=5;rect(-74,-46,148,92,12,'#fffaf0');cx.restore();rect(-74,-46,148,24,12,'#ffd23f');rect(-74,-32,148,10,0,'#ffd23f');text('Wann war das?',0,-33,13,'#1c1730');wrapText(e[0],0,12,132,17,'#1c1730');cx.restore()};
 // Send the drawing with at most 90 points
-function sendShape(){if(L.sent||!(L.pts?.length>9))return;L.sent=1;const p=L.pts,n=Math.min(90,p.length),v=[];for(let i=0;i<n;i++){const q=p[Math.floor(i*p.length/n)];v.push(Math.round(q[0]),Math.round(q[1]))}act('go',v);tock()}
+// Outline game: up to 8 strokes, each one closed piece. Two buttons under the paper.
+const UNDO=[40,506,130,46],DONE=[190,506,160,46];
+const hit=([x,y,w,h],p)=>p[0]>x&&p[0]<x+w&&p[1]>y-6&&p[1]<y+h+8;
+const strokes=()=>(L.ink||[]).filter(l=>l.length>=4),drawnEnough=()=>strokes().flat().length>9;
+function sendShape(){if(L.sent||!drawnEnough())return;L.sent=1;const all=strokes(),total=all.flat().length;
+ act('go',all.map(p=>{const n=Math.min(p.length,Math.max(4,Math.floor(90*p.length/total))),v=[];for(let i=0;i<n;i++){const q=p[Math.floor(i*p.length/n)];v.push(Math.round(q[0]),Math.round(q[1]))}return v}));tock()}
 
 const wave=(x,y,w,c)=>{cx.strokeStyle=c;cx.lineWidth=2;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+w/4,y-5,x+w/2,y);cx.quadraticCurveTo(x+w*.75,y+5,x+w,y);cx.stroke()};
 // Round thing with light from the top left
@@ -2383,17 +2411,18 @@ outline(t){const g=S.g,sh=shapes()[g.i],A=S.ph==='tell';
  cx.save();cx.shadowColor='#0006';cx.shadowBlur=16;cx.shadowOffsetY=6;rect(16,12,358,480,6,'#fffdf6');cx.restore();
  cx.save();cx.beginPath();cx.rect(16,12,358,480);cx.clip();for(let i=0;i<20;i++){line([[16+i*20,12],[16+i*20,492]],'#cfe3f2',1);line([[16,12+i*26],[374,12+i*26]],'#cfe3f2',1)}cx.restore();
  cx.save();cx.translate(195,12);cx.rotate(-.04);rect(-44,-11,88,24,2,'#ffe48ac0');cx.restore();
- if(!A){const p=L.pts,done=L.sent,c=col(ME);
-  if(p?.length>1){if(L.path===null||done){cx.globalAlpha=.16;poly(p,c);cx.globalAlpha=1;line([...p,p[0]],c,5)}
-   else{line(p,c,5);cx.setLineDash([3,9]);line([p.at(-1),p[0]],c+'80',3);cx.setLineDash([])}}
-  if(!p&&!done){cx.globalAlpha=.75+.25*Math.sin(t*4);text('Male den Umriss in einem Strich',195,232,18,'#5c6b7a');cx.globalAlpha=1;text('Größe und Platz sind egal, die Form zählt',195,258,14,'#5c6b7a')}
+ if(!A){const all=L.ink||[],done=L.sent,c=col(ME);
+  all.forEach(p=>{if(p.length<2)return;
+   if(p!==L.path||done){cx.globalAlpha=.16;poly(p,c);cx.globalAlpha=1;line([...p,p[0]],c,5)}
+   else{line(p,c,5);cx.setLineDash([3,9]);line([p.at(-1),p[0]],c+'80',3);cx.setLineDash([])}});
+  if(!all.length&&!done){cx.globalAlpha=.75+.25*Math.sin(t*4);text('Male den Umriss, Inseln extra dazu',195,232,18,'#5c6b7a');cx.globalAlpha=1;text('Größe und Platz sind egal, die Form zählt',195,258,14,'#5c6b7a')}
   if(L.d&&L.path){const[x,y]=L.path.at(-1);cx.save();cx.translate(x,y);cx.rotate(.6);poly([[0,0],[-6,-15],[6,-15]],'#f1cf9d');poly([[0,0],[-2.4,-6],[2.4,-6]],c);rect(-6,-73,12,58,1,'#ffc21a');rect(-2,-73,4,58,0,'#e09a00');rect(-6,-80,12,8,0,'#c9ced6');rect(-6,-90,12,11,4,'#f08aa0');cx.restore()}
-  if(done)tag('Abgegeben',195,528,'#118a45');else button('Fertig',p?.length>9);
-  if(p&&!done&&S.endAt-now()<600)sendShape();return}
+  if(done)tag('Abgegeben',195,528,'#118a45');else{const b=([x,y,w,h],t,on)=>{rect(x,y+4,w,h,16,'#0004');rect(x,y,w,h,16,on?'#1c1730':'#8c8797');text(t,x+w/2,y+h/2+1,19,'#fff')};b(UNDO,'Zurück',all.length>0);b(DONE,'Fertig',drawnEnough())}
+  if(!done&&S.endAt-now()<600)sendShape();return}
  // Solution: the real shape grows onto the sheet, the drawings lie on top of it
  const R=sh.rings.flat(),X=R.map(p=>p[0]),Y=R.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=Math.min(300/(x1-x0),330/(y1-y0)),e=1-Math.exp(-5*t),f=p=>[195+(p[0]-(x0+x1)/2)*k*e,205+(p[1]-(y0+y1)/2)*k*e];
  cx.save();cx.shadowColor='#0004';cx.shadowBlur=8;cx.shadowOffsetY=4;sh.rings.forEach(r=>poly(r.map(f),'#74cf8d'));cx.restore();sh.rings.forEach(r=>{const q=r.map(f);poly(q,grad(60,380,'#8fe0a3','#4fb673'));line([...q,q[0]],'#1f6b3d',2.5)});
- const l=Object.entries(g.got).sort((a,b)=>b[1][0]-a[1][0]);cx.globalAlpha=clamp(t*2-.6,0,1);l.forEach(([id,[,q]])=>{const p=q.map(p=>f([p[0]/1000,p[1]/1000]));line([...p,p[0]],'#ffffffc0',6);line([...p,p[0]],col(id),3.5)});cx.globalAlpha=1;
+ const l=Object.entries(g.got).sort((a,b)=>b[1][0]-a[1][0]);cx.globalAlpha=clamp(t*2-.6,0,1);l.forEach(([id,[,rs]])=>rs.forEach(q=>{const p=q.map(p=>f([p[0]/1000,p[1]/1000]));line([...p,p[0]],'#ffffffc0',6);line([...p,p[0]],col(id),3.5)}));cx.globalAlpha=1;
  if(l.length)results(l.map(([id,[c]])=>[id,`${c} % getroffen, ${plus(id)}`]),474);else tag('Keiner hat gezeichnet',195,474,'#1c1730')},
 
 train(t){const g=S.g,A=S.ph==='tell',TY=212;
@@ -2541,7 +2570,9 @@ cv.addEventListener('pointerdown',e=>{if(!S?.g||pid!==null)return;pid=e.pointerI
  if(S.ph==='wire'){L.path=null;if(L.sent||S.done.includes(ME))return;const n=nodeAt(...p);if(!n)return;
   const i=L.w.findIndex(w=>w.a===n.i||w.b===n.i);if(i>=0){L.w.splice(i,1);tock();act('prog',wired());return}
   L.from=n;L.path=[[n.x,n.y]]}
- if(S.ph==='sketch'&&!L.sent){if(L.pts?.length>9&&inBtn(p))sendShape();else if(p[1]<494)L.path=L.pts=[p]}
+ if(S.ph==='sketch'&&!L.sent){L.ink??=[];L.path=null;
+  if(hit(DONE,p))sendShape();else if(hit(UNDO,p))L.ink.pop();
+  else if(p[1]<494){const last=L.ink.at(-1),e=last?.at(-1);if(e&&Math.hypot(p[0]-e[0],p[1]-e[1])<18)L.path=last;else if(L.ink.length<8)L.ink.push(L.path=[p])}}
  if(S.ph==='waage'){if(inBtn(p)){if(!L.sent&&L.u!==undefined){L.sent=1;act('go',countOf(L.u,S.g.max));tock()}L.d=null}else L.u0=L.u}
  if(S.ph==='hock')mallet(p)});
 function mallet(p){if(!isFinite(p[0]+p[1]))return;L.my=[p[0],p[1]-34];if(role==='host'||now()-sentAt>14){sentAt=now();act('mal',L.my.map(Math.round))}}
@@ -2576,6 +2607,7 @@ const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!S?.g||!L.d)return;
  if((S.ph==='hock')&&L.my)act('mal',L.my.map(Math.round));
  if(S.ph==='zug'&&e.type==='pointerup'&&L.tr&&!L.tr.fly&&S.g.cards[L.tr.k]&&L.d[1]-L.c[1]>30){const x=clamp(195+L.c[0]-L.d[0],80,310);L.tr.fly={at:slotAt(L.tr,x),c:S.g.cards[L.tr.k],x,y:clamp(444+L.c[1]-L.d[1],390,470),t0:now()};tock()}
  if(S.ph==='wire'&&e.type==='pointerup'&&L.path&&!L.sent){L.c=pos(e);wire(L.c);plug(L.c)}
+ if(S.ph==='sketch'&&L.path?.length<4&&!L.sent)L.ink.splice(L.ink.indexOf(L.path),1); // a mere tap is no stroke
  L.d=null;L.path=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
