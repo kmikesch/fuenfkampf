@@ -1981,14 +1981,19 @@ const boatX=i=>W*(i+.5)/S.ps.length;
 // [kind, answer index or -1 for a chick, path]. The path is a list of x, y, arrives, leaves: walk, stop, walk
 const YDUR=24,YFLY=.7,YSLING=[195,505];
 const YSPEED={wm:58,wf:55,huhn:36,hahn:40,ente:26,kueken:34},YSTOP={wm:[.6,1.4],wf:[.6,1.4],huhn:[1.1,2.4],hahn:[1,2.2],ente:[1,2],kueken:[.6,1.6]},YSTRIDE={wm:17,wf:17,huhn:26,hahn:28,ente:18,kueken:12};
-function yardPath(kind,x,y){const r1=v=>Math.round(v*10)/10,p=[Math.round(x),Math.round(y),0,r1(rnd(.3,2))];
- for(let t=p[3];t<YDUR+12;){let nx,ny,d;do{nx=rnd(58,332);ny=rnd(110,425);d=Math.hypot(nx-x,ny-y)}while(d<35||d>140);
-  const arrive=r1(t+d/YSPEED[kind]),leave=r1(arrive+rnd(...YSTOP[kind]));p.push(Math.round(nx),Math.round(ny),arrive,leave);x=nx;y=ny;t=leave}
- return p}
+// Every bird walks from stop to stop. A new stretch is taken only if it stays YGAP away from all the others, else the bird waits
+const YGAP=75;
+function yardWalk(birds){const r1=v=>Math.round(v*10)/10;
+ for(;;){const me=birds.reduce((a,b)=>b[2].at(-1)<a[2].at(-1)?b:a),p=me[2],t=p.at(-1),x=p.at(-4),y=p.at(-3);if(t>=YDUR+12)return birds;
+  let found=false;for(let n=0;n<30&&!found;n++){const nx=Math.round(rnd(58,332)),ny=Math.round(rnd(110,425)),d=Math.hypot(nx-x,ny-y);if(d<35||d>140)continue;
+   const arrive=r1(t+d/YSPEED[me[0]]),leave=r1(arrive+rnd(...YSTOP[me[0]])),next=[me[0],-1,[...p,nx,ny,arrive,leave]];found=true;
+   const end=Math.max(leave,...birds.map(o=>o[2].at(-1)));for(let u=t;found&&u<=end+.1;u+=.15){const a=birdAt(next,u);found=birds.every(o=>{if(o===me)return true;const q=birdAt(o,u);return Math.hypot(a.x-q.x,a.y-q.y)>=YGAP})}
+   if(found)p.push(nx,ny,arrive,leave)}
+  if(!found)p[p.length-1]=r1(t+.4)}}
 function yardBirds(n,chicks){const mix=a=>a.sort(()=>Math.random()-.5),kinds=mix(['wm','huhn','ente','wf','hahn']).slice(0,n);
  if(!kinds.includes('huhn'))kinds[0]='huhn';if(!kinds.includes('wm'))kinds[1]='wm';for(let i=0;i<chicks;i++)kinds.push('kueken');
  const spot=mix([[90,150],[290,150],[195,215],[90,300],[300,300],[195,390],[90,410],[300,410]]);
- return kinds.map((k,i)=>[k,i<n?i:-1,yardPath(k,spot[i][0]+rnd(-18,18),spot[i][1]+rnd(-15,15))])}
+ return yardWalk(kinds.map((k,i)=>[k,i<n?i:-1,[Math.round(spot[i][0]+rnd(-18,18)),Math.round(spot[i][1]+rnd(-15,15)),0,Math.round(rnd(3,20))/10]]))}
 // Where a bird is at a time, which way it is heading and how far it has walked on this stretch
 function birdAt([kind,,p],t){let i=0;while(i+4<p.length&&t>=p[i+6])i+=4;
  const x=p[i],y=p[i+1];
@@ -2056,7 +2061,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='19';
+const VERSION='20';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
