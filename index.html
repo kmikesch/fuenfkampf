@@ -2157,7 +2157,7 @@ async curl(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const card=draw('num-'+HS
 },
 // No topic to pick: every round is a country, a city in Europe or a big city of the world, each kind at least once
 async atlas(){const rn=5,all=['eu','welt','metro'],kinds=shuffle([...all,...shuffle(all).slice(1)]);
- for(let r=0;r<rn;r++){HS.cat=kinds[r];const world=HS.cat!=='eu',metro=HS.cat==='metro',pool=metro?METRO:world?lands().map((l,i)=>[l.n,i,l.lv]).filter(l=>l[2]===1):CITY;
+ for(let r=0;r<rn;r++){HS.cat=kinds[r];const world=HS.cat!=='eu',metro=HS.cat==='metro',pool=metro?METRO:world?lands().map((l,i)=>[l.n,i,l.lv]).filter(l=>l[2]):CITY;
   const [t,la,lo]=draw('ort-'+HS.cat,pool),land=world&&!metro?lands()[la]:null,[x,y]=land?land.mid:world?[ux(lo),uy(la)]:[mx(lo),my(la)];
   let sx,sy,far;do{sx=world?rnd(0,W):rnd(40,350);sy=world?rnd(12,150):rnd(50,510);far=world?hav(latOf(sy),lonOf(sx),latOf(y),lonOf(x)):Math.hypot(sx-x,sy-y)}while(far<(world?4500:150)||far>(world?10000:300));
   const a=rnd(0,6.28),w=rnd(16,30);
