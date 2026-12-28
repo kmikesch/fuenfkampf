@@ -60,9 +60,9 @@ label[for=name]{margin-bottom:-8px;font-weight:800}
 .pop h2{font-size:26px;line-height:1.15;margin:0 0 14px;text-align:center}#howB{display:flex;flex-direction:column;gap:12px}
 .way{display:grid;grid-template-columns:44px 1fr;column-gap:10px;text-align:left;align-items:center;padding:10px 14px}.way i{font-style:normal;font-size:28px;grid-row:span 2;background:#ffffff38;border-radius:12px;width:44px;height:44px;line-height:44px;text-align:center}.way small{font-size:14px;font-weight:600;line-height:1.25}
 #howB .plain,#panel>button.plain{background:none;color:#fff;box-shadow:none;min-height:44px;font-size:16px}
-.pick{display:flex;flex-wrap:wrap;gap:8px}
-.pick button{min-height:44px;font-size:15px;padding:6px 12px;background:#ffffff1a;box-shadow:inset 0 0 0 2px #ffffff40}
-.pick button.on,.pick button.on:disabled{background:var(--gold);color:#3b1500;box-shadow:var(--gloss);opacity:1}.pick button:disabled{opacity:.35}.pick .dice{background:var(--violet)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}.pick .cat{min-height:56px;font-size:15px;line-height:1.15;gap:8px;padding:6px 9px;text-shadow:0 2px 0 #0004;box-shadow:var(--gloss)}.pick .ico{font-size:26px}.pick .cat:disabled:not(.on){opacity:.4}
+@media(max-width:360px){.pick .cat{font-size:13px;gap:5px;padding:5px 6px}.pick .ico{font-size:20px}}
+@media(max-height:600px){.pick{gap:6px}.pick .cat{min-height:44px;font-size:14px}.pick .ico{font-size:22px}}
 /* Game */
 #game{position:relative;height:100%;display:flex;flex-direction:column;background:var(--deep)}
 #top{margin:8px 8px 0;height:84px;flex:none;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:6px 14px;border-radius:20px;background:linear-gradient(#fff,#efe8ff);color:var(--mid);box-shadow:0 5px 0 #8b63d9;position:relative}
@@ -1908,7 +1908,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='13';
+const VERSION='14';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
@@ -2397,7 +2397,7 @@ function how(own){const b=$('howB');b.replaceChildren();$('how').hidden=false;$(
  if(!own){for(const[i,n,t,f]of[['👑','Selber wählen','Du suchst fünf Spiele aus',()=>how(1)],['🔄','Reihum','Ihr sucht abwechselnd aus',()=>start('turn')],['🎲','Zufall','Fünf Spiele werden ausgelost',()=>start('luck')]]){if(n==='Reihum'&&on().length<2)continue;
    const q=el('button','way');q.append(el('i','',i),el('span','',n),el('small','',t));q.onclick=()=>{tock();f()};b.append(q)}
   const c=el('button','plain','Zurück');c.onclick=()=>$('how').hidden=true;b.append(c);return}
- const k=el('div','pick');ORDER.forEach(d=>{const on=HS.own.includes(d),q=el('button',on?'on':'',(on?HS.own.indexOf(d)+1+'. ':'')+ICON[d]+' '+INFO[d][0]);q.setAttribute('aria-pressed',on);q.disabled=!on&&HS.own.length>4;q.onclick=()=>{HS.own=on?HS.own.filter(x=>x!==d):[...HS.own,d];tock();how(1)};k.append(q)});
+ const k=el('div','pick');ORDER.forEach(d=>{const on=HS.own.includes(d),q=el('button','cat'+(on?' on':''));q.style.background='linear-gradient(#ffffff38,#0000 55%,#0003),'+INFO[d][1];q.append(el('span','ico',ICON[d]),el('span','',(on?HS.own.indexOf(d)+1+'. ':'')+INFO[d][0]));q.setAttribute('aria-pressed',on);q.disabled=!on&&HS.own.length>4;q.onclick=()=>{HS.own=on?HS.own.filter(x=>x!==d):[...HS.own,d];tock();how(1)};k.append(q)});
  const go=el('button','',HS.own.length<5?`Noch ${5-HS.own.length}`:'Los geht’s'),c=el('button','plain','Zurück');go.disabled=HS.own.length!==5;go.onclick=()=>{HS.sel=HS.own;start('own')};c.onclick=()=>how();b.append(k,go,c)}
 function show(id){for(const i of['home','lobby','game'])$(i).hidden=i!==id}
 function ui(){const s=S;
