@@ -60,4 +60,6 @@ for(const c in EVENTS){const D=EVENTS[c],sp=[[],[],[]],near=[[],[],[]],seen=new 
 for(const c in EVENTS){const D=EVENTS[c];delete mem['fk-gezeigt-x'];let again=0,all=0;const last=[];
  for(let g=0;g<200;g++){const used=new Set,now=[];MIXED.forEach((m,r)=>now.push(...zugRound(D,'x',m,used).map(e=>e[0])));all+=now.length;again+=now.filter(t=>last.flat().includes(t)).length;last.push(now);if(last.length>2)last.shift()}
  ok('train '+c+': hardly any event from the two games before',again/all<.05,(100*again/all).toFixed(1)+'%')}
+// The whole page script has to parse, the slices above do not show that
+{let bad="";try{for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])}catch(e){bad=e.message}ok("page script parses",!bad,bad)}
 process.exit(err?1:0);
