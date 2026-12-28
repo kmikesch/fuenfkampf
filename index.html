@@ -1778,9 +1778,21 @@ function norm(p){const X=p.map(q=>q[0]),Y=p.map(q=>q[1]),x0=Math.min(...X),x1=Ma
  const z=1.7/h,mx=(x0+x1)/2,my=(y0+y1)/2,g=fillGrid(p.map(q=>[(q[0]-mx)*z,(q[1]-my)*z]));let n=0,sx=0,sy=0;g.forEach((v,i)=>{if(v){n++;sx+=i%GN;sy+=i/GN|0}});if(n<150)return null;
  const c=2*GS/GN,k=z/Math.sqrt(n*c*c),cx=mx+((sx/n+.5)*c-GS)/z,cy=my+((sy/n+.5)*c-GS)/z,f=q=>[(q[0]-cx)*k,(q[1]-cy)*k];return{f,q:p.map(f)}}
 function iou(a,b){const A=fillGrid(a),B=fillGrid(b);let n=0,u=0;for(let i=0;i<A.length;i++){n+=A[i]&B[i];u+=A[i]|B[i]}return u?n/u:0}
+// The outline data is a flat map (longitude shrunk by the middle latitude), which makes big northern countries far too
+// wide at the top. globeView() curves each one as it looks on a globe seen from above its middle.
+// South and north edge in degrees of the main part of each shape.
+const LATS={Italien:[38,47],Deutschland:[47,55],Frankreich:[42,51],Spanien:[36,44],'Großbritannien':[50,59],'Österreich':[46,49],'USA (ohne Alaska)':[25,49],
+ Australien:[-39,-11],Indien:[8,35],Afrika:[-35,37],'Südamerika':[-56,13],Schweiz:[46,48],Portugal:[37,42],Polen:[49,55],Griechenland:[36,42],'Türkei':[36,42],
+ Norwegen:[58,71],Schweden:[55,69],Finnland:[60,70],'Dänemark (Festland)':[55,58],Niederlande:[51,54],Belgien:[50,52],Irland:[51,55],Island:[63,67],
+ Tschechien:[49,51],Ungarn:[46,49],Kroatien:[42,47],'Rumänien':[44,48],Russland:[41,78],China:[20,53],'Japan (Hauptinsel)':[31,41],Thailand:[6,20],Vietnam:[9,23],
+ Mexiko:[15,33],Kuba:[20,23],Brasilien:[-34,5],Argentinien:[-52,-22],Chile:[-54,-18],Peru:[-18,0],Kolumbien:[-4,12],'Ägypten':[22,32],'Südafrika':[-35,-22],
+ Madagaskar:[-26,-12],Kenia:[-5,6],Iran:[25,40],'Saudi-Arabien':[16,32],'Grönland':[60,84],Alaska:[55,71],Sizilien:[37,38],Ukraine:[45,52]};
+function globeView(rings,[south,north]){const R=Math.PI/180,X=rings[0].map(p=>p[0]),Y=rings[0].map(p=>p[1]),xm=(Math.min(...X)+Math.max(...X))/2,ym=(Math.min(...Y)+Math.max(...Y))/2,
+ per=(north-south)/(Math.max(...Y)-Math.min(...Y)),mid=(south+north)/2,c=Math.cos(mid*R),s=Math.sin(mid*R);
+ return rings.map(r=>r.map(([x,y])=>{const lon=(x-xm)*per/c*R,lat=(mid-(y-ym)*per)*R;return[Math.cos(lat)*Math.sin(lon),s*Math.cos(lat)*Math.cos(lon)-c*Math.sin(lat)]}))}
 function shapes(){if(SHAPES)return SHAPES;const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#%&()*+,-./:;=>?@',N=A.length;
  return SHAPES=OUTLINE.split('~').map(s=>{const k=s.indexOf(':'),rings=s.slice(k+1).split('|').map(q=>{const r=[];for(let i=0;i<q.length;i+=4)r.push([A.indexOf(q[i])*N+A.indexOf(q[i+1]),A.indexOf(q[i+2])*N+A.indexOf(q[i+3])]);return r}).sort((a,b)=>b.length-a.length);
-  const z=norm(rings[0]);return{n:s.slice(0,k),m:z.q,rings:rings.map(r=>r.map(z.f))}})}
+  const n=s.slice(0,k),ball=globeView(rings,LATS[n]),u=300/Math.max(...ball[0].flat().map(Math.abs)),big=ball.map(r=>r.map(([x,y])=>[x*u,y*u])),z=norm(big[0]);return{n,m:z.q,rings:big.map(r=>r.map(z.f))}})}
 
 /* ---------- Fishing: every phone works out the fish from the time ---------- */
 let POND=null,FH={};
@@ -1817,7 +1829,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='5';
+const VERSION='6';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{
  const v=t.match(/^const VERSION='(\w+)'/m)?.[1],q=new URLSearchParams(location.search);
