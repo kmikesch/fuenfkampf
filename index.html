@@ -2110,7 +2110,8 @@ const add=(id,k)=>{const p=HS.ps.find(p=>p.id===id);if(p)p.s=Math.max(0,p.s+k)};
 const nameOf=id=>HS.ps.find(p=>p.id===id)?.n||'';
 // Draw a card nobody on this phone has seen recently
 function draw(deck,arr){let u=[];try{u=JSON.parse(store.get('fk-'+deck)||'[]')}catch{}
- let free=arr.map((_,i)=>i).filter(i=>!u.includes(i));if(!free.length){u=u.slice(-Math.min(4,arr.length>>1));free=arr.map((_,i)=>i).filter(i=>!u.includes(i))}
+ let free=arr.map((_,i)=>i).filter(i=>!u.includes(i));if(!free.length){u=u.slice(arr.length>>1); // all asked: the ones longest ago come back first
+  free=arr.map((_,i)=>i).filter(i=>!u.includes(i))}
  const i=free[Math.random()*free.length|0];u.push(i);store.set('fk-'+deck,JSON.stringify(u));return arr[i]}
 /* Points: always for the own result, never just for the place. */
 // Five limits give 5 to 1 points, beyond them 0. The best player gets one extra, but only with a result that earned points.
