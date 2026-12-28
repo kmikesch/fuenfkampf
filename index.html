@@ -29,7 +29,7 @@ input::placeholder{color:#ffffff80}
 .row{display:flex;gap:10px}.row>*{flex:1}
 #code{text-transform:uppercase;letter-spacing:.2em}
 #msg,#lmsg{font-weight:800;min-height:1.4em;color:#ffd86b}
-#bHost,#bStart,#panel>button:not(.cat):not(.plain),.way:first-child,.pick+button{background:var(--gold);color:#3b1500}
+#bHost,#bStart,#panel>button:not(.cat):not(.plain),.way:first-child,#howB .topics+button{background:var(--gold);color:#3b1500}
 /* Own characters */
 .guy{display:inline-block;line-height:0;flex:none}.guy svg{width:100%;height:100%;overflow:visible}
 .squad{display:flex;justify-content:center;align-items:flex-end;flex:0 1 auto;min-height:0}
@@ -60,9 +60,6 @@ label[for=name]{margin-bottom:-8px;font-weight:800}
 .pop h2{font-size:26px;line-height:1.15;margin:0 0 14px;text-align:center}#howB{display:flex;flex-direction:column;gap:12px}
 .way{display:grid;grid-template-columns:44px 1fr;column-gap:10px;text-align:left;align-items:center;padding:10px 14px}.way i{font-style:normal;font-size:28px;grid-row:span 2;background:#ffffff38;border-radius:12px;width:44px;height:44px;line-height:44px;text-align:center}.way small{font-size:14px;font-weight:600;line-height:1.25}
 #howB .plain,#panel>button.plain{background:none;color:#fff;box-shadow:none;min-height:44px;font-size:16px}
-.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}.pick .cat{min-height:56px;font-size:15px;line-height:1.15;gap:8px;padding:6px 9px;text-shadow:0 2px 0 #0004;box-shadow:var(--gloss)}.pick .ico{font-size:26px}.pick .cat:disabled:not(.on){opacity:.4}
-@media(max-width:360px){.pick .cat{font-size:13px;gap:5px;padding:5px 6px}.pick .ico{font-size:20px}}
-@media(max-height:600px){.pick{gap:6px}.pick .cat{min-height:44px;font-size:14px}.pick .ico{font-size:22px}}
 /* Game */
 #game{position:relative;height:100%;display:flex;flex-direction:column;background:var(--deep)}
 #top{margin:8px 8px 0;height:84px;flex:none;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:6px 14px;border-radius:20px;background:linear-gradient(#fff,#efe8ff);color:var(--mid);box-shadow:0 5px 0 #8b63d9;position:relative}
@@ -86,9 +83,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #strip .act{border-color:#ffd23f;background:#ffffff26}#strip .off{opacity:.35}
 @media(max-width:400px){#strip{gap:4px;padding-inline:6px}#strip div{padding-inline:3px;gap:3px}#strip .guy{width:20px;height:20px}#strip .pt{padding:0 4px}}
 /* Cards between the games */
-#panel{position:absolute;inset:0;padding:22px 20px;display:flex;flex-direction:column;justify-content:safe center;gap:14px;overflow-y:auto;text-align:center;background:var(--beams),radial-gradient(120% 70% at 50% 0%,var(--glow,#6a35d8) 0%,#2b1368 52%,#120730 100%)}
-#panel>*{width:100%;max-width:420px;margin-inline:auto}
+#panel,#how.full>.pop{position:absolute;inset:0;padding:22px 20px;display:flex;flex-direction:column;justify-content:safe center;gap:14px;overflow-y:auto;text-align:center;background:var(--beams),radial-gradient(120% 70% at 50% 0%,var(--glow,#6a35d8) 0%,#2b1368 52%,#120730 100%)}
+#panel>*,#how.full>.pop>*,#how.full #howB>*{width:100%;max-width:420px;margin-inline:auto}
 #panel h2{font-size:40px}#panel p{font-size:17px}
+/* Solo pick: full screen instead of the popup box, figure and title first */
+#how.full{padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}#how.full>.pop{max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;animation:none}#how.full #howB{display:contents}#how.full h2{order:-1;font-size:40px;margin:0}#how.full p{font-size:17px}#how.full .guy{order:-2;width:76px;height:76px;flex:none}
+.topics .cat{position:relative}.topics .nr{position:absolute;top:-7px;right:-5px;width:24px;height:24px;border-radius:50%;background:#ffd23f;color:#3b1500;font-size:14px;line-height:24px;text-align:center;text-shadow:none}
 #panel>.guy{width:76px;height:76px;flex:none}#panel>.guy.win{width:112px;height:112px;margin-top:14px}
 canvas.demo{position:static;width:100%;height:auto;aspect-ratio:2;border-radius:16px;display:block;flex:none;box-shadow:0 0 0 3px #2b136822}
 .intro{background:linear-gradient(#fff,#efe8ff);color:var(--mid);border-radius:26px;padding:50px 16px 16px;margin-top:44px;position:relative;box-shadow:0 8px 0 #8b63d9,0 18px 34px #0008;display:flex;flex-direction:column;gap:8px;flex:none}
@@ -110,7 +110,7 @@ canvas.demo{position:static;width:100%;height:auto;aspect-ratio:2;border-radius:
 @media(max-height:660px){.topics .cat{min-height:50px;font-size:14px;padding:5px 9px}.topics .ico{font-size:22px}.topics{gap:8px}#panel>.guy{width:56px;height:56px}#panel>.guy.win{width:80px;height:80px;margin-top:6px}}
 @media(min-height:621px) and (max-height:700px){#panel{padding-block:12px}}
 /* Phones around 667 px and lower: fifteen topics and the winner with four rows still fit */
-@media(max-height:700px){.intro{gap:6px;padding-top:38px;padding-bottom:12px}#panel:has(.topics){gap:8px;padding-block:10px}#panel:has(.topics)>.guy{display:none}#panel:has(.topics) h2{font-size:30px}.topics{gap:7px}.topics .cat{min-height:50px;font-size:14px;padding:5px 9px}.topics .ico{font-size:22px}
+@media(max-height:700px){.intro{gap:6px;padding-top:38px;padding-bottom:12px}#panel:has(.topics),#how.full>.pop{gap:8px;padding-block:10px}#panel:has(.topics)>.guy,#how.full .guy{display:none}#panel:has(.topics) h2,#how.full h2{font-size:30px}.topics{gap:7px}.topics .cat{min-height:50px;font-size:14px;padding:5px 9px}.topics .ico{font-size:22px}
  #panel>.guy.win{width:64px;height:64px;margin-top:0}#panel:has(.confs){gap:8px}#panel:has(.confs) h2{font-size:32px}#panel:has(.confs) .rank{padding-block:4px}#panel:has(.confs) .rank .guy{width:32px;height:32px}}
 @media(max-height:600px){#panel>.guy.win{display:none}.topics .cat{min-height:42px}}
 @media(max-width:340px){#q,#clock:not(:empty)~#q{font-size:16px}}
@@ -196,7 +196,7 @@ Wer entdeckte die Gesetze der Vererbung an Erbsen?|Gregor Mendel|Charles Darwin|
 Was ist härter als Stahl und schneidet Glas?|Diamant|Kreide|Gips|Talk
 Welches Gas entsteht beim Ausatmen vermehrt?|Kohlendioxid|Sauerstoff|Helium|Neon
 Was misst man in Dezibel?|Lautstärke|Helligkeit|Gewicht|Tempo
-Welche Schicht schützt uns vor UV-Strahlung?|Ozonschicht|Erdkruste|Wolkenschicht|Magma
+Welche Schicht schützt uns vor UV-Strahlung?|Ozonschicht|Erdkruste|Erdmagnetfeld|Magma
 Wie heißt der Mittelpunkt eines Atoms?|Atomkern|Molekül|Elektron|Ion
 Was zerlegt weißes Licht in Farben?|Prisma|Spiegel|Magnet|Batterie
 Welcher Forscher bekam zwei Nobelpreise in Physik und Chemie?|Marie Curie|Albert Einstein|Max Planck|Robert Koch
@@ -1926,7 +1926,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='15';
+const VERSION='16';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
@@ -2410,13 +2410,13 @@ function apply(s){const old=S;s.endAt=now()+s.left;if(!old&&role==='guest')try{h
  ui()}
 
 // The host starts: a short popup asks who picks the disciplines. own = the host's tiles are open
-function how(own){const b=$('howB');b.replaceChildren();$('how').hidden=false;$('howT').textContent=own?'Tipp fünf Spiele an':'Wer sucht die Spiele aus?';
+function how(own){const b=$('howB');b.replaceChildren();$('how').hidden=false;$('how').classList.toggle('full',!!own);$('howT').textContent=own?'Du suchst aus':'Wer sucht die Spiele aus?';
  const start=m=>{$('how').hidden=true;HS.mode=m;if(m==='luck')HS.sel=fiveOf();runGame()};
  if(!own){for(const[i,n,t,f]of[['👑','Selber wählen','Du suchst fünf Spiele aus',()=>how(1)],['🔄','Reihum','Ihr sucht abwechselnd aus',()=>start('turn')],['🎲','Zufall','Fünf Spiele werden ausgelost',()=>start('luck')]]){if(n==='Reihum'&&on().length<2)continue;
    const q=el('button','way');q.append(el('i','',i),el('span','',n),el('small','',t));q.onclick=()=>{tock();f()};b.append(q)}
   const c=el('button','plain','Zurück');c.onclick=()=>$('how').hidden=true;b.append(c);return}
- const k=el('div','pick');ORDER.forEach(d=>{const on=HS.own.includes(d),q=el('button','cat'+(on?' on':''));q.style.background='linear-gradient(#ffffff38,#0000 55%,#0003),'+INFO[d][1];q.append(el('span','ico',ICON[d]),el('span','',(on?HS.own.indexOf(d)+1+'. ':'')+INFO[d][0]));q.setAttribute('aria-pressed',on);q.disabled=!on&&HS.own.length>4;q.onclick=()=>{HS.own=on?HS.own.filter(x=>x!==d):[...HS.own,d];tock();how(1)};k.append(q)});
- const go=el('button','',HS.own.length<5?`Noch ${5-HS.own.length}`:'Los geht’s'),c=el('button','plain','Zurück');go.disabled=HS.own.length!==5;go.onclick=()=>{HS.sel=HS.own;start('own')};c.onclick=()=>how();b.append(k,go,c)}
+ const k=el('div','topics');ORDER.forEach(d=>{const n=HS.own.indexOf(d),on=n>=0,q=el('button','cat'+(on?' on':''));q.append(el('span','ico',ICON[d]),el('span','',INFO[d][0]));if(on)q.append(el('b','nr',n+1));q.setAttribute('aria-pressed',on);q.disabled=!on&&HS.own.length>4;q.onclick=()=>{HS.own=on?HS.own.filter(x=>x!==d):[...HS.own,d];tock();how(1)};k.append(q)});
+ const go=el('button','',HS.own.length<5?`Noch ${5-HS.own.length}`:'Los geht’s'),c=el('button','plain','Zurück');go.disabled=HS.own.length!==5;go.onclick=()=>{HS.sel=HS.own;start('own')};c.onclick=()=>how();b.append(guy(HS.ps.find(q=>q.id===ME)?.c??0,'party'),el('p','','Tipp fünf Spiele an'),k,go,c)}
 function show(id){for(const i of['home','lobby','game'])$(i).hidden=i!==id}
 function ui(){const s=S;
  if(s.ph==='lobby'){show('lobby');$('lcode').replaceChildren(...[...s.code].map(c=>el('i','',c)));const w=$('who');w.replaceChildren();
@@ -2779,7 +2779,7 @@ yard(t){const g=S.g,A=S.ph==='tell',T=A?g.tEnd+t:YDUR-(S.endAt-now())/1000;yardG
  if(A){results(S.ps.filter(p=>p.on).map(p=>{const n=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]===g.c).length;return[p.id,`${n} Korn richtig, ${plus(p.id)}`]}).sort((a,b)=>(S.pts?.[b[0]]||0)-(S.pts?.[a[0]]||0)));return}
  // The sling: pull down and the dots show the start of the flight
  const pull=L.d&&used<3?yardAim(L.d,L.c):null,px=pull?clamp(195+L.c[0]-L.d[0],120,270):195,py=pull?clamp(505+(L.c[1]-L.d[1])*.6,505,545):505;
- if(pull){for(let i=1;i<14;i++){const k=i/14;circ(lerp(195,pull[0],k),lerp(505,pull[1],k)-Math.sin(k*Math.PI)*90,4.5-i*.18,'#ffffffd0')}cx.lineWidth=3;cx.strokeStyle='#fff';cx.beginPath();cx.ellipse(pull[0],pull[1],17,10,0,0,7);cx.stroke();circ(pull[0],pull[1],3.5,col(ME))}
+ if(pull)for(let i=1;i<10;i++){const k=i*.06;circ(lerp(195,pull[0],k),lerp(505,pull[1],k)-Math.sin(k*Math.PI)*90,6-i*.4,'#fff')}
  yardSling(px,py,col(ME),used<3);
  rect(10,512,96,38,12,'#0007');for(let i=0;i<3;i++){cx.globalAlpha=i<3-used?1:.22;yardCorn(32+i*26,531,col(ME))}cx.globalAlpha=1;
  if(used>=3)tag('Alle Körner verschossen',195,455,'#1c1730');else if(T<3&&!used&&!L.d)tag('Nach unten ziehen und loslassen',195,455,'#1c1730')}};
