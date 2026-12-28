@@ -561,7 +561,7 @@ Wie lauten die ersten Stellen der Eulerschen Zahl e?|2,71828|1,28459|4,53017|7,1
 Wie lauten die ersten Stellen der Kreiszahl Pi?|3,14159|2,41593|4,35914|6,11592
 Welche Zahl ist der Goldene Schnitt?|1,61803|1,41421|2,71828|1,73205
 Wie viel ist die Wurzel aus 2 ungefähr?|1,41421|2,23607|3,16228|4,58258
-Wie viele Teilchen sind ein Mol?|6,022 · 10²³|6,022 · 10⁹|6,022 · 10⁴⁵|6,022 · 10⁸⁰
+Ein Mol sind rund 6,022 mal wie viele Teilchen?|10²³|10⁹|10⁴⁵|10⁸⁰
 Wie schnell ist das Licht im Vakuum ungefähr?|300 000 km/s|30 000 km/s|150 000 km/s|3 000 000 km/s
 Wie groß ist die Fallbeschleunigung auf der Erde?|9,81 m/s²|8,91 m/s²|3,71 m/s²|1,62 m/s²
 Wie lautet Einsteins berühmte Formel?|E = m · c²|E = m · c|E = m² · c|E = c / m²
@@ -1847,7 +1847,7 @@ tower:['Wackelturm','#5b3ac8','Alle beantworten die Frage, dann setzt jeder eine
 curl:['Schätz-Curling','#2f6fc8','Jede Antwort ist eine Zahl. Zieh die Linie auf deine Zahl und lass los. Andere Steine wegrempeln ist erlaubt.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
 atlas:['Fallschirm-Atlas','#2a4bb0','Lande an der gesuchten Stadt oder im gesuchten Land. Zieh den Finger dorthin, wohin du fliegen willst. Achte auf den Wind.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
 cable:['Kabelsalat','#7a35ad','Zieh ein Kabel zum passenden Feld und lass dort los. Kabel dürfen sich nicht kreuzen. Tippen löst ein Kabel. Mit dem letzten Kabel bist du fertig, danach siehst du, was stimmt.','Jedes richtige Paar 2 Punkte. Schnellster ohne Fehler: 2 extra'],
-yard:['Hühnerhof','#2c2158','Irgendwo antippen, nach unten ziehen, loslassen: die Schleuder wirft ein Korn. Der erste Vogel, der es erreicht, frisst es. Füttere den mit der richtigen Antwort.','Drei Körner je Frage. Jedes, das der richtige Vogel frisst: 2 Punkte'],
+yard:['Hühnerhof','#2c2158','Irgendwo antippen, nach unten ziehen, loslassen: die Schleuder wirft ein Korn. Der erste Vogel, der es erreicht, frisst es. Füttere den mit der richtigen Antwort.','Drei Körner je Frage. Richtiger Vogel: +2, falscher Vogel: −1, Küken: 0'],
 hockey:['Wahrheits-Hockey','#4a35c8','Stimmt die Behauptung, muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat.','Richtiges Tor plus 4, falsches Tor minus 2'],
 outline:['Umriss-Zeichner','#8a35c0','Male den Umriss aufs Papier, Inseln als eigene Striche dazu. „Zurück“ löscht den letzten Strich.','Bis zu 5 Punkte, je ähnlicher, desto mehr. Beste Zeichnung: 1 extra'],
 train:['Zeitzug','#9a45a8','Vorn ist das Älteste. Wisch jede Karte in ihre Lücke, auch ganz vorn oder ganz hinten. Bei Filmen zählt die Uraufführung.','Fünf Karten je Zug, jede richtige 1 Punkt. Schnellster ohne Fehler: 2 extra'],
@@ -2454,7 +2454,7 @@ async yard(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [q,...o]=r%3===1?ya
   // Three birds at first, up to six later: the extra ones are chicks without an answer that snatch grain
   HS.g={day:(r+HS.first)%2,o:opts,b:yardBirds(opts.length,r<2?0:r<4?1:2),sh:[]};phase('yard',YDUR*1000,{r:r+1,rn,q:{t:q},pts:{}});
   await wait(()=>on().every(p=>yardUsed(p.id)>=3)&&yardT()>HS.g.sh.reduce((m,c)=>Math.max(m,c[5]),0)+.8);
-  const g=HS.g,pts={};on().forEach(p=>pts[p.id]=0);g.sh.forEach(c=>{if(g.b[c[4]]?.[1]===YC&&c[0] in pts)pts[c[0]]+=2});Object.entries(pts).forEach(([id,k])=>add(id,k));
+  const g=HS.g,pts={};on().forEach(p=>pts[p.id]=0);g.sh.forEach(c=>{const a=g.b[c[4]]?.[1];if(a>=0&&c[0] in pts)pts[c[0]]+=a===YC?2:-1});Object.entries(pts).forEach(([id,k])=>add(id,k));
   phase('tell',8000,{g:{...g,c:YC,tEnd:yardT()},pts});await wait()}
 },
 async hockey(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,ok,why]=draw('tf-'+HS.cat,TF[HS.cat]),ps=on(),g=HS.g={m:ps.map(p=>({id:p.id,c:p.c})),hit:null};
@@ -2904,7 +2904,7 @@ yard(t){const g=S.g,A=S.ph==='tell',T=A?g.tEnd+t:YDUR-(S.endAt-now())/1000;yardG
   for(let k=0;k<8;k++){const o=put.find(o=>Math.abs(o.x-x)<(o.w+w)/2&&Math.abs(o.y-y)<26);if(!o)break;y=o.y-27}
   y=Math.max(16,y);put.push({x,y,w,a,right:A&&q.b[1]===g.c,dim:A&&q.b[1]!==g.c})}
  for(const o of put){const bg=o.right?'#ffd23f':'#fff';cx.globalAlpha=o.dim?.5:1;poly([[o.x-6,o.y+11],[o.x+6,o.y+11],[o.x,o.y+20]],bg);rect(o.x-o.w/2,o.y-12,o.w,25,9,bg);cx.font='800 15px Nunito,system-ui,sans-serif';const s=Math.min(15,15*(o.w-12)/cx.measureText(o.a).width);text(o.a,o.x,o.y+1,s,'#26215c');cx.globalAlpha=1}
- if(A){results(S.ps.filter(p=>p.on).map(p=>{const n=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]===g.c).length;return[p.id,`${n} Korn richtig, ${plus(p.id)}`]}).sort((a,b)=>(S.pts?.[b[0]]||0)-(S.pts?.[a[0]]||0)));return}
+ if(A){results(S.ps.filter(p=>p.on).map(p=>{const n=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]===g.c).length;const f=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]>=0&&g.b[c[4]][1]!==g.c).length;return[p.id,`${n} richtig, ${f} falsch, ${plus(p.id)}`]}).sort((a,b)=>(S.pts?.[b[0]]||0)-(S.pts?.[a[0]]||0)));return}
  // The sling: pull down and the dots show the start of the flight
  const pull=L.d&&used<3?yardAim(L.d,L.c):null,px=pull?clamp(195+L.c[0]-L.d[0],120,270):195,py=pull?clamp(505+(L.c[1]-L.d[1])*.6,505,545):505;
  if(pull)for(let i=1;i<10;i++){const k=i*.06;circ(lerp(195,pull[0],k),lerp(505,pull[1],k)-Math.sin(k*Math.PI)*90,6-i*.4,'#fff')}
