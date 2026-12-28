@@ -1733,6 +1733,17 @@ function toLand(l,x,y){const lo=x*360/W-180,la=84-y/1.25;let ins=false,d=1e9;
   const k=Math.max(1,Math.ceil(Math.max(Math.abs(a-c),Math.abs(b-e))));for(let z=0;z<k;z++)d=Math.min(d,hav(la,lo,b+(e-b)*z/k,a+(c-a)*z/k))}
  return ins?0:Math.max(1,Math.round(d))}
 
+/* ---------- Globe for the world rounds (view from far away, north up) ---------- */
+const RAD=Math.PI/180,GY=270,GR=170; // centre height on the screen and radius when seen as a whole
+const vec=(lon,lat)=>[Math.cos(lat*RAD)*Math.cos(lon*RAD),Math.cos(lat*RAD)*Math.sin(lon*RAD),Math.sin(lat*RAD)];
+const lonOf=x=>x*360/W-180,latOf=y=>84-y/1.25; // world map units back to degrees
+// Screen place of a point. Behind the globe it is pressed onto the rim, so that countries end cleanly there.
+function globe(lon,lat,R){const a=lon*RAD,b=lat*RAD,sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b);
+ return v=>{let x=v[1]*ca-v[0]*sa,y=v[2]*cb-(v[0]*ca+v[1]*sa)*sb;const z=(v[0]*ca+v[1]*sa)*cb+v[2]*sb;if(z<0){const n=Math.hypot(x,y)||1;x/=n;y/=n}return[195+x*R,GY-y*R,z]}}
+// Rings of a country as points on the ball, long edges cut into short ones
+const ballOf=l=>l.ball??=l.rings.map(r=>r.flatMap(([a,b],i)=>{const[c,d]=r[(i+1)%r.length],n=Math.max(1,Math.ceil(Math.max(Math.abs(c-a),Math.abs(d-b))/4));return[...Array(n)].map((_,k)=>vec(a+(c-a)*k/n,b+(d-b)*k/n))}));
+function ballPath(list,pr){const p=new Path2D;for(const l of list)for(const r of ballOf(l)){const q=r.map(pr);if(q.every(a=>a[2]<0))continue;q.forEach((a,i)=>p[i?'lineTo':'moveTo'](a[0],a[1]));p.closePath()}return p}
+
 /* ---------- Outline drawing: compare shapes regardless of place and size ---------- */
 let SHAPES=null;
 // A plain circle is the zero line: round countries are not a gift. Two things count, the covered area and how close
@@ -1806,7 +1817,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='3';
+const VERSION='4';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{
  const v=t.match(/^const VERSION='(\w+)'/m)?.[1],q=new URLSearchParams(location.search);
@@ -2121,8 +2132,8 @@ async curl(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const card=draw('num-'+HS
 async atlas(){const rn=5,all=['eu','welt','metro'],kinds=shuffle([...all,...shuffle(all).slice(1)]);
  for(let r=0;r<rn;r++){HS.cat=kinds[r];const world=HS.cat!=='eu',metro=HS.cat==='metro',pool=metro?METRO:world?lands().map((l,i)=>[l.n,i,l.lv]).filter(l=>l[2]===1):CITY;
   const [t,la,lo]=draw('ort-'+HS.cat,pool),land=world&&!metro?lands()[la]:null,[x,y]=land?land.mid:world?[ux(lo),uy(la)]:[mx(lo),my(la)];
-  let sx,sy;do{sx=world?rnd(15,375):rnd(40,350);sy=world?rnd(15,150):rnd(50,510)}while(Math.hypot(sx-x,sy-y)<(world?70:150)||Math.hypot(sx-x,sy-y)>(world?190:300));
-  const a=rnd(0,6.28),w=rnd(22,42);
+  let sx,sy,far;do{sx=world?rnd(0,W):rnd(40,350);sy=world?rnd(12,150):rnd(50,510);far=world?hav(latOf(sy),lonOf(sx),latOf(y),lonOf(x)):Math.hypot(sx-x,sy-y)}while(far<(world?4500:150)||far>(world?10000:300));
+  const a=rnd(0,6.28),w=rnd(16,30);
   phase('jump',world?17500:15000,{r:r+1,rn,q:{t},g:{w:world?1:0,c:land?0:1,sx,sy,wx:Math.cos(a)*w,wy:Math.sin(a)*w}});await wait(allIn);
   const got={};on().forEach(p=>{const v=box[p.id];if(Array.isArray(v)){const lx=clamp(fin(v[0],0),0,W),ly=clamp(fin(v[1],0),0,HH);got[p.id]=[lx,ly,land?toLand(land,lx,ly):world?Math.round(hav(84-ly/1.25,lx*360/W-180,la,lo)):Math.round(km(lx,ly,x,y)),p.c]}});
   const pts=give(score(Object.fromEntries(Object.entries(got).map(([id,l])=>[id,l[2]])),metro?[200,500,1000,2000,4000]:world?[0,400,1000,2000,4000]:[50,150,300,600,1200]));
@@ -2187,6 +2198,45 @@ async hockey(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,ok,why]=draw('
 }};
 
 /* ---------- View ---------- */
+function flightHud(g,ft,h){const a=Math.atan2(g.wy,g.wx);circ(350,44,28,'#ffffffd0');cx.save();cx.translate(350,40);cx.rotate(a);line([[-14,0],[14,0]],'#1c1730',4);line([[7,-7],[14,0],[7,7]],'#1c1730',4);cx.restore();text('Wind',350,62,13,'#1c1730');
+ if(L.d&&ft>0&&h>0){cx.globalAlpha=.4;circ(L.d[0],L.d[1],40,'#fff');cx.globalAlpha=1;const m=Math.hypot(L.c[0]-L.d[0],L.c[1]-L.d[1]),k=m>40?40/m:1;circ(L.d[0]+(L.c[0]-L.d[0])*k,L.d[1]+(L.c[1]-L.d[1])*k,18,'#fff')}
+ if(ft<0)tag('Absprung in '+Math.ceil(-ft),195,520,'#1c1730');else if(h===0)tag('Gelandet',195,520,'#1c1730')}
+const goalFlag=(fx,fy)=>{line([[fx,fy],[fx,fy-34]],'#1c1730',4);cx.fillStyle='#d42c39';cx.beginPath();cx.moveTo(fx+1,fy-36);cx.lineTo(fx+26,fy-27);cx.lineTo(fx+1,fy-18);cx.fill();tag(S.q.t,fx,fy>70?fy-52:fy+24,'#1c1730')};
+const landList=(g,ls)=>ls.sort((a,b)=>a[1][2]-b[1][2]).forEach(([id,l],i)=>tag(`${pname(id)}: ${l[2]?fmt(l[2])+' km':g.c?'Volltreffer':'im Land'}  +${S.pts?.[id]||0}`,300,HH-26-(ls.length-1-i)*30,COL[l[3]]));
+function rocket(x,y,c,size,dir,burn){cx.save();cx.translate(x,y);cx.rotate(dir+Math.PI/2);cx.scale(size,size);
+ if(burn){const f=16+6*Math.sin(now()/40);poly([[-7,16],[7,16],[0,16+f]],'#ff8a3d');poly([[-4,16],[4,16],[0,16+f*.6]],'#ffd23f')}
+ poly([[-9,4],[-18,20],[-8,15]],c);poly([[9,4],[18,20],[8,15]],c);
+ cx.fillStyle='#f4f5f8';cx.beginPath();cx.moveTo(0,-26);cx.quadraticCurveTo(14,-10,9,16);cx.lineTo(-9,16);cx.quadraticCurveTo(-14,-10,0,-26);cx.fill();
+ poly([[0,-26],[6.5,-16],[-6.5,-16]],c);circ(0,-5,5.5,c);circ(0,-5,3,'#8fd8f5');cx.restore()}
+// World round: the globe turns under the rocket and comes closer; the solution shows target and landings on it
+function drawGlobe(t,g,h,ft){const jump=S.ph==='jump',p=L.p;
+ rect(-400,-400,1200,1500,0,grad(0,HH,'#0b1030','#1b2a5c'));for(let i=0;i<70;i++)circ((i*137)%430-20,(i*89)%600-10,i%5?1:1.8,'#ffffff'+(i%3?'80':'cc'));
+ let lon,lat,R;
+ if(jump){R=GR*Math.pow(5,1-h);
+  if(ft>0&&h>0){const dt=Math.min(.05,L.dt);let jx=0,jy=0;if(L.d){jx=L.c[0]-L.d[0];jy=L.c[1]-L.d[1];const m=Math.hypot(jx,jy),k=m>60?1/m:1/60;jx*=k;jy*=k}
+   p.vx+=(jx*120-p.vx)*2*dt;p.vy+=(jy*120-p.vy)*2*dt;const gust=1+.45*Math.sin(ft*1.7),vx=p.vx+g.wx*gust,vy=p.vy+g.wy*gust,c=Math.max(.25,Math.cos(latOf(p.y)*RAD));
+   // screen pixels per second become degrees, so the ground always passes at the same pace
+   p.x=((p.x+vx*dt/R/RAD/c*W/360)%W+W)%W;p.y=clamp(p.y+vy*dt/R/RAD*1.25,0,WH);p.dir=Math.atan2(vy,vx)}
+  if(ft>=(12)&&!L.sent){L.sent=1;act('go',[p.x,p.y]);tock()}
+  lon=lonOf(p.x);lat=latOf(p.y)}
+ else{lon=lonOf(g.x);lat=latOf(g.y);const V=vec(lon,lat),far=Math.max(.05,...Object.values(g.land).map(l=>{const q=vec(lonOf(l[0]),latOf(l[1]));return Math.acos(clamp(V[0]*q[0]+V[1]*q[1]+V[2]*q[2],-1,1))}));
+  // close enough to see every landing, the whole globe if one is far away
+  const fit=far>1.2?GR:clamp(135/Math.sin(far),GR,800);R=GR+(fit-GR)*(1-Math.exp(-3*t))}
+ const pr=globe(lon,lat,R),at=(x,y)=>pr(vec(lonOf(x),latOf(y)));
+ circ(195,GY,R+9,'#6fc3ff30');circ(195,GY,R+4,'#8fd4ff55');cx.save();cx.beginPath();cx.arc(195,GY,R,0,7);cx.clip();
+ const sea=cx.createRadialGradient(195-R*.35,GY-R*.4,R*.1,195,GY,R);sea.addColorStop(0,'#4fb6e8');sea.addColorStop(1,'#14527f');cx.fillStyle=sea;cx.fillRect(-400,-400,1200,1500);
+ const grid=(pts)=>{let q=[];for(const a of pts){const b=pr(a);if(b[2]>0)q.push(b);else{if(q.length>1)line(q,'#ffffff24',1);q=[]}}if(q.length>1)line(q,'#ffffff24',1)};
+ for(let m=-180;m<180;m+=30)grid([...Array(33)].map((_,i)=>vec(m,-80+i*5)));for(let m=-60;m<=60;m+=30)grid([...Array(73)].map((_,i)=>vec(i*5-180,m)));
+ const all=ballPath(lands(),pr);cx.lineJoin='round';
+ // Only the coast is drawn: a wide dark line, then land in one colour over all borders between countries
+ cx.strokeStyle='#a98d4c';cx.lineWidth=2.6;cx.stroke(all);cx.fillStyle=cx.strokeStyle='#f3dfa2';cx.fill(all,'evenodd');cx.lineWidth=1.1;cx.stroke(all);
+ if(!jump&&g.i>=0){const goal=ballPath([lands()[g.i]],pr);cx.fillStyle='#5ecb7f';cx.fill(goal,'evenodd');cx.strokeStyle='#1b7a3d';cx.lineWidth=1.6;cx.stroke(goal)}
+ const shade=cx.createRadialGradient(195,GY,R*.7,195,GY,R);shade.addColorStop(0,'#00123000');shade.addColorStop(1,'#001230a0');cx.fillStyle=shade;cx.fillRect(-400,-400,1200,1500);cx.restore();
+ if(jump){rocket(195,GY,col(ME),.8+h*.5,p.dir??-Math.PI/2,h>0&&ft>0);flightHud(g,ft,h);return}
+ const ls=Object.entries(g.land),f=at(g.x,g.y);
+ ls.forEach(([id,l])=>{if(!l[2])return;const a=vec(lonOf(l[0]),latOf(l[1])),b=vec(lon,lat),q=[...Array(21)].map((_,i)=>{const v=a.map((c,k)=>c+(b[k]-c)*i/20),n=Math.hypot(...v)||1;return pr(v.map(c=>c/n))});cx.setLineDash([3,7]);line(q,COL[l[3]],3);cx.setLineDash([])});
+ ls.forEach(([id,l])=>{const q=at(l[0],l[1]);circ(q[0],q[1],8,'#fff');circ(q[0],q[1],6,COL[l[3]])});
+ goalFlag(f[0],f[1]);landList(g,ls)}
 const cv=$('cv');let cx=cv.getContext('2d'),fallAt=0,sc=1,ox=0,oy=0,L={},lastPk=-1;
 function fit(){const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;sc=Math.min(r.width/W,r.height/HH);ox=(r.width-W*sc)/2;oy=(r.height-HH*sc)/2;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(fit).observe($('stage'));
@@ -2392,34 +2442,20 @@ curl(t){const g=S.g,val=y=>g.lo+(430-y)/380*(g.hi-g.lo),A=S.ph==='tell';
    const l=fmt(val(p[1]))+(g.u?' '+g.u:'');cx.font='800 24px Nunito,system-ui,sans-serif';const w=cx.measureText(l).width+24,hi=p[1]<72,x=hi?(p[0]<205?368-w:112):clamp(p[0]-w/2,112,368-w),y=hi?p[1]:p[1]-46;rect(x,y-20,w,40,14,col(ME));text(l,x+w/2,y+1,24,'#fff')}
   stone(195,490,col(g.turn))}},
 
-atlas(t){const g=S.g,T=g.w?12:10,ft=t-2.5,h=clamp(1-ft/T,0,1);rect(-400,-400,1200,1500,0,grad(0,HH,'#58bdea','#2477b3'));for(let i=0;i<40;i++)wave((i*97)%430-20+6*Math.sin(t*.8+i),(i*53)%600-10,26,'#ffffff38');cx.lineJoin='round';let X=x=>x,Y=y=>y,z=1;
- if(g.w){ // World: starts with the whole map and zooms in while falling; afterwards shows target and landings
-  let C;if(S.ph==='jump'){z=Math.pow(7,1-h);C=PAINT.C={z,x:clamp(L.p.x,195/z,W-195/z),y:L.p.y*(1-1/z)+88/z}}
-  else{const b=g.i<0?[g.x,g.y,g.x,g.y]:lands()[g.i].box,ps=Object.values(g.land),x0=Math.min(b[0],...ps.map(l=>l[0])),x1=Math.max(b[2],...ps.map(l=>l[0])),y0=Math.min(b[1],...ps.map(l=>l[1])),y1=Math.max(b[3],...ps.map(l=>l[1])),q={z:clamp(Math.min(310/(x1-x0||1),330/(y1-y0||1)),1,7)};q.x=clamp((x0+x1)/2,195/q.z,W-195/q.z);q.y=(y0+y1)/2;
-   C=PAINT.C??=q;const k=1-Math.exp(-4*L.dt);for(const i in q)C[i]+=(q[i]-C[i])*k;z=C.z}
-  X=x=>(x-C.x)*z+195;Y=y=>(y-C.y)*z+270;
-  const path=l=>{const p=new Path2D;for(const r of l.rings){r.forEach((q,i)=>p[i?'lineTo':'moveTo'](ux(q[0]),uy(q[1])));p.closePath()}return p};
-  PAINT.world??=(()=>{const p=new Path2D;lands().forEach(l=>p.addPath(path(l)));return p})();
-  cx.save();cx.translate(X(0),Y(0));cx.scale(z,z);cx.translate(0,3/z);cx.fillStyle='#1f7db0';cx.fill(PAINT.world,'evenodd');cx.translate(0,-3/z);cx.lineJoin='round';
-  // Only the coast is drawn: a wide dark line, then land in one colour over all borders between countries
-  cx.strokeStyle='#a98d4c';cx.lineWidth=2.6/z;cx.stroke(PAINT.world);cx.fillStyle=cx.strokeStyle='#f3dfa2';cx.fill(PAINT.world,'evenodd');cx.lineWidth=1.1/z;cx.stroke(PAINT.world);
-  if(S.ph==='tell'&&g.i>=0){L.goal??=path(lands()[g.i]);cx.fillStyle='#5ecb7f';cx.fill(L.goal,'evenodd');cx.strokeStyle='#1b7a3d';cx.lineWidth=1.6/z;cx.stroke(L.goal)}
-  cx.restore()}
- else{cx.fillStyle=cx.strokeStyle='#f3dfa2';cx.lineWidth=3;
+atlas(t){const g=S.g,T=g.w?12:10,ft=t-2.5,h=clamp(1-ft/T,0,1);if(!g.w)rect(-400,-400,1200,1500,0,grad(0,HH,'#58bdea','#2477b3'));for(let i=0;!g.w&&i<40;i++)wave((i*97)%430-20+6*Math.sin(t*.8+i),(i*53)%600-10,26,'#ffffff38');cx.lineJoin='round';let X=x=>x,Y=y=>y,z=1;
+ if(g.w){drawGlobe(t,g,h,ft);return}
+ {cx.fillStyle=cx.strokeStyle='#f3dfa2';cx.lineWidth=3;
  PAINT.land??=landPath();
  cx.save();cx.translate(0,5);cx.fillStyle=cx.strokeStyle='#1a5f8f';cx.fill(PAINT.land);cx.stroke(PAINT.land);cx.restore();cx.save();cx.strokeStyle='#ffffff50';cx.lineWidth=11;cx.stroke(PAINT.land);cx.restore();cx.fillStyle=grad(0,HH,'#d3e6a6','#f3dfa2','#efd08a');cx.strokeStyle='#fff3cf';cx.fill(PAINT.land);cx.stroke(PAINT.land)}
  if(S.ph==='jump'){
   if(ft>0&&h>0){const dt=Math.min(.05,L.dt),p=L.p;let jx=0,jy=0;if(L.d){jx=L.c[0]-L.d[0];jy=L.c[1]-L.d[1];const m=Math.hypot(jx,jy),k=m>60?1/m:1/60;jx*=k;jy*=k}
-   p.vx+=(jx*88-p.vx)*2*dt;p.vy+=(jy*88-p.vy)*2*dt;const gust=1+.45*Math.sin(ft*1.7);p.x=clamp(p.x+(p.vx+g.wx*gust)*dt/z,4/z,W-4/z);p.y=clamp(p.y+(p.vy+g.wy*gust)*dt/z,4/z,(g.w?WH:HH)-4/z)}
+   p.vx+=(jx*88-p.vx)*2*dt;p.vy+=(jy*88-p.vy)*2*dt;const gust=1+.45*Math.sin(ft*1.7);p.x=clamp(p.x+(p.vx+g.wx*gust)*dt,4,W-4);p.y=clamp(p.y+(p.vy+g.wy*gust)*dt,4,HH-4)}
   if(ft>=T&&!L.sent){L.sent=1;act('go',[L.p.x,L.p.y]);tock()}
   chute(X(L.p.x),Y(L.p.y),col(ME),h);
-  const a=Math.atan2(g.wy,g.wx);circ(350,44,28,'#ffffffd0');cx.save();cx.translate(350,40);cx.rotate(a);line([[-14,0],[14,0]],'#1c1730',4);line([[7,-7],[14,0],[7,7]],'#1c1730',4);cx.restore();text('Wind',350,62,13,'#1c1730');
-  if(L.d&&ft>0&&h>0){cx.globalAlpha=.4;circ(L.d[0],L.d[1],40,'#fff');cx.globalAlpha=1;const m=Math.hypot(L.c[0]-L.d[0],L.c[1]-L.d[1]),k=m>40?40/m:1;circ(L.d[0]+(L.c[0]-L.d[0])*k,L.d[1]+(L.c[1]-L.d[1])*k,18,'#fff')}
-  if(ft<0)tag('Absprung in '+Math.ceil(-ft),195,520,'#1c1730');else if(h===0)tag('Gelandet',195,520,'#1c1730')}
+  flightHud(g,ft,h)}
  else{const ls=Object.entries(g.land),fx=X(g.x),fy=Y(g.y);ls.forEach(([id,l])=>{if(!l[2])return;cx.setLineDash([3,7]);line([[X(l[0]),Y(l[1])],[fx,fy]],COL[l[3]],3);cx.setLineDash([])});
   ls.forEach(([id,l])=>{circ(X(l[0]),Y(l[1]),8,'#fff');circ(X(l[0]),Y(l[1]),6,COL[l[3]])});
-  line([[fx,fy],[fx,fy-34]],'#1c1730',4);cx.fillStyle='#d42c39';cx.beginPath();cx.moveTo(fx+1,fy-36);cx.lineTo(fx+26,fy-27);cx.lineTo(fx+1,fy-18);cx.fill();tag(S.q.t,fx,fy>70?fy-52:fy+24,'#1c1730');
-  ls.sort((a,b)=>a[1][2]-b[1][2]).forEach(([id,l],i)=>tag(`${pname(id)}: ${l[2]?fmt(l[2])+' km':g.c?'Volltreffer':'im Land'}  +${S.pts?.[id]||0}`,300,HH-26-(ls.length-1-i)*30,COL[l[3]]))}},
+  goalFlag(fx,fy);landList(g,ls)}},
 
 outline(t){const g=S.g,sh=shapes()[g.i],A=S.ph==='tell';
  // Wooden desk with a sheet of squared paper
