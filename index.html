@@ -1879,59 +1879,75 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='8';
+const VERSION='10';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
-if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{
- const v=t.match(/^const VERSION='(\w+)'/m)?.[1],q=new URLSearchParams(location.search);
- if(v&&v!==VERSION&&q.get('v')!==v&&!role){q.set('v',v);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{});
-// Text for the lobby if somebody in the room runs another version
-const oldNote=s=>{if(role!=='host')return s.v===VERSION?'':'⚠️ Gastgeber und du haben verschiedene Fassungen. Bitte beide die Seite neu laden und einen neuen Raum öffnen.';
- const who=s.ps.filter(p=>p.id!==ME&&p.v!==VERSION).map(p=>p.n);return who.length?'⚠️ Alte Fassung bei '+who.join(', ')+': bitte dort die Seite neu laden und neu beitreten.':''};
+// Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
+function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
+ const check=fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{
+  const v=t.match(/^const VERSION='(\w+)'/m)?.[1],q=new URLSearchParams(location.search);
+  if(!(+v>+VERSION)||q.get('v')===v||role)return false;q.set('v',v);location.replace(location.pathname+'?'+q+location.hash);return true}).catch(()=>false);
+ return Promise.race([check,new Promise(ok=>setTimeout(()=>ok(false),2500))])}
+// Text for the lobby if somebody in the room runs another version: always says which side is the old one
+const oldNote=s=>{const older=(a,b)=>(+a||0)<(+b||0);
+ if(role!=='host')return older(s.v,VERSION)?'⚠️ Das Gastgeber-Handy hat eine alte Fassung. Bitte dort die Seite neu laden und den Raum neu öffnen.':older(VERSION,s.v)?'⚠️ Dein Handy hat eine alte Fassung. Bitte hier die Seite neu laden und neu beitreten.':'';
+ const others=s.ps.filter(p=>p.id!==ME),old=others.filter(p=>older(p.v,VERSION)).map(p=>p.n);
+ if(others.some(p=>older(VERSION,p.v)))return'⚠️ Dein Handy hat eine alte Fassung. Bitte hier die Seite neu laden und den Raum neu öffnen.';
+ return old.length?'⚠️ Alte Fassung bei '+old.join(', ')+': bitte dort die Seite neu laden und neu beitreten.':''};
 function loadPlanck(){return window.planck?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/planck@1.3.0/dist/planck.min.js';s.crossOrigin='anonymous';s.integrity='sha384-kZ3IJI6vsJD6TRagEgKz4hCkCdtLWSQswdeqn13phWCYGXqjcN9jXPeFGXa7NQor';s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.append(s)})}
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.append(s)})}
 const tx=(c,m)=>{try{if(c&&c.open)c.send(m)}catch{}};
 
 /* ---------- Relay: detour over public message servers when two phones cannot reach each other directly ---------- */
-// Free and without account. Topics: <PRE><code>/up/<player> (guest to host) and /down/<player> (host to guest).
+// Free and without account. Topics: <PRE><code>/up/<player> (guest to host) and /down (host to guests).
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-let relays=[],viaRelay=false,FORCE_RELAY=false; // FORCE_RELAY is set by the test page only
+let relays=[],viaRelay=false,taken=false,FORCE_RELAY=false; // FORCE_RELAY is set by the test page only
 function loadMqtt(){return window.mqtt?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js';s.crossOrigin='anonymous';s.integrity='sha384-Bi12oAdYr14AFkifhhBlMiJVpDvueq9uEXPV1B+vtGzvngGIdSIi/k4kDG+YDnyY';s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.append(s)})}
 function endRelays(){relays.forEach(r=>r.end(true));relays=[]}
-// Looks like a PeerJS connection. Moving pictures are thinned out to 20 a second, the public servers are shared.
-function relayConn(client,topic){let last=0;const h={};return{open:true,label:'relay',h,on(e,f){h[e]=f},
- send(m){if(m.t==='f'){if(now()-last<50)return;last=now()}client.publish(topic,JSON.stringify(m))}}}
-const parse=b=>{try{const m=JSON.parse(b.toString());return m&&typeof m==='object'?m:null}catch{return null}};
+// The public servers are shared and drop what comes too often (at 14 messages a second about half got lost,
+// catches included). So every phone publishes at most one packet per RELAY_GAP ms, the host one for all guests
+// together. Of pictures, positions and clock pings only the newest one per receiver counts.
+const RELAY_GAP=125;
+function relayPipe(client,topic){let last=0,timer=0,out=[];
+ const flush=()=>{clearTimeout(timer);timer=0;last=now();if(!out.length)return;const l=out.map(e=>e.to?`{"to":${JSON.stringify(e.to)},"m":${e.j}}`:e.j);out=[];client.publish(topic,l.length>1?`[${l}]`:l[0])};
+ return(m,to)=>{const j=JSON.stringify(m),kind=m.t==='f'||m.t==='q'||m.t==='p'||m.k==='mal'||m.k==='hit'?m.t+(m.k||''):'';
+  if(kind)out=out.filter(e=>{if(e.kind!==kind)return true;if(!to)return false;e.to=e.to.filter(x=>x!==to);return e.to.length>0});
+  const e=out.at(-1);if(to&&e?.j===j&&!e.to.includes(to))e.to.push(to);else out.push({j,kind,to:to?[to]:null});
+  if(m.t==='bye')flush();else if(!timer)timer=setTimeout(flush,Math.max(30,last+RELAY_GAP-now()))}}
+// Looks like a PeerJS connection
+function relayConn(pipe,to){const h={};return{open:true,label:'relay',h,on(e,f){h[e]=f},send(m){pipe(m,to)}}}
+const parse=b=>{try{const m=JSON.parse(b.toString());return(Array.isArray(m)?m:[m]).filter(x=>x&&typeof x==='object')}catch{return[]}};
 async function hostRelay(code,accept){try{await loadMqtt()}catch{return}
- if(code!==roomCode)return;
- for(const url of BROKERS){const client=mqtt.connect(url,{reconnectPeriod:2000}),mine=new Map(),base=PRE+code;relays.push(client);
+ if(code!==roomCode||taken)return;
+ for(const url of BROKERS){const client=mqtt.connect(url,{reconnectPeriod:2000}),mine=new Map(),base=PRE+code;relays.push(client);const pipe=relayPipe(client,base+'/down');
   client.on('connect',()=>client.subscribe(base+'/up/+'));
-  client.on('message',(t,b)=>{const k=t.slice(t.lastIndexOf('/')+1),m=parse(b);if(!m)return;
-   let c=mine.get(k);if(!c){if(m.t!=='hi'||mine.size>=20)return;c=relayConn(client,base+'/down/'+k);mine.set(k,c);accept(c)}
-   c.h.data(m)})}}
+  client.on('message',(t,b)=>{const k=t.slice(t.lastIndexOf('/')+1);
+   for(const m of parse(b)){let c=mine.get(k);if(!c){if(m.t!=='hi'||mine.size>=20)continue;c=relayConn(pipe,k);mine.set(k,c);accept(c)}
+    c.h.data(m)}})}}
 // Guest side: try one server after the other
 async function joinRelay(n=0){viaRelay=true;tryAt=now();peer?.destroy();endRelays();hostConn=fastConn=null;
  try{await loadMqtt()}catch{return}
  if(role!=='guest')return;
- const base=PRE+roomCode,client=mqtt.connect(BROKERS[n%BROKERS.length],{reconnectPeriod:2000,connectTimeout:4000}),c=relayConn(client,base+'/up/'+ME);relays.push(client);
+ const base=PRE+roomCode,key=ME,client=mqtt.connect(BROKERS[n%BROKERS.length],{reconnectPeriod:2000,connectTimeout:4000}),c=relayConn(relayPipe(client,base+'/up/'+key));relays.push(client);
  let up=false;setTimeout(()=>{if(!up&&relays.includes(client)&&role==='guest')joinRelay(n+1)},5000);
- client.on('connect',()=>client.subscribe(base+'/down/'+ME,()=>{up=true;hostConn=fastConn=c;
+ client.on('connect',()=>client.subscribe(base+'/down',()=>{up=true;hostConn=fastConn=c;
   // the host may not be listening yet and nothing is stored on the way: say hello until it answers
   const hello=()=>{if(!relays.includes(client)||role!=='guest'||lastHost>tryAt)return;tx(c,{t:'hi',id:ME,n:myName(),v:VERSION});setTimeout(hello,1500)};hello()}));
- client.on('message',(t,b)=>{const m=parse(b);if(m&&relays.includes(client))fromHost(m)})}
+ client.on('message',(t,b)=>{if(relays.includes(client))for(const x of parse(b)){if(!x.to)fromHost(x);else if(x.to.includes(key))fromHost(x.m)}})}
 // Everything the host sends to a guest
-function fromHost(m){if(m.t==='you'){ME=String(m.id);try{sessionStorage.setItem(KEY,ME)}catch{}return}
+function fromHost(m){if(m.t==='p'){if(S&&m.seq>S.seq)tx(hostConn,{t:'need'})}
+ if(m.t==='you'){ME=String(m.id);try{sessionStorage.setItem(KEY,ME)}catch{}return}
  if(m.t==='q'){rtt+=(clamp((now()-m.c)/1000,.01,.5)-rtt)*.3;return}
  lastHost=now();if(m.t==='s')apply(m.s);else if(m.t==='r')onRec(m);else if(m.t==='f')onFrame(m.f);else if(m.t==='full')noJoin('Der Raum ist schon voll.')}
 
 function newPlayer(id,n,v){const used=HS.ps.map(p=>p.c),c=[0,1,2,3].find(i=>!used.includes(i));HS.ps.push({id,n:String(n||'Gast').slice(0,12),c,s:0,on:true,v})}
 // code: the wanted room code, without one it is drawn. made: opened because nobody had this code yet.
 async function hostRoom(code,made){
- endRelays();role='host';roomCode=code||[...Array(4)].map(()=>'ABCDEFGHKLMNPRSTUVWXYZ'[Math.random()*22|0]).join('');store.set('fk-code',roomCode);
+ endRelays();taken=false;role='host';roomCode=code||[...Array(4)].map(()=>'ABCDEFGHKLMNPRSTUVWXYZ'[Math.random()*22|0]).join('');store.set('fk-code',roomCode);
  HS={ph:'lobby',v:VERSION,code:roomCode,made:!!made,net:'wait',ps:[],sel:[],own:[],mode:'luck',pk:0,done:[],dl:now(),host:ME};newPlayer(ME,myName(),VERSION);push();
  try{await loadPeer();peer=new Peer(PRE+roomCode);
   peer.on('open',()=>{HS.net='ok';push();wake()});
   peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)try{peer.reconnect()}catch{}},1500));
-  peer.on('error',e=>{if(e.type==='unavailable-id'&&!code){peer.destroy();hostRoom()}else if(HS.net!=='ok'){HS.net='fail';push()}});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();if(code){taken=true;endRelays();HS.net='taken';push()}else hostRoom()}else if(HS.net!=='ok'){HS.net='fail';push()}});
   // a phone that comes back under a new ID but with the name of a silent player gets that player's place again
   const alias={},sameName=(a,b)=>String(a).trim().toLowerCase()===String(b||'').trim().slice(0,12).toLowerCase();
   const accept=c=>{let id=null;
@@ -1942,7 +1958,7 @@ async function hostRoom(code,made){
      if(p){p.on=true;p.v=String(m.v).slice(0,8)}else if(HS.ps.length>=4){tx(c,{t:'full'});return}else newPlayer(id,m.n,String(m.v).slice(0,8));
      conns.set(id,c);seen[id]=now();push()}
     else if(id&&conns.get(id)===c&&m.t==='bye'){HS.ps=HS.ps.filter(p=>p.id!==id);conns.delete(id);push()}
-    else if(id&&conns.get(id)===c){seen[id]=now();const p=HS.ps.find(p=>p.id===id);if(p&&!p.on){p.on=true;push()}if(m.t==='i')input(id,m);else if(m.t==='q')tx(c,m)}});
+    else if(id&&conns.get(id)===c){seen[id]=now();const p=HS.ps.find(p=>p.id===id);if(p&&!p.on){p.on=true;push()}if(m.t==='i')input(id,m);else if(m.t==='q')tx(c,m);else if(m.t==='need')tx(c,{t:'s',s:state()})}});
    c.on('close',()=>{if(id&&conns.get(id)===c)drop(id)})};
   peer.on('connection',accept);hostRelay(roomCode,accept);
  }catch{HS.net='fail';push()}
@@ -1950,11 +1966,11 @@ async function hostRoom(code,made){
 function drop(id){const p=HS.ps.find(p=>p.id===id);if(!p||!p.on)return;
  if(HS.ph==='lobby'){HS.ps=HS.ps.filter(q=>q!==p);conns.delete(id)}else p.on=false;push()}
 setInterval(()=>{
- if(role==='host'){conns.forEach(c=>tx(c,{t:'p'}));HS.ps.forEach(p=>{if(p.id!==ME&&p.on&&now()-seen[p.id]>9000)drop(p.id)})}
+ if(role==='host'){conns.forEach(c=>tx(c,{t:'p',seq:HS.seq}));HS.ps.forEach(p=>{if(p.id!==ME&&p.on&&now()-seen[p.id]>9000)drop(p.id)})}
  if(role==='guest'&&S){tx(hostConn,{t:'p'});const gone=now()-lastHost>7000;$('lost').hidden=!gone;$('bHome').hidden=now()-lastHost<30000;if(gone&&now()-tryAt>6000)connect()}
 },2000);
 
-setInterval(()=>{if(role==='guest'&&S)tx(fastConn,{t:'q',c:now()})},400);
+let pings=0;setInterval(()=>{if(role==='guest'&&S&&!(++pings%(viaRelay?5:1)))tx(fastConn,{t:'q',c:now()})},400);
 let tryAt=0,joinT=0,joinErr='';
 async function joinRoom(code){role='guest';roomCode=code;store.set('fk-code',code);$('msg').textContent='Verbinde …';
  try{await loadPeer()}catch{$('msg').textContent='Keine Internetverbindung.';role=null;return}
@@ -2070,7 +2086,8 @@ function hockeyView(dt){
  const k=Math.exp(-13*dt);h.ex*=k;h.ey*=k;return{x:h.p.x+h.ex,y:h.p.y+h.ey,m:h.m}}
 
 /* ---------- Host: rules ---------- */
-function push(){const s={...HS,left:HS.dl-now()};delete s.dl;const j=JSON.stringify(s);conns.forEach(c=>tx(c,{t:'s',s}));apply(JSON.parse(j))}
+function state(){const s={...HS,left:HS.dl-now()};delete s.dl;return s}
+function push(){HS.seq=(HS.seq||0)+1;const j=JSON.stringify(state()),s=JSON.parse(j);conns.forEach(c=>tx(c,{t:'s',s}));apply(JSON.parse(j))}
 function fast(a){const f=a.map(v=>Math.round(v*10)/10);conns.forEach((c,id)=>{const q=fasts.get(id);tx(q?.open?q:c,{t:'f',f})});if(HS.d==='fish')onFrame(f)}
 let FISH0={}; // fishing game: score of every player before the round
 let WIRES={}; // cable game: chosen right field for each left field, per player
@@ -2114,7 +2131,8 @@ const add=(id,k)=>{const p=HS.ps.find(p=>p.id===id);if(p)p.s=Math.max(0,p.s+k)};
 const nameOf=id=>HS.ps.find(p=>p.id===id)?.n||'';
 // Draw a card nobody on this phone has seen recently
 function draw(deck,arr){let u=[];try{u=JSON.parse(store.get('fk-'+deck)||'[]')}catch{}
- let free=arr.map((_,i)=>i).filter(i=>!u.includes(i));if(!free.length){u=u.slice(-Math.min(4,arr.length>>1));free=arr.map((_,i)=>i).filter(i=>!u.includes(i))}
+ let free=arr.map((_,i)=>i).filter(i=>!u.includes(i));if(!free.length){u=u.slice(arr.length>>1); // all asked: the ones longest ago come back first
+  free=arr.map((_,i)=>i).filter(i=>!u.includes(i))}
  const i=free[Math.random()*free.length|0];u.push(i);store.set('fk-'+deck,JSON.stringify(u));return arr[i]}
 /* Points: always for the own result, never just for the place. */
 // Five limits give 5 to 1 points, beyond them 0. The best player gets one extra, but only with a result that earned points.
@@ -2185,7 +2203,7 @@ async tower(no=0){
    const old=g.b;g.b=left;pre=prep(order[i+1]);g.b=old;await wait();g.b=left;g.nb=null}}
 },
 async curl(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const card=draw('num-'+HS.cat,NUM[HS.cat]),[t,a,u]=card,[lo,hi]=span(card),y=430-(a-lo)/(hi-lo)*380,g=HS.g={st:[],lo,hi,u,turn:null};
-  const order=rotate(on(),r+HS.first),q=on().length<=2?[...order,...order]:order;
+  const order=rotate(on(),r+HS.first),q=[...Array(on().length<=2?3:2)].flatMap(()=>order); // two stones each, three if only two play
   for(const p of q){if(!isOn(p.id))continue;g.turn=p.id;
    phase('aim',14000,{r:r+1,rn,q:{t}});await wait(()=>box[p.id]!==undefined||!isOn(p.id));
    const v=box[p.id];if(!Array.isArray(v))continue;
@@ -2346,8 +2364,8 @@ function show(id){for(const i of['home','lobby','game'])$(i).hidden=i!==id}
 function ui(){const s=S;
  if(s.ph==='lobby'){show('lobby');$('lcode').replaceChildren(...[...s.code].map(c=>el('i','',c)));const w=$('who');w.replaceChildren();
   for(let i=0;i<4;i++){const p=s.ps[i],d=el('div',p?'':'empty');if(p){d.style.setProperty('--c',COL[p.c]);d.append(guy(p.c,i===0?'crown':i===2?'party':''),el('b','',p.n+(p.id===ME?' (du)':'')))}else d.append(el('span','','+'),el('b','','frei'));w.append(d)}
-  $('bStart').hidden=role!=='host';$('bStart').textContent=s.ps.length<2?'Allein üben':'Los geht’s';$('bShare').hidden=s.net!=='ok';
-  $('lmsg').textContent=oldNote(s)||(role!=='host'?'Gleich geht es los. '+(s.ps[0]?.n||'')+' startet das Spiel.':s.net==='wait'?'Raum wird geöffnet …':s.net==='fail'?'Mitspieler können hier nicht beitreten: keine Verbindung zur Vermittlung.':s.made?'Den Raum '+s.code+' gab es noch nicht, du hast ihn eröffnet. Lass das Spiel auf diesem Handy offen.':'Lass das Spiel auf diesem Handy offen, es leitet die Runde. Zum Einladen reicht auch, den Code zuzurufen.');return}
+  $('bStart').hidden=role!=='host'||s.net==='taken';$('bStart').textContent=s.ps.length<2?'Allein üben':'Los geht’s';$('bShare').hidden=s.net!=='ok';
+  $('lmsg').textContent=oldNote(s)||(role!=='host'?'Gleich geht es los. '+(s.ps[0]?.n||'')+' startet das Spiel.':s.net==='wait'?'Raum wird geöffnet …':s.net==='taken'?'Den Raum '+s.code+' leitet schon ein anderes Handy. Lade die Seite neu und tippe „Mitspielen“.':s.net==='fail'?'Mitspieler können hier nicht beitreten: keine Verbindung zur Vermittlung.':s.made?'Den Raum '+s.code+' gab es noch nicht, du hast ihn eröffnet. Lass das Spiel auf diesem Handy offen.':'Lass das Spiel auf diesem Handy offen, es leitet die Runde. Zum Einladen reicht auch, den Code zuzurufen.');return}
  show('game');
  const st=$('strip');st.replaceChildren();s.ps.forEach(p=>{const d=el('div',(s.g?.turn===p.id||s.done.includes(p.id)?'act ':'')+(p.on?'':'off'));d.style.setProperty('--c',COL[p.c]);d.append(guy(p.c),el('span','nm',p.n),el('span','pt',p.s));st.append(d)});
  $('game').dataset.d=s.d||'';
@@ -2748,10 +2766,14 @@ cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 /* ---------- Start screen ---------- */
 const myName=()=>$('name').value.trim()||'Gast';
 $('name').value=store.get('fk-name')||'';$('name').addEventListener('input',()=>store.set('fk-name',$('name').value));
+// Before a room is opened or entered, look once more for a newer page
+let busy=false;const enter=go=>{if(busy)return;busy=true;update().then(reloading=>{busy=false;if(!reloading&&!role)go()})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!role)update()});
+update();
 $('bHost').onclick=()=>{if(role)return;if(!$('name').value.trim()){$('msg').textContent='Gib erst deinen Namen ein.';$('name').focus();return}
- const c=$('code').value.trim().toUpperCase();if(!c)return hostRoom();if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='Der Code hat vier Buchstaben.';return}joinRoom(c)}; // joins if the room is already open
+ const c=$('code').value.trim().toUpperCase();if(!c)return enter(()=>hostRoom());if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='Der Code hat vier Buchstaben.';return}enter(()=>joinRoom(c))}; // joins if the room is already open
 $('bJoin').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(role)return;if(!$('name').value.trim()){$('msg').textContent='Gib erst deinen Namen ein.';$('name').focus();return}
- if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='Der Code hat vier Buchstaben.';return}joinRoom(c)};
+ if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='Der Code hat vier Buchstaben.';return}enter(()=>joinRoom(c))};
 $('bHome').onclick=()=>location.reload();
 // Leave the room and load the page afresh, without the old room code
 function toMenu(){if(role==='guest')tx(hostConn,{t:'bye'});
