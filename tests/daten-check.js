@@ -5,7 +5,7 @@ const part=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
 eval((part('// One question per line','// Simplified coast')+part("const WORLD=",'/* ---------- Map projection')+'\nvar rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n'+part('const W=390','/* ---------- Network')).replace(/^(const|let) /gm,'var '));
 let err=0;const ok=(n,c,x='')=>{if(!c)err++;console.log(c?'ok  ':'FAIL',n,x)};
 const all=o=>Object.values(o).flat(),cats=Object.keys(MC);
-ok('9 categories in every deck',[MC,NUM,TF,PAIRS].every(o=>cats.every(c=>o[c])&&Object.keys(o).length===9));
+ok('10 categories in every deck',[MC,NUM,TF,PAIRS].every(o=>cats.every(c=>o[c])&&Object.keys(o).length===10));
 ok('enough for three games in one category',cats.every(c=>MC[c].length>=20&&NUM[c].length>=10&&TF[c].length>=15&&PAIRS[c].length>=6&&PAIRS[c].filter(p=>p[1].split(',').length>=5).length>=2));
 ok('answers complete and different',all(MC).every(q=>q.length===5&&new Set(q).size===5));
 ok('numbers inside their scale',all(NUM).every(q=>q[1]>q[3]&&q[1]<q[4]));
