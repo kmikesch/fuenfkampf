@@ -56,4 +56,8 @@ for(const c in EVENTS){const D=EVENTS[c],sp=[[],[],[]],near=[[],[],[]],seen=new 
   if(y.length!==7||Math.min(...g)<3)bad++;if(g.filter(v=>v<=8).length!==m[1]||g.some(v=>v>8&&v<m[0]))off++;
   for(let k=2;k<7;k++)near[r].push(Math.min(...e.slice(0,k).map(q=>Math.abs(q[1]-e[k][1]))));e.forEach(q=>seen.add(q[0]));sp[r].push(y[6]-y[0])});if(used.size!==21)bad++}
  ok('train '+c+': 7 different events, no repeats, close and clear gaps mixed',!bad&&off<6000*.03&&seen.size>=D.length*.8,D.length+' events, '+seen.size+' used, off '+off+', mean span '+sp.map(v=>Math.round(v.reduce((a,b)=>a+b)/v.length)).join('/')+', max '+sp.map(v=>Math.max(...v)).join('/')+', safe cards (10+ years) '+near.map(v=>Math.round(100*v.filter(x=>x>=10).length/v.length)+'%').join('/'))}
+// Several games on the same phone: an event shown once stays away for the next games
+for(const c in EVENTS){const D=EVENTS[c];delete mem['fk-gezeigt-x'];let again=0,all=0;const last=[];
+ for(let g=0;g<200;g++){const used=new Set,now=[];MIXED.forEach((m,r)=>now.push(...zugRound(D,'x',m,used).map(e=>e[0])));all+=now.length;again+=now.filter(t=>last.flat().includes(t)).length;last.push(now);if(last.length>2)last.shift()}
+ ok('train '+c+': hardly any event from the two games before',again/all<.05,(100*again/all).toFixed(1)+'%')}
 process.exit(err?1:0);

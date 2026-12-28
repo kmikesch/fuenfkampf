@@ -1815,15 +1815,23 @@ const slotAt=(T,x)=>{if(x<T.x+30||x>T.x+trainLen(T)+90)return -1;let i=0;while(i
 // Seven events (two cars, five cards) per round, none twice in a game: a few close pairs (3 to 8 years apart),
 // clear gaps everywhere else, so that some cards are safe and some are tricky. Per round: [smallest clear gap, close pairs]
 const MIXED=[[12,2],[11,2],[10,3]];
-function mixedEvents(next,deck,[wide,close],used,n=7){
+function mixedEvents(next,deck,[wide,close],used,n=7,old=new Map){
  for(let k=0;k<deck.length*2;k++){const a=next();if(used.has(a[0]))continue;
-  for(let tries=0;tries<12;tries++){const gaps=Array.from({length:n-1},(_,i)=>i<close).sort(()=>Math.random()-.5),at=Math.random()*n|0,ev=[a];
-   const step=(from,tight,dir)=>{const pick=(lo,hi)=>{const c=deck.filter(e=>{const d=(e[1]-from[1])*dir;return!used.has(e[0])&&d>=lo&&d<=hi});return c[Math.random()*c.length|0]};
-    return tight?pick(3,8):pick(wide,wide*1.8)||pick(wide,60)}; // early centuries have few events
+  for(let tries=0;tries<60;tries++){const late=tries>=50,gaps=Array.from({length:n-1},(_,i)=>i<close).sort(()=>Math.random()-.5),at=Math.random()*n|0,ev=[a];
+   // Unseen cards first, across both windows; if none fits, one of those shown longest ago
+   const step=(from,tight,dir)=>{const cand=(lo,hi)=>deck.filter(e=>{const d=(e[1]-from[1])*dir;return!used.has(e[0])&&d>=lo&&d<=hi});
+    const any=c=>c[Math.random()*c.length|0],fresh=c=>any(c.filter(e=>!old.has(e[0]))),stale=c=>any(c.sort((x,y)=>old.get(x[0])-old.get(y[0])).slice(0,2));
+    if(tight){const c=cand(3,8);return fresh(c)||(late?stale(c):undefined)}
+    const near=cand(wide,wide*1.8),far=cand(wide,60);return fresh(near)||fresh(far)||(late?stale(near)||stale(far):undefined)}; // early centuries have few events
    let e=a;for(let i=at;i<n-1&&e;i++){e=step(e,gaps[i],1);if(e)ev.push(e)}
    e=a;for(let i=at-1;i>=0&&e;i--){e=step(e,gaps[i],-1);if(e)ev.push(e)}
    if(ev.length===n){ev.sort(()=>Math.random()-.5).forEach(e=>used.add(e[0]));return ev}}}
- return mixedEvents(next,deck,[Math.max(3,wide*.8),close],used,n)}
+ return mixedEvents(next,deck,[Math.max(3,wide*.8),close],used,n,old)}
+// One round from the cards this phone has not shown lately. All seven are remembered, the oldest come back first.
+function zugRound(deck,key,m,used){let u=[];try{u=JSON.parse(store.get('fk-gezeigt-'+key)||'[]')}catch{}
+ const old=new Map(u.map((t,i)=>[t,i])),next=()=>{const f=deck.filter(e=>!old.has(e[0])&&!used.has(e[0])),p=f.length?f:deck;return p[Math.random()*p.length|0]};
+ const ev=mixedEvents(next,deck,m,used,7,old),now=ev.map(e=>e[0]);
+ store.set('fk-gezeigt-'+key,JSON.stringify([...u.filter(t=>!now.includes(t)),...now].slice(-Math.floor(deck.length*.7))));return ev}
 /* ---------- Network: star topology, the host's phone runs the rules ---------- */
 let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
@@ -2169,7 +2177,7 @@ async outline(){const rn=4;for(let r=0;r<rn;r++){const n=draw('umriss',shapes().
   Object.entries(got).forEach(([id,[c]])=>{pts[id]=(c>=80?5:c>=72?4:c>=64?3:c>=55?2:c>=40?1:0)+(Object.keys(got).length>1&&c===best&&c>=40?1:0);add(id,pts[id])});
   phase('tell',8000,{g:{i,got},pts});await wait()}
 },
-async train(r0=0,rn=3,len=3){const used=r0&&USED?USED:new Set;USED=used;for(let r=r0;r<r0+len;r++){const ev=mixedEvents(()=>draw('zug-'+HS.cat,EVENTS[HS.cat]),EVENTS[HS.cat],MIXED[Math.min(r,2)],used);
+async train(r0=0,rn=3,len=3){const used=r0&&USED?USED:new Set;USED=used;for(let r=r0;r<r0+len;r++){const ev=zugRound(EVENTS[HS.cat],'zug-'+HS.cat,MIXED[Math.min(r,2)],used);
   // Two cars are given, the outer ones never both, so that front and back stay possible
   const base=ev.slice(0,2).sort((a,b)=>a[1]-b[1]),cards=ev.slice(2);
   phase('zug',60000,{r:r+1,rn,q:{t:'Was kam wann?'},g:{base,cards,v:[110,128,145][Math.min(r,2)]}});await wait(allIn);
