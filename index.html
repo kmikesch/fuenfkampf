@@ -2056,7 +2056,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='18';
+const VERSION='19';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
@@ -2907,7 +2907,7 @@ yard(t){const g=S.g,A=S.ph==='tell',T=A?g.tEnd+t:YDUR-(S.endAt-now())/1000;yardG
   cx.font='800 15px Nunito,system-ui,sans-serif';text(a,x,y+1,Math.min(15,15*(w-12)/cx.measureText(a).width),'#26215c')};
  for(const q of rest)draw(q,yardScale(q.y),q.face,q.peck);
  for(const q of rest)sign(q,1,false); // signs after all birds, pushed apart so that every answer can be read
- if(win){const k=Math.min(1,t/.7),e=k*k*(3-2*k),sc=lerp(yardScale(win.y),1.9,e),hop=k<1?0:Math.abs(Math.sin((t-.7)*7))*16;
+ if(win){const k=Math.min(1,t/.7),e=k*k*(3-2*k),sc=lerp(yardScale(win.y),1.9,e),hop=k<1||t>.7+2*Math.PI/7?0:Math.abs(Math.sin((t-.7)*7))*16; // two hops, then it stands still
   win.x=lerp(win.x,195,e);win.y=lerp(win.y,400,e)-hop;win.walk=k<1;win.d=t*90;
   cx.fillStyle='#ffd23f66';cx.beginPath();cx.ellipse(win.x,win.y+hop-6,66+40*e,34+18*e,0,0,7);cx.fill();draw(win,sc,'front',0);sign(win,1+1.7*e,true)}
  if(A){results(S.ps.filter(p=>p.on).map(p=>{const n=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]===g.c).length;const f=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]>=0&&g.b[c[4]][1]!==g.c).length;return[p.id,`${n} richtig, ${f} falsch, ${plus(p.id)}`]}).sort((a,b)=>(S.pts?.[b[0]]||0)-(S.pts?.[a[0]]||0)));return}
