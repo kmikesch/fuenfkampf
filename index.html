@@ -1865,7 +1865,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='6';
+const VERSION='7';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{
  const v=t.match(/^const VERSION='(\w+)'/m)?.[1],q=new URLSearchParams(location.search);
