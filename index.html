@@ -2124,7 +2124,7 @@ async function topicOf(id,len){const all=MIX[HS.d]||TOPICS;let left=all.filter(c
  HS.usedCats.push(HS.cat=left.includes(box[id])?box[id]:left[Math.random()*left.length|0])}
 function pickers(){const ids=on().map(p=>p.id);return ids.length>3?rotate(ids,HS.first+2*HS.pairs++).slice(0,2):rotate(ids,HS.first+HS.di)}
 async function play(){HS.cat=null;HS.usedCats=[];if(PLAIN.includes(HS.d))return DISC[HS.d]();
- const who=pickers(),len=HS.d==='tower'?1:who.length===3?2:3;let r=0;
+ const who=pickers(),len=HS.d==='tower'?1:who.length===3||HS.d==='train'&&who.length===2?2:3;let r=0;
  const part=async(id,more)=>{await topicOf(id,len);await DISC[HS.d](r,r+len*(1+more),len);r+=len};
  for(let i=0;i<who.length;i++)if(isOn(who[i]))await part(who[i],who.slice(i+1).filter(isOn).length);
  if(!r)await part(on()[0].id,0)}
