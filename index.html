@@ -1850,26 +1850,44 @@ function fishAt(i,t){const[,l,k,d]=S.g.f[i],[v,o]=S.g.lanes[l],w=560,x=((o+k*280
 const boatX=i=>W*(i+.5)/S.ps.length;
 
 /* ---------- Chicken yard: every phone works out the birds from the time, the host decides who eats ---------- */
-// [kind, answer index or -1 for a chick, then the numbers of its walk]
+// [kind, answer index or -1 for a chick, path]. The path is a list of x, y, arrives, leaves: walk, stop, walk
 const YDUR=24,YFLY=.7,YSLING=[195,505];
-const YSPEED={wm:1.5,wf:1.5,huhn:1,hahn:1.1,ente:.7,kueken:.8},YWALK={wm:.6,wf:.55,huhn:.36,hahn:.4,ente:.25,kueken:.42};
+const YSPEED={wm:58,wf:55,huhn:36,hahn:40,ente:26,kueken:34},YSTOP={wm:[.6,1.4],wf:[.6,1.4],huhn:[1.1,2.4],hahn:[1,2.2],ente:[1,2],kueken:[.6,1.6]},YSTRIDE={wm:17,wf:17,huhn:26,hahn:28,ente:18,kueken:12};
+function yardPath(kind,x,y){const r1=v=>Math.round(v*10)/10,p=[Math.round(x),Math.round(y),0,r1(rnd(.3,2))];
+ for(let t=p[3];t<YDUR+12;){let nx,ny,d;do{nx=rnd(58,332);ny=rnd(110,425);d=Math.hypot(nx-x,ny-y)}while(d<35||d>140);
+  const arrive=r1(t+d/YSPEED[kind]),leave=r1(arrive+rnd(...YSTOP[kind]));p.push(Math.round(nx),Math.round(ny),arrive,leave);x=nx;y=ny;t=leave}
+ return p}
 function yardBirds(n,chicks){const mix=a=>a.sort(()=>Math.random()-.5),kinds=mix(['wm','huhn','ente','wf','hahn']).slice(0,n);
- if(!kinds.includes('wm'))kinds[0]='wm';for(let i=0;i<chicks;i++)kinds.push('kueken');
- const m=kinds.length,px=mix([...Array(m).keys()]),py=mix([...Array(m).keys()]);
- return kinds.map((k,i)=>[k,i<n?i:-1,YWALK[k]*rnd(.85,1.15),px[i]*6.283/m+rnd(-.2,.2),rnd(0,6.3),YWALK[k]*rnd(.6,.9),py[i]*6.283/m+rnd(-.2,.2),rnd(0,6.3)])}
-function birdAt([k,,wx,px,qx,wy,py,qy],t){if(k==='huhn'||k==='hahn')t-=.5*Math.sin(t*1.6+px); // hens stop to peck now and then
- return{x:195+145*(.72*Math.sin(t*wx+px)+.28*Math.sin(t*wx*2.3+qx)),y:255+165*(.72*Math.sin(t*wy+py)+.28*Math.sin(t*wy*2.1+qy))}}
-// The first bird that reaches the grain eats it; all of them run towards it, quail fastest
-function yardEat(birds,busy,x,y,t0){for(let dt=0;dt<2.5;dt+=.05){const t=t0+dt;let best=-1,bd=1e9;
-  birds.forEach((b,i)=>{if((busy[i]||0)>t)return;const v=YSPEED[b[0]],p=birdAt(b,t),d=Math.hypot(p.x-x,p.y-12-y);if(d<=Math.min(20+45*v*dt,85)&&d/v<bd){best=i;bd=d/v}});
-  if(best>=0)return[best,t+(dt?.05:.05)]}
+ if(!kinds.includes('huhn'))kinds[0]='huhn';if(!kinds.includes('wm'))kinds[1]='wm';for(let i=0;i<chicks;i++)kinds.push('kueken');
+ const spot=mix([[90,150],[290,150],[195,215],[90,300],[300,300],[195,390],[90,410],[300,410]]);
+ return kinds.map((k,i)=>[k,i<n?i:-1,yardPath(k,spot[i][0]+rnd(-18,18),spot[i][1]+rnd(-15,15))])}
+// Where a bird is at a time, which way it is heading and how far it has walked on this stretch
+function birdAt([kind,,p],t){let i=0;while(i+4<p.length&&t>=p[i+6])i+=4;
+ const x=p[i],y=p[i+1];
+ if(t<=p[i+3]||i+4>=p.length){const hx=i?x-p[i-4]:1,hy=i?y-p[i-3]:0;return{x,y,hx,hy,walk:false,d:0}}
+ const k=clamp((t-p[i+3])/(p[i+6]-p[i+3]||1),0,1),hx=p[i+4]-x,hy=p[i+5]-y;return{x:x+hx*k,y:y+hy*k,hx,hy,walk:true,d:Math.hypot(hx,hy)*k}}
+const yardScale=y=>.68+(y-90)/1400,yardFace=(hx,hy)=>Math.abs(hy)>Math.abs(hx)*1.3?(hy>0?'front':'back'):hx>=0?'right':'left';
+// The first bird that reaches the grain eats it. A grain that lands anywhere on a bird is hers at once
+function yardEat(birds,busy,x,y,t0){for(let dt=0;dt<2.5;dt+=.05){const t=t0+dt;let best=-1,bt=1e9;
+  birds.forEach((b,i)=>{if((busy[i]||0)>t)return;const run=YSPEED[b[0]]*1.8,p=birdAt(b,t),top=p.y-70*yardScale(p.y),d=Math.hypot(p.x-x,y-clamp(y,top,p.y+4));
+   if(d<=Math.min(18+run*dt,80)&&d/run<bt){best=i;bt=d/run}});
+  if(best>=0)return[best,t0+Math.max(.05,dt)]}
  return[-1,t0+2.5]}
+// A bird as it is drawn: on its path, or running to a grain, pecking it and walking back
+function yardPose(b,i,shots,T){for(const c of shots){const[,gx,gy,tl,who,eat]=c,te=Math.max(eat,tl+.25); // even a direct hit takes a little hop
+  if(who!==i||T<tl||T>=te+1.6)continue;
+  const from=birdAt(b,tl),face=yardFace(gx-from.x,gy-from.y),sc=yardScale(gy),end={right:[gx-44*sc,gy+4],left:[gx+44*sc,gy+4],front:[gx,gy-8],back:[gx,gy+26*sc]}[face];
+  const go=(a,z,k,hx,hy,look)=>({x:a[0]+(z[0]-a[0])*k,y:a[1]+(z[1]-a[1])*k,face:look||yardFace(hx,hy),walk:true,d:Math.hypot(z[0]-a[0],z[1]-a[1])*k,peck:0});
+  if(T<te){const k=clamp((T-tl)/(te-tl),0,1);return go([from.x,from.y],end,k,0,0,face)}
+  if(T<te+.9)return{x:end[0],y:end[1],face,walk:false,d:0,peck:.5+.5*Math.sin((T-te)*16-1.2)};
+  const q=birdAt(b,te+1.6),k=clamp((T-te-.9)/.7,0,1);return go(end,[q.x,q.y],k,q.x-end[0],q.y-end[1])}
+ const q=birdAt(b,T);return{x:q.x,y:q.y,face:yardFace(q.hx,q.hy),walk:q.walk,d:q.d,peck:0}}
 // Now and then the question is a sum: the right result first, then three near misses
 function yardSum(){const n=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),times=Math.random()<.6,a=times?n(3,12):n(14,68),b=times?n(3,12):n(13,29),r=times?a*b:a+b;
  const near=(times?[r+a,r-a,r+b,r-b,r+10,r-10,r+2]:[r+10,r-10,r+1,r-1,r+2,r-2]).filter(x=>x>0&&x!==r),wrong=[...new Set(near)].sort(()=>Math.random()-.5).slice(0,3);
  return['Was ist '+a+(times?' mal ':' plus ')+b+'?',String(r),...wrong.map(String)]}
-// Pull down and let go: the grain flies the other way, five times as far
-function yardAim(from,to){const dx=to[0]-from[0],dy=to[1]-from[1];if(dy<12)return null;return[Math.round(clamp(195-dx*3.5,30,360)),Math.round(clamp(505-dy*5,70,440))]}
+// Pull back and let go: the grain flies the other way, several times as far. A flat pull sideways reaches the front corners
+function yardAim(from,to){const dx=to[0]-from[0],dy=to[1]-from[1];if(dy<0||Math.hypot(dx,dy)<14)return null;return[Math.round(clamp(195-dx*4,22,368)),Math.round(clamp(520-dy*5,70,500))]}
 
 /* ---------- Scale: tilting the phone pours things in or out ---------- */
 let tilt=null;
@@ -1908,7 +1926,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='14';
+const VERSION='15';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
@@ -2127,7 +2145,7 @@ function input(id,m){
   const f=Math.min(1,PUCK/(Math.hypot(v[2],v[3])||1)),q={x:clamp(v[0],15,375),y:clamp(v[1],29,531),vx:v[2]*f,vy:v[3]*f};if(v[5]<=(HK.got[id]||0))return;HK.got[id]=v[5]; // the second copy, or older than the last hit
   ahead(q,clamp(v[4],0,.15));HK.ex+=HK.p.x-q.x;HK.ey+=HK.p.y-q.y;Object.assign(HK.p,q);HK.hit=id;return}
  if(m.k==='shot'){const g=HS.g,v=m.v;if(HS.ph!=='yard'||!Array.isArray(v)||v.length!==2||!v.every(x=>typeof x==='number'&&isFinite(x))||!HS.ps.some(p=>p.id===id)||yardUsed(id)>=3)return;
-  const x=clamp(v[0],30,360),y=clamp(v[1],70,440),tl=yardT()+YFLY,busy=[];g.sh.forEach(c=>{if(c[4]>=0)busy[c[4]]=Math.max(busy[c[4]]||0,c[5]+1.4)});
+  const x=clamp(v[0],22,368),y=clamp(v[1],70,500),tl=yardT()+YFLY,busy=[];g.sh.forEach(c=>{if(c[4]>=0)busy[c[4]]=Math.max(busy[c[4]]||0,c[5]+1.6)});
   const [i,te]=yardEat(g.b,busy,x,y,tl);g.sh.push([id,x,y,tl,i,te]);if(yardUsed(id)>=3)HS.done.push(id);push();return}
  if(m.k==='catch'){const g=HS.g,i=m.v,p=HS.ps.find(p=>p.id===id);if(HS.ph!=='angel'||!POND||!p||!Number.isInteger(i)||!g.f[i]||g.c[i])return;g.c[i]=[id,POND[i]?1:0];HS.pts[id]=(HS.pts[id]||0)+(POND[i]?2:-3);p.s=Math.max(0,(FISH0[id]||0)+HS.pts[id]);push();return} // wrong fish also count against later ones of the round
  if(m.k==='prog'){if(HS.ph==='wire'&&Array.isArray(m.v)&&HS.ps.some(p=>p.id===id)){WIRES[id]=HS.g.L.map((_,i)=>Number.isInteger(m.v[i])?m.v[i]:-1);HS.g.p[id]=WIRES[id].filter(v=>v>=0).length;push()}return}
@@ -2458,7 +2476,7 @@ cable:[7.5,4.4,t=>{rect(0,0,340,170,0,'#2f1a6e');const F=(s,x,y,on)=>{rect(x-42,
  const draw=(p,k,c)=>{if(k<=0)return;const o=along(p,k);line(o,'#0005',9);line(o,c,6);return o.at(-1)};const e=draw(a,k,'#5ecb7f'),g=draw(b,q,'#ff9f43');F('Frankreich',70,38,t>.6);F('Japan',70,92,t>3);F('Tokio',228,38,t>5.6);F('Paris',270,92,t>2.2);
  if(e&&t<2.6)finger(e[0],e[1],t<2.3);if(g&&t<6)finger(g[0],g[1],t<5.7);cap(t<2.6?'Zieh ein Kabel zum passenden Feld':'Kabel dürfen sich nicht kreuzen: außen herum')}],
 yard:[5,1.6,t=>{rect(0,0,340,170,0,'#64465f');const k=ease(t,.8,1.9),e=ease(t,2,2.6),q=e*(1-ease(t,4,4.6));
- yardBird('ente',62,122,.62,1);yardBird('huhn',lerp(286,250,q),122,.6,-1,{dim:0});yardBird('wm',lerp(150,176,q),122,.66,1,{peck:t>2.6&&t<4&&Math.sin(t*14)>-.3});
+ yardBird('ente',62,122,.62,'front');yardBird('huhn',lerp(286,262,q),122,.6,'left',{walk:q>0&&q<1,d:q*24});yardBird('wm',lerp(150,184,q),122,.66,'right',{walk:q>0&&q<1,d:q*34,peck:t>2.6&&t<4?.5+.5*Math.sin(t*14):0});
  tag('Rom',62,44,'#1c1730');tag('Paris',150,30,'#1c1730');tag('Wien',286,38,'#1c1730');
  if(t<2.9)yardCorn(lerp(170,222,k),lerp(160,118,k)-Math.sin(k*Math.PI)*70,'#d8434e')}],
 hockey:[6,2,t=>{rect(0,0,340,170,0,'#1f0f55');text('Spinnen haben acht Beine',170,12,14,'#fff');rect(90,26,160,116,12,'#eaf5ff');line([[92,84],[248,84]],'#b9d6e8',2);rect(142,23,56,9,4,'#118a45');rect(142,136,56,9,4,'#d42c39');text('Stimmt',46,30,14,'#5ee08d');text('Stimmt nicht',44,136,13,'#ff8a95');
@@ -2744,17 +2762,14 @@ hockey(t){const g=S.g;rect(-400,-400,1200,1500,0,grad(0,HH,'#2b1368','#120730'))
 
 yard(t){const g=S.g,A=S.ph==='tell',T=A?g.tEnd+t:YDUR-(S.endAt-now())/1000;yardGround(g.day);
  const mineSh=g.sh.filter(c=>c[0]===ME),used=Math.max(L.n||0,mineSh.length);
- // Where every bird is: on its walk, or on the way to a grain and pecking there
- const birds=g.b.map((b,i)=>{let p=birdAt(b,A?g.tEnd+Math.min(t,.4):T),d=birdAt(b,T+.15).x>=birdAt(b,T).x?1:-1,peck=false,run=false;
-  if(!A)for(const c of g.sh){if(c[4]!==i)continue;const te=c[5],k=ease(T,Math.max(c[3],te-.6),te)*(1-ease(T,te+.9,te+1.5));if(k<=0)continue;const side=p.x<c[1]?1:-1;p={x:lerp(p.x,c[1]-side*30,k),y:lerp(p.y,c[2]+6,k)};d=side;peck=T>te-.05&&T<te+.9&&Math.sin(T*16)>-.3;run=T<te}
-  return{b,i,x:p.x,y:p.y,d,peck,run}});
+ const birds=g.b.map((b,i)=>({b,i,...yardPose(b,i,A?[]:g.sh,A?g.tEnd:T)}));
  // Grain: flies from the sling, then lies until it is eaten or gone
  for(const c of g.sh){const gone=c[4]>=0?c[5]+.25:c[5];if(A||T>gone)continue;const col0=col(c[0]),k=clamp((T-(c[3]-YFLY))/YFLY,0,1);if(c[0]===ME&&k<1)continue;
   const x=lerp(YSLING[0],c[1],k),y=lerp(YSLING[1],c[2],k)-Math.sin(k*Math.PI)*90;yardCorn(x,y,col0)}
  for(const f of L.fly||[]){const k=(now()-f.t0)/1000/YFLY;if(k<1)yardCorn(lerp(YSLING[0],f.x,k),lerp(YSLING[1],f.y,k)-Math.sin(k*Math.PI)*90,col(ME))}
  birds.sort((a,b)=>a.y-b.y);
  for(const q of birds){const right=A&&q.b[1]===g.c;if(right){cx.fillStyle='#ffd23f55';cx.beginPath();cx.ellipse(q.x,q.y-6,66,34,0,0,7);cx.fill()}
-  yardBird(q.b[0],q.x,q.y,.68+(q.y-90)/1400,q.d,{peck:q.peck||right&&Math.sin(t*12)>0,run:q.run,dim:A&&!right})}
+  yardBird(q.b[0],q.x,q.y,yardScale(q.y),q.face,{walk:q.walk,d:q.d,peck:right?.5+.5*Math.sin(t*12):q.peck,dim:A&&!right})}
  // Signs after all birds, pushed apart so that every answer can be read
  const put=[];cx.font='800 15px Nunito,system-ui,sans-serif';
  for(const q of birds){const a=g.o[q.b[1]];if(a===undefined)continue;const w=Math.min(150,cx.measureText(a).width+18),x=clamp(q.x,w/2+4,386-w/2);let y=q.y-(q.b[0][0]==='w'?84:72);
@@ -2764,7 +2779,7 @@ yard(t){const g=S.g,A=S.ph==='tell',T=A?g.tEnd+t:YDUR-(S.endAt-now())/1000;yardG
  if(A){results(S.ps.filter(p=>p.on).map(p=>{const n=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]===g.c).length;return[p.id,`${n} Korn richtig, ${plus(p.id)}`]}).sort((a,b)=>(S.pts?.[b[0]]||0)-(S.pts?.[a[0]]||0)));return}
  // The sling: pull down and the dots show the start of the flight
  const pull=L.d&&used<3?yardAim(L.d,L.c):null,px=pull?clamp(195+L.c[0]-L.d[0],120,270):195,py=pull?clamp(505+(L.c[1]-L.d[1])*.6,505,545):505;
- if(pull)for(let i=1;i<10;i++){const k=i*.06;circ(lerp(195,pull[0],k),lerp(505,pull[1],k)-Math.sin(k*Math.PI)*90,6-i*.4,'#fff')}
+ if(pull){for(let i=1;i<14;i++){const k=i/14;circ(lerp(195,pull[0],k),lerp(505,pull[1],k)-Math.sin(k*Math.PI)*90,4.5-i*.18,'#ffffffd0')}cx.lineWidth=3;cx.strokeStyle='#fff';cx.beginPath();cx.ellipse(pull[0],pull[1],17,10,0,0,7);cx.stroke();circ(pull[0],pull[1],3.5,col(ME))}
  yardSling(px,py,col(ME),used<3);
  rect(10,512,96,38,12,'#0007');for(let i=0;i<3;i++){cx.globalAlpha=i<3-used?1:.22;yardCorn(32+i*26,531,col(ME))}cx.globalAlpha=1;
  if(used>=3)tag('Alle Körner verschossen',195,455,'#1c1730');else if(T<3&&!used&&!L.d)tag('Nach unten ziehen und loslassen',195,455,'#1c1730')}};
@@ -2782,28 +2797,55 @@ function yardGround(day){rect(-400,-400,1200,1500,0,day?'#8fc46a':'#2c2158');
  for(const[a,b]of[[30,-14],[360,404]])for(let i=1;i<9;i++){const k=i/8,p=(i-1)/8,x=a+(b-a)*k,y=36+k*k*500+k*26,w=6+k*6;line([[a+(b-a)*p,36+p*p*500+p*26-10],[x,y-10]],wood,3+k*3);rect(x-w/2,y-24,w,30,2,wood);oval(x,y-24,w/2+1,w/3,top)}
  oval(300,118,48,30,day?'#8fd0ef':'#356fae');oval(300,118,40,23,day?'#6fc0e8':'#3f7fc4');oval(289,110,16,6,'#ffffff55')}
 const yEye=(x,y,r=3.6)=>{oval(x,y,r+1.6,r+1.6,'#fff');oval(x+1,y,r,r,'#14101f');oval(x+2.4,y-1.6,1.4,1.4,'#fff')};
-const yLegs=(c,y,h,web)=>{for(const x of[-8,9]){draw2(`M${x} ${y} l2 ${h}`,0,c,4);web?draw2(`M${x+2} ${y+h} l14 3 l-4 -7 z`,c):draw2(`M${x+2} ${y+h} l10 2 M${x+2} ${y+h} l7 -3 M${x+2} ${y+h} l-6 2`,0,c,3)}};
-function yQuail(f){yLegs('#6b6f7a',-16,15);draw2('M-30 -34 q-22 -2 -30 14 q18 2 36 -6 z',f?'#6d5c4c':'#44383a');oval(0,-34,34,26,f?'#9c8670':'#8b8590',-.12);
+// Legs step alternately with the distance walked; seen from the side they swing, from front and back they lift
+function yLegs(c,hip,web,side,ph,walk){for(const[x,o]of[[-8,0],[9,Math.PI]]){const a=walk?ph+o:0,fx=x+(side&&walk?Math.sin(a)*9:0),fy=-(walk?Math.max(0,Math.cos(a))*(side?7:9):0);
+  line([[x,hip],[(x+fx)/2+(side?-2:0),(hip+fy)/2],[fx,fy]],c,4);
+  if(web)draw2(side?`M${fx} ${fy} l15 2 l-5 -6 z`:`M${fx} ${fy-3} l-7 5 l14 0 z`,c);else draw2(side?`M${fx} ${fy} l10 2 M${fx} ${fy} l7 -3 M${fx} ${fy} l-6 2`:`M${fx} ${fy} l-7 3 M${fx} ${fy} l0 4 M${fx} ${fy} l7 3`,0,c,3)}}
+function yQuailBody(f){draw2('M-30 -34 q-22 -2 -30 14 q18 2 36 -6 z',f?'#6d5c4c':'#44383a');oval(0,-34,34,26,f?'#9c8670':'#8b8590',-.12);
  cx.save();cx.beginPath();cx.ellipse(0,-34,34,26,-.12,0,7);cx.clip();oval(18,-34,20,22,f?'#8f8578':'#6f84a6');oval(8,-12,30,17,'#e3d3b5');oval(12,-10,13,10,'#c47a3d');
  for(let r=0;r<3;r++)for(let i=0;i<6;i++)draw2(`M${-16+i*9+r%2*4} ${-22+r*7} q4 6 9 0`,0,'#3d2c28',1.4);
- oval(-8,-28,24,11,'#8a4f2c',-.15);for(let i=0;i<5;i++)draw2(`M${-26+i*9} -30 l10 6`,0,'#f6ecd8',2.2);cx.restore();
- oval(-8,-41,23,12,f?'#8a7764':'#77695c',-.2);oval(24,-62,18,18,f?'#a89684':'#8d8a94');
+ oval(-8,-28,24,11,'#8a4f2c',-.15);for(let i=0;i<5;i++)draw2(`M${-26+i*9} -30 l10 6`,0,'#f6ecd8',2.2);cx.restore();oval(-8,-41,23,12,f?'#8a7764':'#77695c',-.2)}
+function yQuailHead(f){oval(24,-62,18,18,f?'#a89684':'#8d8a94');
  if(f)oval(26,-60,13,11,'#b9a692');else{oval(28,-58,14,13,'#171218');draw2('M13 -66 q10 -12 28 -6',0,'#fff',3);draw2('M14 -54 q4 16 26 6',0,'#fff',3);oval(21,-76,13,6,'#9a4a28',-.2)}
  yEye(30,-64);draw2('M40 -62 l11 4 l-11 5 z','#2a2026');draw2(f?'M24 -78 q2 -10 8 -13':'M24 -79 q0 -18 14 -22',0,'#1d151a',4.5);draw2(f?'M31 -93 q8 -4 9 4 q-2 6 -8 2 z':'M36 -105 q14 -5 15 9 q-2 11 -9 7 q-5 -7 -6 -16 z','#1d151a')}
-const YART={wm:()=>yQuail(0),wf:()=>yQuail(1),
- huhn(){yLegs('#e8a020',-20,19);draw2('M-30 -46 q-30 -30 -26 6 q4 14 26 14 z','#e8ddc8');oval(0,-40,38,31,'#fbf4e6',-.1);oval(-8,-40,22,15,'#eadcc0',-.25);
-  draw2('M14 -54 q4 -26 24 -26 l10 26 q-16 16 -34 0 z','#fbf4e6');oval(32,-78,18,18,'#fbf4e6');draw2('M20 -92 q0 -14 9 -8 q3 -12 11 -3 q10 -4 8 11 z','#e5383b');yEye(36,-80);draw2('M48 -80 l14 6 l-14 6 z','#f4a11d');oval(46,-64,5,9,'#e5383b')},
- hahn(){yLegs('#d98a1a',-22,21);['#1d4a46','#26215c','#1d5c4a'].forEach((c,a)=>draw2(`M-26 -44 q${-30-a*4} ${-56+a*14} ${-52+a*2} ${-4+a*12} q18 -20 40 ${22-a*3} z`,c));
-  oval(0,-44,37,30,'#a8421f',-.18);oval(-6,-42,22,15,'#5a1e16',-.3);draw2('M10 -52 q2 -34 28 -34 l12 34 q-18 20 -40 0 z','#e8931f');oval(34,-84,17,17,'#f0a52a');
-  draw2('M18 -96 q-4 -20 10 -12 q2 -18 12 -4 q14 -8 10 18 z','#e5383b');yEye(38,-86);draw2('M49 -86 l15 6 l-15 7 z','#f4c21d');oval(47,-68,6,12,'#e5383b')},
- ente(){yLegs('#f08a1d',-13,11,1);draw2('M-32 -34 l-24 -14 q2 20 22 26 z','#f1c232');oval(0,-28,40,24,'#f7d046');oval(-8,-30,24,13,'#e9b526',-.15);
-  draw2('M16 -42 q-2 -22 16 -26 l12 24 q-12 12 -28 2 z','#f7d046');oval(30,-66,19,18,'#f7d046');yEye(34,-70);draw2('M45 -68 q18 -3 22 5 q-6 8 -22 5 z','#f08a1d')},
- kueken(){yLegs('#e8a020',-10,9);oval(0,-22,19,17,'#ffe36e');oval(-5,-21,10,7,'#f5cd3d',-.3);oval(12,-38,13,13,'#ffe36e');yEye(15,-40,3);draw2('M23 -39 l9 3 l-9 4 z','#f08a1d')}};
-// Origin between the feet, the bird looks right
-function yardBird(k,x,y,s,d,o={}){cx.save();cx.translate(x,y);oval(2*d,0,40*s,15*s,'#0005');cx.scale(s*d,s);
- if(o.peck){cx.translate(8,-20);cx.rotate(.55);cx.translate(-8,22)}else if(o.run)cx.rotate(.14);
- if(o.dim)cx.globalAlpha=.45;YART[k]();cx.restore();
- if(o.run)for(let i=0;i<3;i++)line([[x-d*(58+i*6)*s,y-(14+i*12)*s],[x-d*(76+i*6)*s,y-(14+i*12)*s]],'#fff9',3)}
+// Side view: [leg colour, hip height, webbed, neck point, body, head]
+const YART={wm:['#6b6f7a',-16,0,[18,-48],()=>yQuailBody(0),()=>yQuailHead(0)],wf:['#6b6f7a',-16,0,[18,-48],()=>yQuailBody(1),()=>yQuailHead(1)],
+ huhn:['#e8a020',-22,0,[18,-50],()=>{draw2('M-30 -46 q-30 -30 -26 6 q4 14 26 14 z','#e8ddc8');oval(0,-40,38,31,'#fbf4e6',-.1);oval(-8,-40,22,15,'#eadcc0',-.25)},
+  ()=>{draw2('M14 -54 q4 -26 24 -26 l10 26 q-16 16 -34 0 z','#fbf4e6');oval(32,-78,18,18,'#fbf4e6');draw2('M20 -92 q0 -14 9 -8 q3 -12 11 -3 q10 -4 8 11 z','#e5383b');yEye(36,-80);draw2('M48 -80 l14 6 l-14 6 z','#f4a11d');oval(46,-64,5,9,'#e5383b')}],
+ hahn:['#d98a1a',-24,0,[16,-52],()=>{['#1d4a46','#26215c','#1d5c4a'].forEach((c,a)=>draw2(`M-26 -44 q${-30-a*4} ${-56+a*14} ${-52+a*2} ${-4+a*12} q18 -20 40 ${22-a*3} z`,c));oval(0,-44,37,30,'#a8421f',-.18);oval(-6,-42,22,15,'#5a1e16',-.3)},
+  ()=>{draw2('M10 -52 q2 -34 28 -34 l12 34 q-18 20 -40 0 z','#e8931f');oval(34,-84,17,17,'#f0a52a');draw2('M18 -96 q-4 -20 10 -12 q2 -18 12 -4 q14 -8 10 18 z','#e5383b');yEye(38,-86);draw2('M49 -86 l15 6 l-15 7 z','#f4c21d');oval(47,-68,6,12,'#e5383b')}],
+ ente:['#f08a1d',-13,1,[20,-40],()=>{draw2('M-32 -34 l-24 -14 q2 20 22 26 z','#f1c232');oval(0,-28,40,24,'#f7d046');oval(-8,-30,24,13,'#e9b526',-.15)},
+  ()=>{draw2('M16 -42 q-2 -22 16 -26 l12 24 q-12 12 -28 2 z','#f7d046');oval(30,-66,19,18,'#f7d046');yEye(34,-70);draw2('M45 -68 q18 -3 22 5 q-6 8 -22 5 z','#f08a1d')}],
+ kueken:['#e8a020',-10,0,[8,-30],()=>{oval(0,-22,19,17,'#ffe36e');oval(-5,-21,10,7,'#f5cd3d',-.3)},()=>{oval(12,-38,13,13,'#ffe36e');yEye(15,-40,3);draw2('M23 -39 l9 3 l-9 4 z','#f08a1d')}]};
+// Front and back view: [body, wing, head, body half width, half height, centre, head height, head size, beak]
+const YVIEW={wm:['#7d8aa0','#8a4f2c','#8d8a94',26,26,-35,-66,17,'#2a2026'],wf:['#9c8670','#8a4f2c','#a89684',26,26,-35,-66,17,'#2a2026'],huhn:['#fbf4e6','#eadcc0','#fbf4e6',29,31,-42,-78,18,'#f4a11d'],
+ hahn:['#a8421f','#5a1e16','#f0a52a',29,31,-46,-84,17,'#f4c21d'],ente:['#f7d046','#e9b526','#f7d046',29,24,-30,-60,19,'#f08a1d'],kueken:['#ffe36e','#f5cd3d','#ffe36e',17,17,-22,-42,13,'#f08a1d']};
+function yHeadFront(k,y,r,back){const v=YVIEW[k],quail=k[0]==='w';
+ if(k==='huhn'||k==='hahn')draw2(`M-7 ${y-r+3} q-4 -14 5 -10 q2 -10 8 -1 q9 -3 3 12 z`,'#e5383b');
+ oval(0,y,r,r,v[2]);
+ if(quail){draw2(k==='wm'?`M0 ${y-r+2} q-2 -16 3 -24`:`M0 ${y-r+2} q-1 -8 2 -13`,0,'#1d151a',4.5);oval(k==='wm'?4:2,y-r-(k==='wm'?24:13),k==='wm'?7:5,k==='wm'?9:6,'#1d151a')}
+ if(back)return;
+ if(k==='wm'){oval(0,y+3,r-3,r-4,'#171218');draw2(`M${-r+3} ${y-7} q${r-3} -9 ${r*2-6} 0`,0,'#fff',3);draw2(`M${-r+4} ${y+5} q${r-4} 17 ${r*2-8} 0`,0,'#fff',3)}
+ for(const x of[-r*.45,r*.45])yEye(x-.8,y-3,3.2);
+ if(k==='ente')oval(0,y+7,11,6,v[8]);else draw2(`M-5 ${y+3} l10 0 l-5 9 z`,v[8]);
+ if(k==='huhn'||k==='hahn')oval(0,y+15,4,6,'#e5383b')}
+// Origin between the feet. face: right, left, front (towards the player) or back
+function yardBird(k,x,y,s,face,o={}){const[leg,hip,web,neck,body,head]=YART[k],side=face==='right'||face==='left',walk=!!o.walk,ph=(o.d||0)/(YSTRIDE[k]*s)*Math.PI,peck=o.peck||0;
+ cx.save();cx.translate(x,y);oval(0,0,(side?40:30)*s,15*s,'#0005');cx.scale(s*(face==='left'?-1:1),s);if(o.dim)cx.globalAlpha=.45;
+ const up=walk?-Math.abs(Math.sin(ph))*2.5:0;
+ yLegs(leg,hip,web,side,ph,walk);
+ if(walk&&k==='ente')cx.rotate(Math.sin(ph)*.11);cx.translate(0,up);
+ if(side){body();
+  // Hens push the head forward step by step; pecking bends only neck and head down
+  const thrust=walk&&(k==='huhn'||k==='hahn'||k==='kueken')?((ph/Math.PI)%1-.5)*-7:0;
+  cx.translate(neck[0]+thrust+peck*7,neck[1]+peck*16);cx.rotate(peck*1.15);cx.translate(-neck[0],-neck[1]);head()}
+ else{const v=YVIEW[k],back=face==='back';
+  if(back)yHeadFront(k,v[6]+peck*30,v[7],1);
+  oval(0,v[5],v[3],v[4],v[0]);for(const d of[-1,1])oval(d*(v[3]-5),v[5]+2,9,v[4]*.72,v[1],-d*.18);
+  if(back){if(k==='hahn')for(const d of[-1,0,1])draw2(`M${d*6} ${v[5]} q${d*26} -30 ${d*30} 10 q${-d*16} -6 ${-d*30} 14 z`,d?'#1d4a46':'#26215c');
+   else draw2(k[0]==='w'?`M-9 ${v[5]+4} l9 30 l9 -30 z`:`M-13 ${v[5]} q13 -20 26 0 q-13 16 -26 0 z`,k[0]==='w'?'#44383a':v[1])}
+  else{if(k[0]==='w'){oval(0,v[5]+9,18,14,'#e3d3b5');oval(0,v[5]+12,8,7,'#c47a3d')}yHeadFront(k,v[6]+peck*(v[5]-v[6]+16),v[7],0)}}
+ cx.restore()}
 function yardCorn(x,y,c){circ(x,y,9,c);oval(x,y,6,5,'#ffcf2e',.5);oval(x-2,y-2,2,1.4,'#fff3b0')}
 function yardSling(px,py,c,loaded){const fork=[[[195,562],[195,540]],[[195,542],[168,530],[158,490]],[[195,542],[222,530],[232,490]]];for(const[w,f]of[[17,'#4b2a14'],[11,'#a9713f']])fork.forEach(q=>line(q,f,w));
  line([[158,492],[px-13,py]],c,6);line([[232,492],[px+13,py]],c,6);oval(px,py,17,11,'#5a3320');if(loaded)yardCorn(px,py-5,c);oval(158,490,7,5,c);oval(232,490,7,5,c)}

@@ -70,4 +70,5 @@ for(const c in EVENTS){const D=EVENTS[c];delete mem['fk-gezeigt-x'];let again=0,
 ok('yard: birds stay in the yard',inside);ok('yard: a grain at a bird is eaten at once',quick===300,quick);ok('yard: same grain, same result',same);
 ok('yard: a grain far off stays',far===300);ok('yard: a busy bird eats nothing',own===0,own)}
 {let bad=0;for(let i=0;i<3000;i++){const [q,...o]=yardSum(),m=q.match(/(\d+) (mal|plus) (\d+)/);if(o.length!==4||new Set(o).size!==4||+o[0]!==(m[2]==='mal'?m[1]*m[3]:+m[1]+ +m[3]))bad++}ok('yard: sums have one right and three different wrong results',!bad,bad)}
+{const l=yardAim([195,300],[245,304]),r=yardAim([195,300],[145,304]),far=yardAim([195,300],[195,400]);ok('yard: a flat pull reaches both front corners, a long one the back',l[0]<=30&&l[1]>=480&&r[0]>=360&&r[1]>=480&&far[1]<=80&&!yardAim([195,300],[198,303]),JSON.stringify([l,r,far]))}
 process.exit(err?1:0);

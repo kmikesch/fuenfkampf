@@ -39,7 +39,7 @@ function bots(){if(!botsOn)return;
     const l=g(i,'S.g.f.map((f,i)=>S.g.c[i]?null:{i,...fishAt(i,fishT()+.3)})').filter(f=>f&&f.x>20&&f.x<370&&g(0,`POND&&POND[${f.i}]`)).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0];if(l)ptr(i,'pointermove',l.x,l.y+52)}}
   if(s.ph==='hock'){const f=g(i,'PAINT.v&&[PAINT.v.x,PAINT.v.y]');if(f){const ok=g(0,'Object.values(TF).flat().find(q=>q[0]===S.q.t)[1]'),gy=ok?0:560;if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
     const dx=f[0]-195,dy=f[1]-gy,d=Math.hypot(dx,dy)||1,behind=(Math.sin(age/300+i)>0)?46:10;ptr(i,'pointermove',f[0]+dx/d*behind,f[1]+dy/d*behind+34)}}
-  if(s.ph==='yard'&&age>900+i*250&&performance.now()-(m.w||0)>1400&&g(i,'L.n||0')<3){m.w=performance.now();const [tx,ty]=g(0,'(()=>{const b=HS.g.b.find(b=>b[1]===YC),p=birdAt(b,yardT()+YFLY);return[p.x,p.y-12]})()'),x=195,y=300,ex=x-(tx+(Math.random()-.5)*i*30-195)/3.5,ey=y+(505-ty)/5;ptr(i,'pointerdown',x,y);ptr(i,'pointermove',ex,ey);ptr(i,'pointerup',ex,ey)}
+  if(s.ph==='yard'&&age>900+i*250&&performance.now()-(m.w||0)>1400&&g(i,'L.n||0')<3){m.w=performance.now();const [tx,ty]=g(0,'(()=>{const b=HS.g.b.find(b=>b[1]===YC),p=birdAt(b,yardT()+YFLY);return[p.x,p.y-12]})()'),x=195,y=300,ex=x-(tx+(Math.random()-.5)*i*30-195)/4,ey=y+(520-ty)/5;ptr(i,'pointerdown',x,y);ptr(i,'pointermove',ex,ey);ptr(i,'pointerup',ex,ey)}
   if(s.ph==='tell'&&fr[i].contentWindow.pid!==null&&!m.b){m.b=1;ptr(i,'pointerup',1,1)}}}
 setInterval(bots,50);
 // Cable bot: breadth-first route on a 6 px grid around labels and existing cables
