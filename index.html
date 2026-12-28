@@ -2061,7 +2061,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='20';
+const VERSION='21';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
@@ -2462,7 +2462,7 @@ async yard(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [q,...o]=r%3===1&&H
   HS.g={day:(r+HS.first)%2,o:opts,b:yardBirds(opts.length,r<2?0:r<4?1:2),sh:[]};phase('yard',YDUR*1000,{r:r+1,rn,q:{t:q},pts:{}});
   await wait(()=>on().every(p=>yardUsed(p.id)>=3)&&yardT()>HS.g.sh.reduce((m,c)=>Math.max(m,c[5]),0)+.8);
   const g=HS.g,pts={};on().forEach(p=>pts[p.id]=0);g.sh.forEach(c=>{const a=g.b[c[4]]?.[1];if(a>=0&&c[0] in pts)pts[c[0]]+=a===YC?2:-1});Object.entries(pts).forEach(([id,k])=>add(id,k));
-  phase('tell',8000,{g:{...g,c:YC,tEnd:yardT()},pts});await wait()}
+  phase('tell',5600,{g:{...g,c:YC,tEnd:yardT()},pts});await wait()}
 },
 async hockey(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,ok,why]=draw('tf-'+HS.cat,TF[HS.cat]),ps=on(),g=HS.g={m:ps.map(p=>({id:p.id,c:p.c})),hit:null};
   const spot=ps.length>2?[[107,192],[283,368],[283,192],[107,368]]:[[70,280],[320,280]];let still=0; // all start equally far from the puck
