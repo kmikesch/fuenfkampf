@@ -31,8 +31,8 @@ for(const sig of (process.argv[3]||'10,20,30,40').split(',').map(Number)){let mi
   if(down){crash++;lost+=down}else if(r.fell.at(-1))miss++;bs=r.b.filter((_,j)=>!r.fell[j])}H+=bs.length-1}
  console.log(`     landing error ${sig} px: missed ${(100*miss/n).toFixed(1)} %, knocked over ${(100*crash/n).toFixed(1)} % (${(lost/Math.max(1,crash)).toFixed(1)} blocks each), height after 10 drops ${(H/G).toFixed(1)}`)}
 // 5. No two drops alike: when the first good moment comes and how long it lasts (landing within 20 px)
-{const t=[],w=[],lead=[];let last=null,same=0;for(let i=0;i<300;i++){const bs=base(),c=newSwing(bs,i%3?0:1,last),ok=x=>Math.abs(aim(bs,c.s+c.v*x,c).xl-195)<20;let a=0;while(ok(a))a+=.01;while(!ok(a))a+=.01;let b=a;while(ok(b))b+=.01;
- t.push(a);w.push((b-a)*1000);lead.push(Math.abs(swing(c.s+c.v*(a+b)/2,c).x-195));if(last&&Math.abs(c.v*c.D-last.v*last.D)<12)same++;last=c}
+{const t=[],w=[],lead=[];let last=null,same=0;for(let i=0;i<300;i++){const bs=base(),c=newSwing(bs,i%3?0:1,last),ok=x=>Math.abs(aim(bs,craneAt(c,x),c).xl-195)<20;let a=0;while(ok(a))a+=.01;while(!ok(a))a+=.01;let b=a;while(ok(b))b+=.01;
+ t.push(a);w.push((b-a)*1000);lead.push(Math.abs(swing(craneAt(c,(a+b)/2),c).x-195));if(last&&Math.abs(c.v*c.D-last.v*last.D)<12)same++;last=c}
  const p=(a,q)=>[...a].sort((x,y)=>x-y)[a.length*q|0];console.log(`     first good moment after ${p(t,.05).toFixed(2)} to ${p(t,.95).toFixed(2)} s, ${p(w,.05).toFixed(0)} to ${p(w,.95).toFixed(0)} ms wide, ${p(lead,.05).toFixed(0)} to ${p(lead,.95).toFixed(0)} px before the middle`);
  check('no swing repeats the one before',!same);check('time to look first, always a fair window',p(t,.05)>.9&&p(w,.05)>150)}
 process.exit(err?1:0);

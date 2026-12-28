@@ -1817,7 +1817,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='4';
+const VERSION='5';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{
  const v=t.match(/^const VERSION='(\w+)'/m)?.[1],q=new URLSearchParams(location.search);
@@ -1919,15 +1919,22 @@ const blockOf=(k,c)=>({w:104,t:k?80:104,c});
 // The crane trolley drives to and fro (195 ± D); the block hangs on two parallel ropes of length R and stays level.
 // Swinging behind a moving trolley it overshoots when the trolley turns and is then pulled along: off'' = -FG/R*off - trolley''.
 // Steady solution of that equation: off is the sideways lead of the block over the trolley. Returns place and speed at phase th.
+// The crane does not run evenly: its phase speeds up and slows down (never stands, since a*w stays below v)
+const craneAt=(c,t)=>c.s+c.v*t+(c.a||0)*Math.sin((c.w||0)*t+(c.p||0));
+// How fast it runs at phase th, compared with its mean speed
+function paceAt(th,c){if(!c.a)return 1;let lo=(th-c.s-c.a)/c.v,hi=(th-c.s+c.a)/c.v;for(let i=0;i<40;i++){const t=(lo+hi)/2;craneAt(c,t)<th?lo=t:hi=t}return 1+c.a*c.w*Math.cos(c.w*lo+c.p)/c.v}
 function swing(th,{v,D,R}){const k=v*v*R/FG,lead=D*k/(1-k),c=195+D*Math.sin(th),off=lead*Math.sin(th),h=Math.sqrt(R*R-off*off),dOff=lead*v*Math.cos(th);
  return{c,x:c+off,y:RAIL+h,vx:D*v*Math.cos(th)+dOff,vy:-off*dOff/h}}
 // Every drop swings differently: speed v, width D, rope R and start phase s. Never the same feel twice in a row (last = previous swing),
 // and the first good moment comes 1.4 to 2.4 s after the start, so there is time to look.
 function newSwing(bs,k,last){let c;do c={k,v:.8+.3*Math.random()+(k?.08:0),D:80+32*Math.random(),R:80+40*Math.random()};while(last&&Math.abs(c.v*c.D-last.v*last.D)<12);
- const top=bs.reduce((a,b)=>b.y<a.y?b:a).x,good=[];for(let i=0;i<120;i++){const th=i*Math.PI/60;if(Math.abs(aim(bs,th,c).xl-top)<8)good.push(th)}
- c.s=(good.length?good[Math.random()*good.length|0]:0)-c.v*(1.4+Math.random());return c}
+  c.w=c.v*(1.7+.8*Math.random());c.a=.45*c.v/c.w;c.p=6.283*Math.random();
+ // start so that a good moment comes after 1.4 to 2.4 seconds; phases stay positive thanks to two extra turns
+ const t0=1.4+Math.random(),start=th=>th+4*Math.PI-c.v*t0-c.a*Math.sin(c.w*t0+c.p),top=bs.reduce((a,b)=>b.y<a.y?b:a).x,good=[];
+ for(let i=0;i<120;i++){const th=i*Math.PI/60;c.s=start(th);if(Math.abs(aim(bs,th+4*Math.PI,c).xl-top)<8)good.push(th)}
+ c.s=start(good.length?good[Math.random()*good.length|0]:0);return c}
 // Release at phase th: from here on only gravity acts, until the block is about to touch something.
-function aim(bs,th,c){const p=swing(th,c),Y0=p.y-camOf(bs),at=t=>[p.x+p.vx*t,Y0+p.vy*t+FG*t*t/2];let T=0,hit=false;
+function aim(bs,th,c){const p=swing(th,c),pace=paceAt(th,c);p.vx*=pace;p.vy*=pace;const Y0=p.y-camOf(bs),at=t=>[p.x+p.vx*t,Y0+p.vy*t+FG*t*t/2];let T=0,hit=false;
  for(let t=1/240;t<4;t+=1/240){const[x,y]=at(t);
   if(bs.some(b=>Math.abs(b.x-x)<52+b.t/2&&Math.abs(b.y-y)<34+Math.abs(Math.sin(b.a))*52)){hit=true;break}
   if(y>=504)break;T=t}
@@ -1937,8 +1944,7 @@ function towerSim(bs,nb,a,record){const pl=window.planck,w=new pl.World({gravity
  w.createBody().createFixture({shape:new pl.Box(60,.5,new pl.Vec2(0,5.7),0),...mat});
  const list=nb?[...bs,{...nb,x:a.xl,y:a.y0,a:0}]:bs;
  const bd=list.map((b,i)=>{const o=w.createBody({type:i?'dynamic':'static',position:new pl.Vec2(b.x/PX,b.y/PX),angle:b.a});
-  // Higher blocks are a little lighter, which forgives an off-centre block on top
-  o.createFixture({shape:new pl.Polygon([[-b.w,15],[b.w,15],[b.t,-15],[-b.t,-15]].map(([x,y])=>new pl.Vec2(x/2/PX,y/PX))),density:Math.pow(.7,i),...mat});return o});
+  o.createFixture({shape:new pl.Polygon([[-b.w,15],[b.w,15],[b.t,-15],[-b.t,-15]].map(([x,y])=>new pl.Vec2(x/2/PX,y/PX))),density:1,...mat});return o});
  if(nb)bd.at(-1).setLinearVelocity(new pl.Vec2(a.vx/PX,(a.vy+FG*a.T)/PX));
  const fell=list.map(()=>false),rec=record?list.map(()=>[]):null;let still=0,k=0;
  const snapB=(o,i)=>{const p=o.getPosition();return{...list[i],x:p.x*PX,y:p.y*PX,a:o.getAngle()}};
@@ -2086,7 +2092,7 @@ function span([,a,u,lo,hi]){const f=rnd(.15,.85),w=hi-lo;
 const DISC={
 async tower(no=0){
  // One round = one tower with one topic: it ends when stones get knocked down or after the last question. no = towers played before
- const n=on().length,rn=n<=2?5:n===3?4:3,g=HS.g={b:[{x:195,y:505,a:0,w:170,t:170,c:-1}],nb:null,turn:null};
+ const n=on().length,rn=n<=2?5:n===3?4:3,g=HS.g={b:startTower(),nb:null,turn:null};
  for(let r=0;r<rn;r++){const [t,...o]=draw('mc-'+HS.cat,MC[HS.cat]),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;
   phase('ask',15000,{r:r+1,rn,q:{t,o:opts}});const asked=now();await wait(allIn);
   const ans={...box},pts={},secs={};
@@ -2100,7 +2106,7 @@ async tower(no=0){
    g.turn=p.id;g.cr=cr;
    phase('drop',16000);await wait(()=>box[p.id]!==undefined||!isOn(p.id));
    if(box[p.id]===undefined){pre=prep(order[i+1]);continue} // too slow or gone: no block, no penalty
-   const th=clamp(fin(box[p.id],0),0,7);
+   const th=clamp(fin(box[p.id],0),0,500);
    const a=aim(g.b,th,cr),tx0=g.b.reduce((q,b)=>b.y<q.y?b:q).x,res=towerSim(g.b,nb,a,true),ok=!res.fell.at(-1),down=res.fell.slice(0,-1).filter(Boolean).length,exact=ok&&!down&&Math.abs(res.b.at(-1).x-tx0)<=8;
    if(down)add(p.id,-Math.min(3,down));else if(ok)add(p.id,exact?2:1);
    g.nb={...nb,th};g.fell=res.fell;g.dur=res.dur;sendRec(res.rec);
@@ -2237,6 +2243,8 @@ function drawGlobe(t,g,h,ft){const jump=S.ph==='jump',p=L.p;
  ls.forEach(([id,l])=>{if(!l[2])return;const a=vec(lonOf(l[0]),latOf(l[1])),b=vec(lon,lat),q=[...Array(21)].map((_,i)=>{const v=a.map((c,k)=>c+(b[k]-c)*i/20),n=Math.hypot(...v)||1;return pr(v.map(c=>c/n))});cx.setLineDash([3,7]);line(q,COL[l[3]],3);cx.setLineDash([])});
  ls.forEach(([id,l])=>{const q=at(l[0],l[1]);circ(q[0],q[1],8,'#fff');circ(q[0],q[1],6,COL[l[3]])});
  goalFlag(f[0],f[1]);landList(g,ls)}
+function startTower(){const bs=[{x:195,y:505,a:0,w:170,t:170,c:-1}];for(let i=1;i<=5;i++)bs.push({x:195+(i%2?1:-1)*rnd(4.5,9),y:505-30*i,a:0,w:104,t:104,c:-1});
+ const r=towerSim(bs);return r.b.filter((_,j)=>!r.fell[j])}
 const cv=$('cv');let cx=cv.getContext('2d'),fallAt=0,sc=1,ox=0,oy=0,L={},lastPk=-1;
 function fit(){const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;sc=Math.min(r.width/W,r.height/HH);ox=(r.width-W*sc)/2;oy=(r.height-HH*sc)/2;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(fit).observe($('stage'));
@@ -2369,7 +2377,7 @@ const tag=(t,x,y,f)=>{cx.font='800 14px Nunito,system-ui,sans-serif';const w=cx.
 const line=(pts,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap=cx.lineJoin='round';cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()};
 const dark=c=>{const n=parseInt(c.slice(1),16);return`rgb(${(n>>16)*.72|0},${(n>>8&255)*.72|0},${(n&255)*.72|0})`};
 // The block hangs from the crane and swings; the host picks where it starts
-const theta=()=>S.g.cr.s+S.g.cr.v*(now()-L.t0)/1000,phaseNow=()=>{const c=2*Math.PI;return Math.round(((theta()%c)+c)%c*1e4)/1e4};
+const theta=()=>craneAt(S.g.cr,(now()-L.t0)/1000),phaseNow=()=>Math.round(theta()*1e4)/1e4;
 
 const grad=(y0,y1,...c)=>{const g=cx.createLinearGradient(0,y0,0,y1);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));return g};
 const landPath=()=>{const p=new Path2D;COAST.forEach(c=>{for(let i=0;i<c.length;i+=2)p[i?'lineTo':'moveTo'](mx(c[i]),my(c[i+1]));p.closePath()});return p};
@@ -2417,7 +2425,7 @@ tower(t){const g=S.g,B=520,fell=S.ph==='fell'&&g.nb,cam1=camOf(g.b),cr=g.cr;
  const gone=fell&&S.endAt-now()<450?Math.max(0,(S.endAt-now())/450):1;
  g.b.forEach((b,i)=>{const[x,y,r]=fell?at(i,b):[b.x,b.y,b.a];cx.globalAlpha=fell&&g.fell[i]?gone:1;block(b,x,y+cam,r)});cx.globalAlpha=1;
  for(let i=-12;i<36;i++)line([[i*22,9],[i*22+11,31],[i*22+22,9]],'#d99a00',2.5);rect(-400,5,1200,5,0,'#ffc21a');rect(-400,29,1200,6,0,'#ffc21a');rect(-400,34,1200,2,0,'#b87f00');
- if(S.ph==='drop'||fell){const c=fell?g.nb:blockOf(cr.k,S.ps.find(p=>p.id===g.turn)?.c??0),th=a?(fell?g.nb.th:L.th)+cr.v*ft:theta(),p=swing(th,cr),up=a?260*ft*ft:0;
+ if(S.ph==='drop'||fell){const c=fell?g.nb:blockOf(cr.k,S.ps.find(p=>p.id===g.turn)?.c??0),th=a?(fell?g.nb.th:L.th)+cr.v*paceAt(fell?g.nb.th:L.th,cr)*ft:theta(),p=swing(th,cr),up=a?260*ft*ft:0;
   // After the release trolley and empty ropes move on; the ropes are wound up
   if(!a||ft<1){const e=Math.max(.15,1-up/160),X=p.c+(p.x-p.c)*e,Y=RAIL+(p.y-14-RAIL)*e;for(const d of[-34,34])line([[p.c+d,RAIL+8],[X+d,Y]],'#2d3242',3);rect(X-42,Y-6,84,7,3,'#2d3242');rect(p.c-46,16,92,24,6,'#2d3242');for(const d of[-30,30])circ(p.c+d,16,6,'#596079')}
   if(!a){// Only the beginning of the flight is hinted at and fades out
