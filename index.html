@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fünfkampf</title>
-<meta name="claude:search" content="Partyspiel fürs Handy für 2 bis 4 Spieler, das Quizfragen mit Geschicklichkeit verbindet. Neun Disziplinen, fünf je Spiel: Wackelturm, Umriss-Zeichner, Schätz-Curling, Zeitzug, Fallschirm-Atlas, Kipp-Waage, Kabelsalat, Antwort-Angeln und Wahrheits-Hockey. Jeder spielt am eigenen Handy und tritt mit einem Raumcode bei.">
+<meta name="claude:search" content="Partyspiel fürs Handy für 2 bis 4 Spieler, das Quizfragen mit Geschicklichkeit verbindet. Zehn Disziplinen, fünf je Spiel: Wackelturm, Umriss-Zeichner, Schätz-Curling, Zeitzug, Fallschirm-Atlas, Kipp-Waage, Kabelsalat, Antwort-Angeln, Wahrheits-Hockey und Hühnerhof. Jeder spielt am eigenen Handy und tritt mit einem Raumcode bei.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fünfkampf"><meta name="theme-color" content="#2b1368">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
@@ -1720,13 +1720,14 @@ tower:['Wackelturm','#5b3ac8','Alle beantworten die Frage, dann setzt jeder eine
 curl:['Schätz-Curling','#2f6fc8','Jede Antwort ist eine Zahl. Zieh die Linie auf deine Zahl und lass los. Andere Steine wegrempeln ist erlaubt.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
 atlas:['Fallschirm-Atlas','#2a4bb0','Lande an der gesuchten Stadt oder im gesuchten Land. Zieh den Finger dorthin, wohin du fliegen willst. Achte auf den Wind.','Bis zu 5 Punkte, je näher, desto mehr. Am nächsten dran: 1 extra'],
 cable:['Kabelsalat','#7a35ad','Zieh ein Kabel zum passenden Feld und lass dort los. Kabel dürfen sich nicht kreuzen. Tippen löst ein Kabel. Mit dem letzten Kabel bist du fertig, danach siehst du, was stimmt.','Jedes richtige Paar 2 Punkte. Schnellster ohne Fehler: 2 extra'],
+yard:['Hühnerhof','#2c2158','Irgendwo antippen, nach unten ziehen, loslassen: die Schleuder wirft ein Korn. Der erste Vogel, der es erreicht, frisst es. Füttere den mit der richtigen Antwort.','Drei Körner je Frage. Jedes, das der richtige Vogel frisst: 2 Punkte'],
 hockey:['Wahrheits-Hockey','#4a35c8','Stimmt die Behauptung, muss der Puck oben ins Tor, sonst unten. Es zählt, wer ihn zuletzt berührt hat.','Richtiges Tor plus 4, falsches Tor minus 2'],
 outline:['Umriss-Zeichner','#8a35c0','Male den Umriss aufs Papier, Inseln als eigene Striche dazu. „Zurück“ löscht den letzten Strich.','Bis zu 5 Punkte, je ähnlicher, desto mehr. Beste Zeichnung: 1 extra'],
 train:['Zeitzug','#9a45a8','Vorn ist das Älteste. Wisch jede Karte in ihre Lücke, auch ganz vorn oder ganz hinten. Bei Filmen zählt die Uraufführung.','Fünf Karten je Zug, jede richtige 1 Punkt. Schnellster ohne Fehler: 2 extra'],
 scale:['Kipp-Waage','#b03a80','Wie viele wiegen gleich viel? Kipp dein Handy nach rechts für mehr, nach links für weniger. Mit dem Finger ziehen geht auch.','Bis zu 5 Punkte, je genauer, desto mehr. Am nächsten dran: 1 extra'],
 fish:['Antwort-Angeln','#1f6ab8','Alle angeln im selben Teich. Fang die passenden Fische, bevor es ein anderer tut, und weich den falschen aus.','Richtiger Fisch 2 Punkte, falscher minus 3']};
-const ICON={tower:'🏗️',outline:'✏️',curl:'🥌',train:'🚂',atlas:'🪂',scale:'⚖️',cable:'🔌',fish:'🎣',hockey:'🏒'};
-const ORDER=['tower','outline','curl','train','atlas','scale','cable','fish','hockey'];
+const ICON={tower:'🏗️',outline:'✏️',curl:'🥌',train:'🚂',atlas:'🪂',scale:'⚖️',cable:'🔌',fish:'🎣',hockey:'🏒',yard:'🐔'};
+const ORDER=['tower','outline','curl','train','atlas','scale','cable','fish','hockey','yard'];
 // Five disciplines per game: those not played for the longest time come first
 const playedLast=()=>{try{const u=JSON.parse(store.get('fk-disz'));if(Array.isArray(u))return u}catch{}return shuffle(['tower','curl','atlas','cable','hockey'])};
 const fiveOf=()=>{const u=playedLast();return[...shuffle(ORDER.filter(d=>!u.includes(d))),...u.filter(d=>ORDER.includes(d))].slice(0,5)};
@@ -1842,10 +1843,33 @@ function shapes(){if(SHAPES)return SHAPES;const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabc
   const n=s.slice(0,k),ball=globeView(rings,LATS[n]),u=300/Math.max(...ball[0].flat().map(Math.abs)),big=ball.map(r=>r.map(([x,y])=>[x*u,y*u])),z=norm(big[0]);return{n,m:z.q,rings:big.map(r=>r.map(z.f))}})}
 
 /* ---------- Fishing: every phone works out the fish from the time ---------- */
-let POND=null,FH={};
+let POND=null,FH={},YC=0;
+const yardT=()=>YDUR-((role==='host'?HS.dl:S.endAt)-now())/1000,yardUsed=id=>(HS.g?.sh||[]).filter(c=>c[0]===id).length;
 const fishT=()=>S.ph==='angel'?35-(S.endAt-now())/1000:(now()-L.t0)/1000+35;
 function fishAt(i,t){const[,l,k,d]=S.g.f[i],[v,o]=S.g.lanes[l],w=560,x=((o+k*280+v*t)%w+w)%w-85;return{x:d>0?x:W-x,y:178+l*62+Math.sin(t*1.3+i*2)*5,d}}
 const boatX=i=>W*(i+.5)/S.ps.length;
+
+/* ---------- Chicken yard: every phone works out the birds from the time, the host decides who eats ---------- */
+// [kind, answer index or -1 for a chick, then the numbers of its walk]
+const YDUR=24,YFLY=.7,YSLING=[195,505];
+const YSPEED={wm:1.5,wf:1.5,huhn:1,hahn:1.1,ente:.7,kueken:.8},YWALK={wm:.6,wf:.55,huhn:.36,hahn:.4,ente:.25,kueken:.42};
+function yardBirds(n,chicks){const mix=a=>a.sort(()=>Math.random()-.5),kinds=mix(['wm','huhn','ente','wf','hahn']).slice(0,n);
+ if(!kinds.includes('wm'))kinds[0]='wm';for(let i=0;i<chicks;i++)kinds.push('kueken');
+ const m=kinds.length,px=mix([...Array(m).keys()]),py=mix([...Array(m).keys()]);
+ return kinds.map((k,i)=>[k,i<n?i:-1,YWALK[k]*rnd(.85,1.15),px[i]*6.283/m+rnd(-.2,.2),rnd(0,6.3),YWALK[k]*rnd(.6,.9),py[i]*6.283/m+rnd(-.2,.2),rnd(0,6.3)])}
+function birdAt([k,,wx,px,qx,wy,py,qy],t){if(k==='huhn'||k==='hahn')t-=.5*Math.sin(t*1.6+px); // hens stop to peck now and then
+ return{x:195+145*(.72*Math.sin(t*wx+px)+.28*Math.sin(t*wx*2.3+qx)),y:255+165*(.72*Math.sin(t*wy+py)+.28*Math.sin(t*wy*2.1+qy))}}
+// The first bird that reaches the grain eats it; all of them run towards it, quail fastest
+function yardEat(birds,busy,x,y,t0){for(let dt=0;dt<2.5;dt+=.05){const t=t0+dt;let best=-1,bd=1e9;
+  birds.forEach((b,i)=>{if((busy[i]||0)>t)return;const v=YSPEED[b[0]],p=birdAt(b,t),d=Math.hypot(p.x-x,p.y-12-y);if(d<=Math.min(20+45*v*dt,85)&&d/v<bd){best=i;bd=d/v}});
+  if(best>=0)return[best,t+(dt?.05:.05)]}
+ return[-1,t0+2.5]}
+// Now and then the question is a sum: the right result first, then three near misses
+function yardSum(){const n=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),times=Math.random()<.6,a=times?n(3,12):n(14,68),b=times?n(3,12):n(13,29),r=times?a*b:a+b;
+ const near=(times?[r+a,r-a,r+b,r-b,r+10,r-10,r+2]:[r+10,r-10,r+1,r-1,r+2,r-2]).filter(x=>x>0&&x!==r),wrong=[...new Set(near)].sort(()=>Math.random()-.5).slice(0,3);
+ return['Was ist '+a+(times?' mal ':' plus ')+b+'?',String(r),...wrong.map(String)]}
+// Pull down and let go: the grain flies the other way, five times as far
+function yardAim(from,to){const dx=to[0]-from[0],dy=to[1]-from[1];if(dy<12)return null;return[Math.round(clamp(195-dx*3.5,30,360)),Math.round(clamp(505-dy*5,70,440))]}
 
 /* ---------- Scale: tilting the phone pours things in or out ---------- */
 let tilt=null;
@@ -1884,7 +1908,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='12';
+const VERSION='13';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
@@ -2102,6 +2126,9 @@ function input(id,m){
  if(m.k==='hit'){const v=m.v;if(HS.ph!=='hock'||!HK||!Array.isArray(v)||v.length!==6||!v.every(x=>typeof x==='number'&&isFinite(x))||!HS.ps.some(p=>p.id===id))return;
   const f=Math.min(1,PUCK/(Math.hypot(v[2],v[3])||1)),q={x:clamp(v[0],15,375),y:clamp(v[1],29,531),vx:v[2]*f,vy:v[3]*f};if(v[5]<=(HK.got[id]||0))return;HK.got[id]=v[5]; // the second copy, or older than the last hit
   ahead(q,clamp(v[4],0,.15));HK.ex+=HK.p.x-q.x;HK.ey+=HK.p.y-q.y;Object.assign(HK.p,q);HK.hit=id;return}
+ if(m.k==='shot'){const g=HS.g,v=m.v;if(HS.ph!=='yard'||!Array.isArray(v)||v.length!==2||!v.every(x=>typeof x==='number'&&isFinite(x))||!HS.ps.some(p=>p.id===id)||yardUsed(id)>=3)return;
+  const x=clamp(v[0],30,360),y=clamp(v[1],70,440),tl=yardT()+YFLY,busy=[];g.sh.forEach(c=>{if(c[4]>=0)busy[c[4]]=Math.max(busy[c[4]]||0,c[5]+1.4)});
+  const [i,te]=yardEat(g.b,busy,x,y,tl);g.sh.push([id,x,y,tl,i,te]);if(yardUsed(id)>=3)HS.done.push(id);push();return}
  if(m.k==='catch'){const g=HS.g,i=m.v,p=HS.ps.find(p=>p.id===id);if(HS.ph!=='angel'||!POND||!p||!Number.isInteger(i)||!g.f[i]||g.c[i])return;g.c[i]=[id,POND[i]?1:0];HS.pts[id]=(HS.pts[id]||0)+(POND[i]?2:-3);p.s=Math.max(0,(FISH0[id]||0)+HS.pts[id]);push();return} // wrong fish also count against later ones of the round
  if(m.k==='prog'){if(HS.ph==='wire'&&Array.isArray(m.v)&&HS.ps.some(p=>p.id===id)){WIRES[id]=HS.g.L.map((_,i)=>Number.isInteger(m.v[i])?m.v[i]:-1);HS.g.p[id]=WIRES[id].filter(v=>v>=0).length;push()}return}
  if(m.k!=='go'||box[id]!==undefined||!HS.ps.some(p=>p.id===id))return;
@@ -2277,6 +2304,13 @@ async cable(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,list]=draw('pai
   const res={},got={},end=now();on().forEach(p=>{const w=WIRES[p.id]||[],k=got[p.id]=ps.map((_,i)=>w[i]>=0&&right[w[i]]===i);res[p.id]=[k.filter(Boolean).length,n,ftime[p.id]||end]});
   const pts=give(cableScore(res));HS.g.got=got;phase('tell',7000,{pts});await wait()}
 },
+async yard(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [q,...o]=r%3===1?yardSum():draw('mc-'+HS.cat,MC[HS.cat]),few=r<1,opts=shuffle(few?[o[0],...shuffle(o.slice(1)).slice(0,2)]:o);YC=opts.indexOf(o[0]);
+  // Three birds at first, up to six later: the extra ones are chicks without an answer that snatch grain
+  HS.g={day:(r+HS.first)%2,o:opts,b:yardBirds(opts.length,r<2?0:r<4?1:2),sh:[]};phase('yard',YDUR*1000,{r:r+1,rn,q:{t:q},pts:{}});
+  await wait(()=>on().every(p=>yardUsed(p.id)>=3)&&yardT()>HS.g.sh.reduce((m,c)=>Math.max(m,c[5]),0)+.8);
+  const g=HS.g,pts={};on().forEach(p=>pts[p.id]=0);g.sh.forEach(c=>{if(g.b[c[4]]?.[1]===YC&&c[0] in pts)pts[c[0]]+=2});Object.entries(pts).forEach(([id,k])=>add(id,k));
+  phase('tell',8000,{g:{...g,c:YC,tEnd:yardT()},pts});await wait()}
+},
 async hockey(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,ok,why]=draw('tf-'+HS.cat,TF[HS.cat]),ps=on(),g=HS.g={m:ps.map(p=>({id:p.id,c:p.c})),hit:null};
   const spot=ps.length>2?[[107,192],[283,368],[283,192],[107,368]]:[[70,280],[320,280]];let still=0; // all start equally far from the puck
   const h=HK={p:{x:195,y:280,vx:0,vy:0},m:ps.map((p,i)=>({id:p.id,x:spot[(i+r)%spot.length][0],y:spot[(i+r)%spot.length][1],vx:0,vy:0,soft:p.id===ME?0:40})),hit:null,ex:0,ey:0,got:{}};
@@ -2386,6 +2420,7 @@ function ui(){const s=S;
  if(s.d==='scale'&&s.ph==='tell')sub=s.g.got[ME]?'Du: '+fmt(s.g.got[ME])+', das gibt +'+(s.pts?.[ME]||0):'Nichts abgegeben';
  if(s.d==='fish'){q='Angle: '+q;if(s.ph==='tell')sub='Die Kreise zeigen, wer ihn hatte'}
  if(s.d==='cable'&&s.ph==='tell')sub='Runde vorbei';
+ if(s.d==='yard')sub=s.ph==='tell'?'Richtig ist: '+s.g.o[s.g.c]:'Füttere den Vogel mit der richtigen Antwort';
  if(s.d==='hockey'){if(s.ph==='tell')sub=s.q.a;else sub='Oben: Stimmt. Unten: Quatsch'}
  $('q').textContent=q;$('sub').textContent=sub;
  const a=$('ans'),ask=s.ph==='ask'||s.ph==='told';a.hidden=!ask;
@@ -2422,6 +2457,10 @@ curl:[7,2.6,t=>{rect(0,0,340,170,0,'#2b1368');rect(20,34,300,92,8,'#f4fbff');tex
 cable:[7.5,4.4,t=>{rect(0,0,340,170,0,'#2f1a6e');const F=(s,x,y,on)=>{rect(x-42,y-13,84,26,9,on?'#ffd23f':'#fff');text(s,x,y+1,13,'#1c1730')},a=[[112,38],[228,92]],b=[[112,92],[112,130],[326,130],[326,38],[270,38]],k=ease(t,.6,2.2),q=ease(t,3,5.6);
  const draw=(p,k,c)=>{if(k<=0)return;const o=along(p,k);line(o,'#0005',9);line(o,c,6);return o.at(-1)};const e=draw(a,k,'#5ecb7f'),g=draw(b,q,'#ff9f43');F('Frankreich',70,38,t>.6);F('Japan',70,92,t>3);F('Tokio',228,38,t>5.6);F('Paris',270,92,t>2.2);
  if(e&&t<2.6)finger(e[0],e[1],t<2.3);if(g&&t<6)finger(g[0],g[1],t<5.7);cap(t<2.6?'Zieh ein Kabel zum passenden Feld':'Kabel dürfen sich nicht kreuzen: außen herum')}],
+yard:[5,1.6,t=>{rect(0,0,340,170,0,'#64465f');const k=ease(t,.8,1.9),e=ease(t,2,2.6),q=e*(1-ease(t,4,4.6));
+ yardBird('ente',62,122,.62,1);yardBird('huhn',lerp(286,250,q),122,.6,-1,{dim:0});yardBird('wm',lerp(150,176,q),122,.66,1,{peck:t>2.6&&t<4&&Math.sin(t*14)>-.3});
+ tag('Rom',62,44,'#1c1730');tag('Paris',150,30,'#1c1730');tag('Wien',286,38,'#1c1730');
+ if(t<2.9)yardCorn(lerp(170,222,k),lerp(160,118,k)-Math.sin(k*Math.PI)*70,'#d8434e')}],
 hockey:[6,2,t=>{rect(0,0,340,170,0,'#1f0f55');text('Spinnen haben acht Beine',170,12,14,'#fff');rect(90,26,160,116,12,'#eaf5ff');line([[92,84],[248,84]],'#b9d6e8',2);rect(142,23,56,9,4,'#118a45');rect(142,136,56,9,4,'#d42c39');text('Stimmt',46,30,14,'#5ee08d');text('Stimmt nicht',44,136,13,'#ff8a95');
  const k=ease(t,.6,1.8),m=ease(t,1.8,2.6),hx=lerp(lerp(222,176,k),173,m),hy=lerp(lerp(122,124,k),98,m),f=clamp((t-2.4)/.6,0,1),px=lerp(168,170,f),py=lerp(80,28,f);circ(px,py,8,'#1c1730');circ(px,py-2,5,'#4d5566');circ(hx,hy,14,COL[1]);circ(hx,hy-2,7,'#fff6');if(t<3.4)finger(hx+4,hy+4,1);
  if(t>3)tag('Tor: +4',290,30,'#118a45');cap(t<3.2?'Schlag den Puck ins richtige Tor':'Falsches Tor: minus 2')}],
@@ -2701,13 +2740,79 @@ hockey(t){const g=S.g;rect(-400,-400,1200,1500,0,grad(0,HH,'#2b1368','#120730'))
  const v=hockeyView(Math.min(.05,L.dt));if(!v)return;PAINT.v=v;
  g.m.forEach((m,i)=>{const q=v.m[i];if(!q)return;const x=q.x,y=q.y,c=COL[m.c];circ(x+2,y+7,26,'#0b2f4a40');ball(x,y,26,c);circ(x,y,19,dark(c));ball(x,y-3,12,c);if(m.id===ME){cx.strokeStyle='#1c1730';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,29,0,7);cx.stroke()}});
  circ(v.x+1,v.y+5,15,'#0b2f4a50');circ(v.x,v.y,15,'#1c1730');ball(v.x,v.y-2,12,'#3a3357');
- if(S.ph==='tell'&&S.note)tag(S.note,195,210,'#1c1730');if(S.ph==='hock'&&t<1.2)tag('Los!',195,350,'#1c1730')}};
+ if(S.ph==='tell'&&S.note)tag(S.note,195,210,'#1c1730');if(S.ph==='hock'&&t<1.2)tag('Los!',195,350,'#1c1730')},
+
+yard(t){const g=S.g,A=S.ph==='tell',T=A?g.tEnd+t:YDUR-(S.endAt-now())/1000;yardGround(g.day);
+ const mineSh=g.sh.filter(c=>c[0]===ME),used=Math.max(L.n||0,mineSh.length);
+ // Where every bird is: on its walk, or on the way to a grain and pecking there
+ const birds=g.b.map((b,i)=>{let p=birdAt(b,A?g.tEnd+Math.min(t,.4):T),d=birdAt(b,T+.15).x>=birdAt(b,T).x?1:-1,peck=false,run=false;
+  if(!A)for(const c of g.sh){if(c[4]!==i)continue;const te=c[5],k=ease(T,Math.max(c[3],te-.6),te)*(1-ease(T,te+.9,te+1.5));if(k<=0)continue;const side=p.x<c[1]?1:-1;p={x:lerp(p.x,c[1]-side*30,k),y:lerp(p.y,c[2]+6,k)};d=side;peck=T>te-.05&&T<te+.9&&Math.sin(T*16)>-.3;run=T<te}
+  return{b,i,x:p.x,y:p.y,d,peck,run}});
+ // Grain: flies from the sling, then lies until it is eaten or gone
+ for(const c of g.sh){const gone=c[4]>=0?c[5]+.25:c[5];if(A||T>gone)continue;const col0=col(c[0]),k=clamp((T-(c[3]-YFLY))/YFLY,0,1);if(c[0]===ME&&k<1)continue;
+  const x=lerp(YSLING[0],c[1],k),y=lerp(YSLING[1],c[2],k)-Math.sin(k*Math.PI)*90;yardCorn(x,y,col0)}
+ for(const f of L.fly||[]){const k=(now()-f.t0)/1000/YFLY;if(k<1)yardCorn(lerp(YSLING[0],f.x,k),lerp(YSLING[1],f.y,k)-Math.sin(k*Math.PI)*90,col(ME))}
+ birds.sort((a,b)=>a.y-b.y);
+ for(const q of birds){const right=A&&q.b[1]===g.c;if(right){cx.fillStyle='#ffd23f55';cx.beginPath();cx.ellipse(q.x,q.y-6,66,34,0,0,7);cx.fill()}
+  yardBird(q.b[0],q.x,q.y,.68+(q.y-90)/1400,q.d,{peck:q.peck||right&&Math.sin(t*12)>0,run:q.run,dim:A&&!right})}
+ // Signs after all birds, pushed apart so that every answer can be read
+ const put=[];cx.font='800 15px Nunito,system-ui,sans-serif';
+ for(const q of birds){const a=g.o[q.b[1]];if(a===undefined)continue;const w=Math.min(150,cx.measureText(a).width+18),x=clamp(q.x,w/2+4,386-w/2);let y=q.y-(q.b[0][0]==='w'?84:72);
+  for(let k=0;k<8;k++){const o=put.find(o=>Math.abs(o.x-x)<(o.w+w)/2&&Math.abs(o.y-y)<26);if(!o)break;y=o.y-27}
+  y=Math.max(16,y);put.push({x,y,w,a,right:A&&q.b[1]===g.c,dim:A&&q.b[1]!==g.c})}
+ for(const o of put){const bg=o.right?'#ffd23f':'#fff';cx.globalAlpha=o.dim?.5:1;poly([[o.x-6,o.y+11],[o.x+6,o.y+11],[o.x,o.y+20]],bg);rect(o.x-o.w/2,o.y-12,o.w,25,9,bg);cx.font='800 15px Nunito,system-ui,sans-serif';const s=Math.min(15,15*(o.w-12)/cx.measureText(o.a).width);text(o.a,o.x,o.y+1,s,'#26215c');cx.globalAlpha=1}
+ if(A){results(S.ps.filter(p=>p.on).map(p=>{const n=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]===g.c).length;return[p.id,`${n} Korn richtig, ${plus(p.id)}`]}).sort((a,b)=>(S.pts?.[b[0]]||0)-(S.pts?.[a[0]]||0)));return}
+ // The sling: pull down and the dots show the start of the flight
+ const pull=L.d&&used<3?yardAim(L.d,L.c):null,px=pull?clamp(195+L.c[0]-L.d[0],120,270):195,py=pull?clamp(505+(L.c[1]-L.d[1])*.6,505,545):505;
+ if(pull)for(let i=1;i<10;i++){const k=i*.06;circ(lerp(195,pull[0],k),lerp(505,pull[1],k)-Math.sin(k*Math.PI)*90,6-i*.4,'#fff')}
+ yardSling(px,py,col(ME),used<3);
+ rect(10,512,96,38,12,'#0007');for(let i=0;i<3;i++){cx.globalAlpha=i<3-used?1:.22;yardCorn(32+i*26,531,col(ME))}cx.globalAlpha=1;
+ if(used>=3)tag('Alle Körner verschossen',195,455,'#1c1730');else if(T<3&&!used&&!L.d)tag('Nach unten ziehen und loslassen',195,455,'#1c1730')}};
+
+/* Chicken yard art: the camera looks down into the fenced yard */
+const oval=(x,y,a,b,c,r=0)=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,a,b,r,0,7);cx.fill()};
+const draw2=(d,fill,stroke,w)=>{const p=new Path2D(d);if(fill){cx.fillStyle=fill;cx.fill(p)}if(stroke){cx.strokeStyle=stroke;cx.lineWidth=w;cx.lineCap=cx.lineJoin='round';cx.stroke(p)}};
+function yardGround(day){rect(-400,-400,1200,1500,0,day?'#8fc46a':'#2c2158');
+ const wood=day?'#a9764a':'#8b626c',top=day?'#c99566':'#a57b83';
+ poly([[30,36],[360,36],[410,562],[-20,562]],grad(36,562,day?'#c99a62':'#64465f',day?'#e6c089':'#8f6872'));
+ for(let i=0;i<170;i++){const y=48+i*131%500,x=16+i*73%360;line([[x,y],[x+5+i%6,y+i%3-1]],i%2?'#f3d99a55':'#0002',2)}
+ rect(40,4,80,30,4,day?'#b5563a':'#6b3550');draw2('M32 20 L50 -8 L110 -8 L128 20 Z',day?'#7d3626':'#43203a');rect(70,22,20,18,8,'#20131f');rect(48,22,12,11,3,day?'#ffe9a8':'#ffd23f');
+ oval(326,14,34,28,day?'#4f9a48':'#27505a');oval(350,30,22,18,day?'#5dac52':'#2f5f62');
+ line([[30,28],[360,28]],wood,4);line([[30,40],[360,40]],wood,4);for(let x=30;x<=360;x+=22){rect(x-3,22,6,26,2,wood);oval(x,22,3.5,2.5,top)}
+ for(const[a,b]of[[30,-14],[360,404]])for(let i=1;i<9;i++){const k=i/8,p=(i-1)/8,x=a+(b-a)*k,y=36+k*k*500+k*26,w=6+k*6;line([[a+(b-a)*p,36+p*p*500+p*26-10],[x,y-10]],wood,3+k*3);rect(x-w/2,y-24,w,30,2,wood);oval(x,y-24,w/2+1,w/3,top)}
+ oval(300,118,48,30,day?'#8fd0ef':'#356fae');oval(300,118,40,23,day?'#6fc0e8':'#3f7fc4');oval(289,110,16,6,'#ffffff55')}
+const yEye=(x,y,r=3.6)=>{oval(x,y,r+1.6,r+1.6,'#fff');oval(x+1,y,r,r,'#14101f');oval(x+2.4,y-1.6,1.4,1.4,'#fff')};
+const yLegs=(c,y,h,web)=>{for(const x of[-8,9]){draw2(`M${x} ${y} l2 ${h}`,0,c,4);web?draw2(`M${x+2} ${y+h} l14 3 l-4 -7 z`,c):draw2(`M${x+2} ${y+h} l10 2 M${x+2} ${y+h} l7 -3 M${x+2} ${y+h} l-6 2`,0,c,3)}};
+function yQuail(f){yLegs('#6b6f7a',-16,15);draw2('M-30 -34 q-22 -2 -30 14 q18 2 36 -6 z',f?'#6d5c4c':'#44383a');oval(0,-34,34,26,f?'#9c8670':'#8b8590',-.12);
+ cx.save();cx.beginPath();cx.ellipse(0,-34,34,26,-.12,0,7);cx.clip();oval(18,-34,20,22,f?'#8f8578':'#6f84a6');oval(8,-12,30,17,'#e3d3b5');oval(12,-10,13,10,'#c47a3d');
+ for(let r=0;r<3;r++)for(let i=0;i<6;i++)draw2(`M${-16+i*9+r%2*4} ${-22+r*7} q4 6 9 0`,0,'#3d2c28',1.4);
+ oval(-8,-28,24,11,'#8a4f2c',-.15);for(let i=0;i<5;i++)draw2(`M${-26+i*9} -30 l10 6`,0,'#f6ecd8',2.2);cx.restore();
+ oval(-8,-41,23,12,f?'#8a7764':'#77695c',-.2);oval(24,-62,18,18,f?'#a89684':'#8d8a94');
+ if(f)oval(26,-60,13,11,'#b9a692');else{oval(28,-58,14,13,'#171218');draw2('M13 -66 q10 -12 28 -6',0,'#fff',3);draw2('M14 -54 q4 16 26 6',0,'#fff',3);oval(21,-76,13,6,'#9a4a28',-.2)}
+ yEye(30,-64);draw2('M40 -62 l11 4 l-11 5 z','#2a2026');draw2(f?'M24 -78 q2 -10 8 -13':'M24 -79 q0 -18 14 -22',0,'#1d151a',4.5);draw2(f?'M31 -93 q8 -4 9 4 q-2 6 -8 2 z':'M36 -105 q14 -5 15 9 q-2 11 -9 7 q-5 -7 -6 -16 z','#1d151a')}
+const YART={wm:()=>yQuail(0),wf:()=>yQuail(1),
+ huhn(){yLegs('#e8a020',-20,19);draw2('M-30 -46 q-30 -30 -26 6 q4 14 26 14 z','#e8ddc8');oval(0,-40,38,31,'#fbf4e6',-.1);oval(-8,-40,22,15,'#eadcc0',-.25);
+  draw2('M14 -54 q4 -26 24 -26 l10 26 q-16 16 -34 0 z','#fbf4e6');oval(32,-78,18,18,'#fbf4e6');draw2('M20 -92 q0 -14 9 -8 q3 -12 11 -3 q10 -4 8 11 z','#e5383b');yEye(36,-80);draw2('M48 -80 l14 6 l-14 6 z','#f4a11d');oval(46,-64,5,9,'#e5383b')},
+ hahn(){yLegs('#d98a1a',-22,21);['#1d4a46','#26215c','#1d5c4a'].forEach((c,a)=>draw2(`M-26 -44 q${-30-a*4} ${-56+a*14} ${-52+a*2} ${-4+a*12} q18 -20 40 ${22-a*3} z`,c));
+  oval(0,-44,37,30,'#a8421f',-.18);oval(-6,-42,22,15,'#5a1e16',-.3);draw2('M10 -52 q2 -34 28 -34 l12 34 q-18 20 -40 0 z','#e8931f');oval(34,-84,17,17,'#f0a52a');
+  draw2('M18 -96 q-4 -20 10 -12 q2 -18 12 -4 q14 -8 10 18 z','#e5383b');yEye(38,-86);draw2('M49 -86 l15 6 l-15 7 z','#f4c21d');oval(47,-68,6,12,'#e5383b')},
+ ente(){yLegs('#f08a1d',-13,11,1);draw2('M-32 -34 l-24 -14 q2 20 22 26 z','#f1c232');oval(0,-28,40,24,'#f7d046');oval(-8,-30,24,13,'#e9b526',-.15);
+  draw2('M16 -42 q-2 -22 16 -26 l12 24 q-12 12 -28 2 z','#f7d046');oval(30,-66,19,18,'#f7d046');yEye(34,-70);draw2('M45 -68 q18 -3 22 5 q-6 8 -22 5 z','#f08a1d')},
+ kueken(){yLegs('#e8a020',-10,9);oval(0,-22,19,17,'#ffe36e');oval(-5,-21,10,7,'#f5cd3d',-.3);oval(12,-38,13,13,'#ffe36e');yEye(15,-40,3);draw2('M23 -39 l9 3 l-9 4 z','#f08a1d')}};
+// Origin between the feet, the bird looks right
+function yardBird(k,x,y,s,d,o={}){cx.save();cx.translate(x,y);oval(2*d,0,40*s,15*s,'#0005');cx.scale(s*d,s);
+ if(o.peck){cx.translate(8,-20);cx.rotate(.55);cx.translate(-8,22)}else if(o.run)cx.rotate(.14);
+ if(o.dim)cx.globalAlpha=.45;YART[k]();cx.restore();
+ if(o.run)for(let i=0;i<3;i++)line([[x-d*(58+i*6)*s,y-(14+i*12)*s],[x-d*(76+i*6)*s,y-(14+i*12)*s]],'#fff9',3)}
+function yardCorn(x,y,c){circ(x,y,9,c);oval(x,y,6,5,'#ffcf2e',.5);oval(x-2,y-2,2,1.4,'#fff3b0')}
+function yardSling(px,py,c,loaded){const fork=[[[195,562],[195,540]],[[195,542],[168,530],[158,490]],[[195,542],[222,530],[232,490]]];for(const[w,f]of[[17,'#4b2a14'],[11,'#a9713f']])fork.forEach(q=>line(q,f,w));
+ line([[158,492],[px-13,py]],c,6);line([[232,492],[px+13,py]],c,6);oval(px,py,17,11,'#5a3320');if(loaded)yardCorn(px,py-5,c);oval(158,490,7,5,c);oval(232,490,7,5,c)}
 const CC=['#ffd23f','#5ee08d','#ff8a70','#6fc3ff','#f3a5ff'];
 function nodes(){const g=S.g,gap=92+(5-g.n)*20;return[...g.L.map((t,i)=>({i,t,x:110,y:92+i*gap})),...g.R.map((t,i)=>({i:10+i,t,x:280,y:92+i*gap}))]}
 
 // The time bar shows only where a player can run out of time; in long rounds only for the last stretch (ms).
 // Not while everybody just watches or waits, and not in the parachute jump, where the height is the clock.
-const BAR={choose:15000,topic:15000,ask:15000,drop:6000,aim:14000,sketch:24000,zug:60000,waage:45000,angel:35000,wire:25000,hock:8000};
+const BAR={choose:15000,topic:15000,ask:15000,drop:6000,aim:14000,sketch:24000,zug:60000,waage:45000,angel:35000,wire:25000,hock:8000,yard:24000};
 let lt=now();function loop(){requestAnimationFrame(loop);const n=now();if(!S||S.ph==='lobby'||!S.d&&S.ph!=='choose'){lt=n;return}
  L.dt=(n-lt)/1000;lt=n;const left=S.endAt-n,lim=Math.min(BAR[S.ph]||0,L.dur);$('bar').firstChild.style.width=(lim&&left<=lim+50?clamp(left/lim,0,1)*100:0)+'%';
   const ck=$('clock'),show=lim&&left<=lim+50&&(S.ph==='ask')?Math.max(0,Math.ceil(left/1000)):'';if(ck.textContent!==String(show))ck.textContent=show;if(show!=='')ck.style.setProperty('--k',clamp(left/lim,0,1)*100+'%');
@@ -2769,6 +2874,7 @@ function plug(p){const n=nodeAt(...p);if(!n||n.i===L.from.i)return;
 const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!S?.g||!L.d)return;
  if(S.ph==='aim'&&mine()&&e.type==='pointerup'&&!L.aim&&Math.hypot(L.d[0]-L.c[0],L.d[1]-L.c[1])>10){const p=aimAt(L.c);if(p){L.aim=p;act('go',p);tock()}}
  if((S.ph==='hock')&&L.my)act('mal',L.my.map(Math.round));
+ if(S.ph==='yard'&&e.type==='pointerup'){const v=yardAim(L.d,pos(e)),used=Math.max(L.n||0,S.g.sh.filter(c=>c[0]===ME).length);if(v&&used<3){L.n=used+1;(L.fly??=[]).push({x:v[0],y:v[1],t0:now(),k:used});act('shot',v);tock()}}
  if(S.ph==='zug'&&e.type==='pointerup'&&L.tr&&!L.tr.fly&&S.g.cards[L.tr.k]&&L.d[1]-L.c[1]>30){const x=clamp(195+L.c[0]-L.d[0],80,310);L.tr.fly={at:slotAt(L.tr,x),c:S.g.cards[L.tr.k],x,y:clamp(444+L.c[1]-L.d[1],390,470),t0:now()};tock()}
  if(S.ph==='wire'&&e.type==='pointerup'&&L.path&&!L.sent){L.c=pos(e);wire(L.c);plug(L.c)}
  if(S.ph==='sketch'&&L.path?.length<4&&!L.sent)L.ink.splice(L.ink.indexOf(L.path),1); // a mere tap is no stroke

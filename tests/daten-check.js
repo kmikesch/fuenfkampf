@@ -62,4 +62,12 @@ for(const c in EVENTS){const D=EVENTS[c];delete mem['fk-gezeigt-x'];let again=0,
  ok('train '+c+': hardly any event from the two games before',again/all<.05,(100*again/all).toFixed(1)+'%')}
 // The whole page script has to parse, the slices above do not show that
 {let bad="";try{for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])}catch(e){bad=e.message}ok("page script parses",!bad,bad)}
+// --- v0.13 chicken yard: every phone works out the birds from the time, the host decides who eats
+{let inside=true,own=0,far=0,same=true,quick=0;for(let n=0;n<300;n++){const b=yardBirds(3+n%2,n%3);if(b.length!==3+n%2+n%3)inside=false;
+ for(let t=0;t<30;t+=.25)for(const q of b){const p=birdAt(q,t);if(!(p.x>=30&&p.x<=360&&p.y>=70&&p.y<=440))inside=false}
+ const t=Math.random()*20,p=birdAt(b[0],t),e=yardEat(b,[],p.x,p.y,t);if(e[0]>=0&&e[1]-t<.06)quick++;if(JSON.stringify(e)!==JSON.stringify(yardEat(b,[],p.x,p.y,t)))same=false;
+ if(yardEat(b,[],-500,-500,t)[0]===-1)far++;const busy=b.map(()=>0);busy[e[0]]=1e9;if(yardEat(b,busy,p.x,p.y,t)[0]===e[0])own++}
+ok('yard: birds stay in the yard',inside);ok('yard: a grain at a bird is eaten at once',quick===300,quick);ok('yard: same grain, same result',same);
+ok('yard: a grain far off stays',far===300);ok('yard: a busy bird eats nothing',own===0,own)}
+{let bad=0;for(let i=0;i<3000;i++){const [q,...o]=yardSum(),m=q.match(/(\d+) (mal|plus) (\d+)/);if(o.length!==4||new Set(o).size!==4||+o[0]!==(m[2]==='mal'?m[1]*m[3]:+m[1]+ +m[3]))bad++}ok('yard: sums have one right and three different wrong results',!bad,bad)}
 process.exit(err?1:0);
