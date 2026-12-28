@@ -10,9 +10,9 @@ const log=[],errs=[];
 fr.forEach((f,i)=>f.addEventListener('load',()=>{f.contentWindow.addEventListener('error',e=>errs.push(i+': '+e.message));f.contentWindow.addEventListener('unhandledrejection',e=>errs.push(i+': '+e.reason))}));
 async function setup(sel){
  for(let i=0;i<N;i++)g(i,`$('name').value=${JSON.stringify(['Anna','Ben','Clara','David'][i])}`);
- g(0,`$('bHost').click()`);for(let k=0;k<60&&g(0,'S.net')!=='ok';k++)await sleep(250);
+ g(0,`$('code').value='';$('bHost').click()`);for(let k=0;k<60&&g(0,'S&&S.net')!=='ok';k++)await sleep(250);
  const code=g(0,'S.code');for(let i=1;i<N;i++)g(i,`$('code').value='${code}';$('bJoin').click()`);
- for(let k=0;k<60&&g(0,'S.ps.length')<N;k++)await sleep(250);
+ for(let k=0;k<60&&g(0,'S&&S.ps.length')<N;k++)await sleep(250);
  if(sel)g(0,`HS.sel=${JSON.stringify(sel)};push()`);
  return[code,g(0,'S.net'),g(0,'S.ps.length')]}
 // Pointer event in game coordinates on player i's canvas
