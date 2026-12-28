@@ -2010,12 +2010,14 @@ function yardPose(b,i,shots,T){for(const c of shots){const[,gx,gy,tl,who,eat]=c,
   if(T<te+.9)return{x:end[0],y:end[1],face,walk:false,d:0,peck:.5+.5*Math.sin((T-te)*16-1.2)};
   const q=birdAt(b,te+1.6),k=clamp((T-te-.9)/.7,0,1);return go(end,[q.x,q.y],k,q.x-end[0],q.y-end[1])}
  const q=birdAt(b,T);return{x:q.x,y:q.y,face:yardFace(q.hx,q.hy),walk:q.walk,d:q.d,peck:0}}
-// Now and then the question is a sum: the right result first, then three near misses
+// With the maths topic a question is now and then a sum: the right result first, then three near misses
 function yardSum(){const n=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),times=Math.random()<.6,a=times?n(3,12):n(14,68),b=times?n(3,12):n(13,29),r=times?a*b:a+b;
  const near=(times?[r+a,r-a,r+b,r-b,r+10,r-10,r+2]:[r+10,r-10,r+1,r-1,r+2,r-2]).filter(x=>x>0&&x!==r),wrong=[...new Set(near)].sort(()=>Math.random()-.5).slice(0,3);
  return['Was ist '+a+(times?' mal ':' plus ')+b+'?',String(r),...wrong.map(String)]}
 // Pull back and let go: the grain flies the other way, several times as far. A flat pull sideways reaches the front corners
-function yardAim(from,to){const dx=to[0]-from[0],dy=to[1]-from[1];if(dy<0||Math.hypot(dx,dy)<14)return null;return[Math.round(clamp(195-dx*4,22,368)),Math.round(clamp(520-dy*5,70,500))]}
+function yardAim(from,to){const dx=to[0]-from[0],dy=to[1]-from[1];if(dy<0||Math.hypot(dx,dy)<14)return null;
+ const t=Math.min(5,173/Math.abs(dx),435/dy);return[Math.round(195-dx*t),Math.round(clamp(505-dy*t,70,500))]}
+const yardLift=(x,y)=>Math.min(45,Math.hypot(x-YSLING[0],y-YSLING[1])*.12); // height of the throw, small for short shots
 
 /* ---------- Scale: tilting the phone pours things in or out ---------- */
 let tilt=null;
@@ -2054,7 +2056,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='17';
+const VERSION='18';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
@@ -2450,7 +2452,7 @@ async cable(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,list]=draw('pai
   const res={},got={},end=now();on().forEach(p=>{const w=WIRES[p.id]||[],k=got[p.id]=ps.map((_,i)=>w[i]>=0&&right[w[i]]===i);res[p.id]=[k.filter(Boolean).length,n,ftime[p.id]||end]});
   const pts=give(cableScore(res));HS.g.got=got;phase('tell',7000,{pts});await wait()}
 },
-async yard(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [q,...o]=r%3===1?yardSum():draw('mc-'+HS.cat,MC[HS.cat]),few=r<1,opts=shuffle(few?[o[0],...shuffle(o.slice(1)).slice(0,2)]:o);YC=opts.indexOf(o[0]);
+async yard(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [q,...o]=r%3===1&&HS.cat==='mathe'?yardSum():draw('mc-'+HS.cat,MC[HS.cat]),few=r<1,opts=shuffle(few?[o[0],...shuffle(o.slice(1)).slice(0,2)]:o);YC=opts.indexOf(o[0]);
   // Three birds at first, up to six later: the extra ones are chicks without an answer that snatch grain
   HS.g={day:(r+HS.first)%2,o:opts,b:yardBirds(opts.length,r<2?0:r<4?1:2),sh:[]};phase('yard',YDUR*1000,{r:r+1,rn,q:{t:q},pts:{}});
   await wait(()=>on().every(p=>yardUsed(p.id)>=3)&&yardT()>HS.g.sh.reduce((m,c)=>Math.max(m,c[5]),0)+.8);
@@ -2893,21 +2895,25 @@ yard(t){const g=S.g,A=S.ph==='tell',T=A?g.tEnd+t:YDUR-(S.endAt-now())/1000;yardG
  const birds=g.b.map((b,i)=>({b,i,...yardPose(b,i,A?[]:g.sh,A?g.tEnd:T)}));
  // Grain: flies from the sling, then lies until it is eaten or gone
  for(const c of g.sh){const gone=c[4]>=0?c[5]+.25:c[5];if(A||T>gone)continue;const col0=col(c[0]),k=clamp((T-(c[3]-YFLY))/YFLY,0,1);if(c[0]===ME&&k<1)continue;
-  const x=lerp(YSLING[0],c[1],k),y=lerp(YSLING[1],c[2],k)-Math.sin(k*Math.PI)*90;yardCorn(x,y,col0)}
- for(const f of L.fly||[]){const k=(now()-f.t0)/1000/YFLY;if(k<1)yardCorn(lerp(YSLING[0],f.x,k),lerp(YSLING[1],f.y,k)-Math.sin(k*Math.PI)*90,col(ME))}
+  const x=lerp(YSLING[0],c[1],k),y=lerp(YSLING[1],c[2],k)-Math.sin(k*Math.PI)*yardLift(c[1],c[2]);yardCorn(x,y,col0)}
+ for(const f of L.fly||[]){const k=(now()-f.t0)/1000/YFLY;if(k<1)yardCorn(lerp(YSLING[0],f.x,k),lerp(YSLING[1],f.y,k)-Math.sin(k*Math.PI)*yardLift(f.x,f.y),col(ME))}
  birds.sort((a,b)=>a.y-b.y);
- for(const q of birds){const right=A&&q.b[1]===g.c;if(right){cx.fillStyle='#ffd23f55';cx.beginPath();cx.ellipse(q.x,q.y-6,66,34,0,0,7);cx.fill()}
-  yardBird(q.b[0],q.x,q.y,yardScale(q.y),q.face,{walk:q.walk,d:q.d,peck:right?.5+.5*Math.sin(t*12):q.peck,dim:A&&!right})}
- // Signs after all birds, pushed apart so that every answer can be read
- const put=[];cx.font='800 15px Nunito,system-ui,sans-serif';
- for(const q of birds){const a=g.o[q.b[1]];if(a===undefined)continue;const w=Math.min(150,cx.measureText(a).width+18),x=clamp(q.x,w/2+4,386-w/2);let y=q.y-(q.b[0][0]==='w'?84:72);
-  for(let k=0;k<8;k++){const o=put.find(o=>Math.abs(o.x-x)<(o.w+w)/2&&Math.abs(o.y-y)<26);if(!o)break;y=o.y-27}
-  y=Math.max(16,y);put.push({x,y,w,a,right:A&&q.b[1]===g.c,dim:A&&q.b[1]!==g.c})}
- for(const o of put){const bg=o.right?'#ffd23f':'#fff';cx.globalAlpha=o.dim?.5:1;poly([[o.x-6,o.y+11],[o.x+6,o.y+11],[o.x,o.y+20]],bg);rect(o.x-o.w/2,o.y-12,o.w,25,9,bg);cx.font='800 15px Nunito,system-ui,sans-serif';const s=Math.min(15,15*(o.w-12)/cx.measureText(o.a).width);text(o.a,o.x,o.y+1,s,'#26215c');cx.globalAlpha=1}
+ const win=A&&birds.find(q=>q.b[1]===g.c),rest=birds.filter(q=>q!==win),put=[];
+ const draw=(q,sc,face,peck)=>yardBird(q.b[0],q.x,q.y,sc,face,{walk:q.walk,d:q.d,peck});
+ const sign=(q,f,right)=>{const a=g.o[q.b[1]];if(a===undefined)return;cx.font='800 15px Nunito,system-ui,sans-serif';
+  const w=Math.min(150,cx.measureText(a).width+18),x=clamp(q.x,w/2+4,386-w/2);let y=q.y-(q.b[0][0]==='w'?84:72)*f;
+  for(let k=0;!right&&k<8;k++){const o=put.find(o=>Math.abs(o.x-x)<(o.w+w)/2&&Math.abs(o.y-y)<26);if(!o)break;y=o.y-27}
+  y=Math.max(16,y);put.push({x,y,w});const bg=right?'#ffd23f':'#fff';poly([[x-6,y+11],[x+6,y+11],[x,y+20]],bg);rect(x-w/2,y-12,w,25,9,bg);
+  cx.font='800 15px Nunito,system-ui,sans-serif';text(a,x,y+1,Math.min(15,15*(w-12)/cx.measureText(a).width),'#26215c')};
+ for(const q of rest)draw(q,yardScale(q.y),q.face,q.peck);
+ for(const q of rest)sign(q,1,false); // signs after all birds, pushed apart so that every answer can be read
+ if(win){const k=Math.min(1,t/.7),e=k*k*(3-2*k),sc=lerp(yardScale(win.y),1.9,e),hop=k<1?0:Math.abs(Math.sin((t-.7)*7))*16;
+  win.x=lerp(win.x,195,e);win.y=lerp(win.y,400,e)-hop;win.walk=k<1;win.d=t*90;
+  cx.fillStyle='#ffd23f66';cx.beginPath();cx.ellipse(win.x,win.y+hop-6,66+40*e,34+18*e,0,0,7);cx.fill();draw(win,sc,'front',0);sign(win,1+1.7*e,true)}
  if(A){results(S.ps.filter(p=>p.on).map(p=>{const n=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]===g.c).length;const f=g.sh.filter(c=>c[0]===p.id&&g.b[c[4]]?.[1]>=0&&g.b[c[4]][1]!==g.c).length;return[p.id,`${n} richtig, ${f} falsch, ${plus(p.id)}`]}).sort((a,b)=>(S.pts?.[b[0]]||0)-(S.pts?.[a[0]]||0)));return}
  // The sling: pull down and the dots show the start of the flight
- const pull=L.d&&used<3?yardAim(L.d,L.c):null,px=pull?clamp(195+L.c[0]-L.d[0],120,270):195,py=pull?clamp(505+(L.c[1]-L.d[1])*.6,505,545):505;
- if(pull)for(let i=1;i<10;i++){const k=i*.06;circ(lerp(195,pull[0],k),lerp(505,pull[1],k)-Math.sin(k*Math.PI)*90,6-i*.4,'#fff')}
+ const pull=L.d&&used<3?yardAim(L.d,L.c):null,sx=pull?L.c[0]-L.d[0]:0,sy=pull?L.c[1]-L.d[1]:0,m=Math.min(.45,45/sy,75/Math.abs(sx)),px=pull?195+sx*m:195,py=pull?505+sy*m:505; // pouch on the same line as the shot
+ if(pull)for(let i=1;i<10;i++){const k=i*.06;circ(lerp(195,pull[0],k),lerp(505,pull[1],k)-Math.sin(k*Math.PI)*yardLift(...pull),6-i*.4,'#fff')}
  yardSling(px,py,col(ME),used<3);
  rect(10,512,96,38,12,'#0007');for(let i=0;i<3;i++){cx.globalAlpha=i<3-used?1:.22;yardCorn(32+i*26,531,col(ME))}cx.globalAlpha=1;
  if(used>=3)tag('Alle Körner verschossen',195,455,'#1c1730');else if(T<3&&!used&&!L.d)tag('Nach unten ziehen und loslassen',195,455,'#1c1730')}};
