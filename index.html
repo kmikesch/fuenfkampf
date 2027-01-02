@@ -2061,7 +2061,7 @@ let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
 let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='21';
+const VERSION='22';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
@@ -2082,7 +2082,7 @@ const tx=(c,m)=>{try{if(c&&c.open)c.send(m)}catch{}};
 /* ---------- Relay: detour over public message servers when two phones cannot reach each other directly ---------- */
 // Free and without account. Topics: <PRE><code>/up/<player> (guest to host) and /down (host to guests).
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-let relays=[],viaRelay=false,taken=false,FORCE_RELAY=false; // FORCE_RELAY is set by the test page only
+let relays=[],viaRelay=false,FORCE_RELAY=false; // FORCE_RELAY is set by the test page only
 function loadMqtt(){return window.mqtt?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js';s.crossOrigin='anonymous';s.integrity='sha384-Bi12oAdYr14AFkifhhBlMiJVpDvueq9uEXPV1B+vtGzvngGIdSIi/k4kDG+YDnyY';s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.append(s)})}
 function endRelays(){relays.forEach(r=>r.end(true));relays=[]}
 // The public servers are shared and drop what comes too often (at 14 messages a second about half got lost,
@@ -2099,10 +2099,11 @@ function relayPipe(client,topic){let last=0,timer=0,out=[];
 function relayConn(pipe,to){const h={};return{open:true,label:'relay',h,on(e,f){h[e]=f},send(m){pipe(m,to)}}}
 const parse=b=>{try{const m=JSON.parse(b.toString());return(Array.isArray(m)?m:[m]).filter(x=>x&&typeof x==='object')}catch{return[]}};
 async function hostRelay(code,accept){try{await loadMqtt()}catch{return}
- if(code!==roomCode||taken)return;
+ if(code!==roomCode||role!=='host')return;
  for(const url of BROKERS){const client=mqtt.connect(url,{reconnectPeriod:2000}),mine=new Map(),base=PRE+code;relays.push(client);const pipe=relayPipe(client,base+'/down');
-  client.on('connect',()=>client.subscribe(base+'/up/+'));
-  client.on('message',(t,b)=>{const k=t.slice(t.lastIndexOf('/')+1);
+  client.on('connect',()=>client.subscribe([base+'/up/+',base+'/mine']));
+  client.on('message',(t,b)=>{if(t===base+'/mine'){if(role==='host'&&b.toString()!==ME&&alone())rejoin();return}
+   const k=t.slice(t.lastIndexOf('/')+1);
    for(const m of parse(b)){let c=mine.get(k);if(!c){if(m.t!=='hi'||mine.size>=20)continue;c=relayConn(pipe,k);mine.set(k,c);accept(c)}
     c.h.data(m)}})}}
 // Guest side: try one server after the other
@@ -2122,14 +2123,22 @@ function fromHost(m){if(m.t==='p'){if(S&&m.seq>S.seq)tx(hostConn,{t:'need'})}
  lastHost=now();if(m.t==='s')apply(m.s);else if(m.t==='r')onRec(m);else if(m.t==='f')onFrame(m.f);else if(m.t==='full')noJoin('Der Raum ist schon voll.')}
 
 function newPlayer(id,n,v){const used=HS.ps.map(p=>p.c),c=[0,1,2,3].find(i=>!used.includes(i));HS.ps.push({id,n:String(n||'Gast').slice(0,12),c,s:0,on:true,v})}
-// code: the wanted room code, without one it is drawn. made: opened because nobody had this code yet.
-async function hostRoom(code,made){
- endRelays();taken=false;role='host';roomCode=code||[...Array(4)].map(()=>'ABCDEFGHKLMNPRSTUVWXYZ'[Math.random()*22|0]).join('');store.set('fk-code',roomCode);
- HS={ph:'lobby',v:VERSION,code:roomCode,made:!!made,net:'wait',ps:[],sel:[],own:[],mode:'luck',pk:0,done:[],dl:now(),host:ME};newPlayer(ME,myName(),VERSION);push();
- try{await loadPeer();peer=new Peer(PRE+roomCode);
-  peer.on('open',()=>{HS.net='ok';push();wake()});
-  peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)try{peer.reconnect()}catch{}},1500));
-  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();if(code){taken=true;endRelays();HS.net='taken';push()}else hostRoom()}else if(HS.net!=='ok'){HS.net='fail';push()}});
+// Nobody else is in this room yet
+const alone=()=>HS.ph==='lobby'&&HS.ps.length<2;
+// Two phones lead the same room (one was away in another app, the other opened it meanwhile): the one without players joins the other
+function rejoin(){conns.clear();fasts.clear();endRelays();peer?.destroy();HS=S=null;$('how').hidden=true;show('home');joinRoom(roomCode,true)}
+// ready: the connection joinRoom has already opened under the wanted code. Without it a new code is drawn.
+async function hostRoom(ready){
+ endRelays();role='host';roomCode=ready?roomCode:[...Array(4)].map(()=>'ABCDEFGHKLMNPRSTUVWXYZ'[Math.random()*22|0]).join('');store.set('fk-code',roomCode);
+ HS={ph:'lobby',v:VERSION,code:roomCode,made:!!ready,net:ready?'ok':'wait',ps:[],sel:[],own:[],mode:'luck',pk:0,done:[],dl:now(),host:ME};newPlayer(ME,myName(),VERSION);push();
+ try{await loadPeer();const me=peer=ready||new Peer(PRE+roomCode);
+  me.on('open',()=>{if(peer!==me)return;HS.net='ok';push();wake()});
+  me.on('disconnected',()=>setTimeout(()=>{if(peer===me&&!me.destroyed)try{me.reconnect()}catch{}},1500));
+  me.on('error',e=>{if(peer!==me)return;
+   if(e.type!=='unavailable-id'){if(HS.net!=='ok'){HS.net='fail';push()}}
+   else if(HS.net!=='ok'){me.destroy();hostRoom()} // the drawn code is in use: draw another one
+   else if(alone())rejoin();
+   else relays.forEach(c=>c.publish(PRE+roomCode+'/mine',ME))}); // others play here: ask the other phone to give way, 'disconnected' tries again
   // a phone that comes back under a new ID but with the name of a silent player gets that player's place again
   const alias={},sameName=(a,b)=>String(a).trim().toLowerCase()===String(b||'').trim().slice(0,12).toLowerCase();
   const accept=c=>{let id=null;
@@ -2142,7 +2151,7 @@ async function hostRoom(code,made){
     else if(id&&conns.get(id)===c&&m.t==='bye'){HS.ps=HS.ps.filter(p=>p.id!==id);conns.delete(id);push()}
     else if(id&&conns.get(id)===c){seen[id]=now();const p=HS.ps.find(p=>p.id===id);if(p&&!p.on){p.on=true;push()}if(m.t==='i')input(id,m);else if(m.t==='q')tx(c,m);else if(m.t==='need')tx(c,{t:'s',s:state()})}});
    c.on('close',()=>{if(id&&conns.get(id)===c)drop(id)})};
-  peer.on('connection',accept);hostRelay(roomCode,accept);
+  me.on('connection',accept);hostRelay(roomCode,accept);
  }catch{HS.net='fail';push()}
 }
 function drop(id){const p=HS.ps.find(p=>p.id===id);if(!p||!p.on)return;
@@ -2153,10 +2162,18 @@ setInterval(()=>{
 },2000);
 
 let pings=0;setInterval(()=>{if(role==='guest'&&S&&!(++pings%(viaRelay?5:1)))tx(fastConn,{t:'q',c:now()})},400);
-let tryAt=0,joinT=0,joinErr='';
-async function joinRoom(code){role='guest';roomCode=code;store.set('fk-code',code);$('msg').textContent='Verbinde …';
+let tryAt=0,joinT=0;
+// Enter the room, or open it if nobody has this code. The broker needs 5 s to say that a room does not exist, but refuses an ID in use
+// at once. So try to take the code: granted = the room is ours, refused = somebody leads it. known: it exists, do not try.
+async function joinRoom(code,known){role='guest';roomCode=code;store.set('fk-code',code);$('msg').textContent='Verbinde …';
  try{await loadPeer()}catch{$('msg').textContent='Keine Internetverbindung.';role=null;return}
- joinErr='';viaRelay=false;connect();clearTimeout(joinT);joinT=setTimeout(()=>noJoin(joinErr||'Der Raum antwortet nicht. Stimmt der Code? Versucht es noch einmal.'),20000)}
+ viaRelay=false;clearTimeout(joinT);joinT=setTimeout(()=>noJoin('Das Handy, das den Raum '+code+' leitet, antwortet nicht. Dort muss das Spiel offen sein. Versuch es gleich noch einmal.'),20000);
+ if(known)return connect();
+ peer?.destroy();const me=peer=new Peer(PRE+code);let done=false;
+ const next=f=>{if(done||role!=='guest'||peer!==me)return;done=true;f()};
+ me.on('open',()=>next(()=>{clearTimeout(joinT);$('msg').textContent='';hostRoom(me)}));
+ me.on('error',e=>next(e.type==='unavailable-id'?connect:()=>joinRelay()));
+ setTimeout(()=>next(()=>joinRelay()),5000)}
 function noJoin(t){if(S||role!=='guest')return;clearTimeout(joinT);$('msg').textContent=t;role=null;peer?.destroy();endRelays()}
 function connect(){if(viaRelay||FORCE_RELAY){joinRelay();return}
  tryAt=now();peer?.destroy();const me=peer=new Peer();
@@ -2167,8 +2184,7 @@ function connect(){if(viaRelay||FORCE_RELAY){joinRelay();return}
   c.on('open',()=>{c.send({t:'hi',id:ME,n:myName(),v:VERSION});
    const q=fastConn=me.connect(PRE+roomCode,{label:'fast',reliable:false,serialization:'json',metadata:{id:ME}});
    q.on('data',m=>{if(m.t==='f')onFrame(m.f);else if(m.t==='q')rtt+=(clamp((now()-m.c)/1000,.01,.5)-rtt)*.3})});
-  c.on('data',fromHost)});
- me.on('error',e=>{if(e.type==='peer-unavailable'&&!S&&role==='guest'){clearTimeout(joinT);me.destroy();endRelays();role=null;$('msg').textContent='';hostRoom(roomCode,true)} /* nobody has this code: open it */})}
+  c.on('data',fromHost)})}
 // Player input: handled directly on the host, sent over the wire otherwise
 function act(k,v){const m={t:'i',k,v,pk:S.pk};role==='host'?input(ME,m):tx((k==='mal'||k==='hit')&&fastConn?.open?fastConn:hostConn,m)}
 
@@ -2532,7 +2548,7 @@ const mine=()=>S.g?.turn===ME;
 
 let REC=[];
 function onRec(m){if(m.n)REC=[];else REC[m.i]=(REC[m.i]||[]).concat(m.a)}
-function apply(s){const old=S;s.endAt=now()+s.left;if(!old&&role==='guest')try{history.replaceState(null,'','#'+s.code)}catch{}S=s;lastHost=now();
+function apply(s){const old=S;s.endAt=now()+s.left;if(location.hash!=='#'+s.code)try{history.replaceState(null,'','#'+s.code)}catch{}S=s;lastHost=now();
  if(s.pk!==lastPk){lastPk=s.pk;const drawn=L.w;L={t0:now(),dur:s.left};if(s.d==='cable'&&s.ph==='tell')L.w=drawn||[];
   if(s.ph==='hock'){GH=F=null}if(s.ph==='angel'){F=null;FH={}}
   if(s.ph==='fell'&&old?.ph==='drop'&&fallAt)L.fa=fallAt;fallAt=0;
@@ -2556,8 +2572,8 @@ function show(id){for(const i of['home','lobby','game'])$(i).hidden=i!==id}
 function ui(){const s=S;
  if(s.ph==='lobby'){show('lobby');$('lcode').replaceChildren(...[...s.code].map(c=>el('i','',c)));const w=$('who');w.replaceChildren();
   for(let i=0;i<4;i++){const p=s.ps[i],d=el('div',p?'':'empty');if(p){d.style.setProperty('--c',COL[p.c]);d.append(guy(p.c,i===0?'crown':i===2?'party':''),el('b','',p.n+(p.id===ME?' (du)':'')))}else d.append(el('span','','+'),el('b','','frei'));w.append(d)}
-  $('bStart').hidden=role!=='host'||s.net==='taken';$('bStart').textContent=s.ps.length<2?'Allein üben':'Los geht’s';$('bShare').hidden=s.net!=='ok';
-  $('lmsg').textContent=oldNote(s)||(role!=='host'?'Gleich geht es los. '+(s.ps[0]?.n||'')+' startet das Spiel.':s.net==='wait'?'Raum wird geöffnet …':s.net==='taken'?'Den Raum '+s.code+' leitet schon ein anderes Handy. Lade die Seite neu und tippe „Mitspielen“.':s.net==='fail'?'Mitspieler können hier nicht beitreten: keine Verbindung zur Vermittlung.':s.made?'Den Raum '+s.code+' gab es noch nicht, du hast ihn eröffnet. Lass das Spiel auf diesem Handy offen.':'Lass das Spiel auf diesem Handy offen, es leitet die Runde. Zum Einladen reicht auch, den Code zuzurufen.');return}
+  $('bStart').hidden=role!=='host';$('bStart').textContent=s.ps.length<2?'Allein üben':'Los geht’s';$('bShare').hidden=s.net!=='ok';
+  $('lmsg').textContent=oldNote(s)||(role!=='host'?'Gleich geht es los. '+(s.ps[0]?.n||'')+' startet das Spiel.':s.net==='wait'?'Raum wird geöffnet …':s.net==='fail'?'Mitspieler können hier nicht beitreten: keine Verbindung zur Vermittlung.':s.made?'Den Raum '+s.code+' gab es noch nicht, du hast ihn eröffnet. Lass das Spiel auf diesem Handy offen.':'Lass das Spiel auf diesem Handy offen, es leitet die Runde. Zum Einladen reicht auch, den Code zuzurufen.');return}
  show('game');
  const st=$('strip');st.replaceChildren();s.ps.forEach(p=>{const d=el('div',(s.g?.turn===p.id||s.done.includes(p.id)?'act ':'')+(p.on?'':'off'));d.style.setProperty('--c',COL[p.c]);d.append(guy(p.c),el('span','nm',p.n),el('span','pt',p.s));st.append(d)});
  $('game').dataset.d=s.d||'';
@@ -3071,7 +3087,7 @@ let busy=false;const enter=go=>{if(busy)return;busy=true;update().then(reloading
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!role)update()});
 update();
 $('bHost').onclick=()=>{if(role)return;if(!$('name').value.trim()){$('msg').textContent='Gib erst deinen Namen ein.';$('name').focus();return}
- const c=$('code').value.trim().toUpperCase();if(!c)return enter(()=>hostRoom());if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='Der Code hat vier Buchstaben.';return}enter(()=>joinRoom(c))}; // joins if the room is already open
+ enter(()=>hostRoom())}; // always a new room, whatever the code field says
 $('bJoin').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(role)return;if(!$('name').value.trim()){$('msg').textContent='Gib erst deinen Namen ein.';$('name').focus();return}
  if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='Der Code hat vier Buchstaben.';return}enter(()=>joinRoom(c))};
 $('bHome').onclick=()=>location.reload();

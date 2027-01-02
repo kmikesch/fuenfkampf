@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Test: Raum öffnen und beitreten</title>
+<style>body{margin:0;display:flex;gap:8px;background:#888;flex-wrap:wrap}iframe{width:390px;height:700px;border:0;flex:none}pre{flex-basis:100%;margin:0;padding:12px;background:#fff;font:14px monospace}</style>
+<body><pre id="out">läuft …</pre><script>
+// Opens and enters rooms through the real buttons and the real public servers. Runs by itself, takes about a minute.
+// Result: window.result = {ok, lines}. ?src= tests another page, e.g. an older copy.
+const src=new URLSearchParams(location.search).get('src')||'../index.html';
+const fr=[0,1,2].map(i=>{const f=document.createElement('iframe');f.src=src+'?t='+i;document.body.append(f);return f});
+const g=(i,code)=>fr[i].contentWindow.eval(code),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const until=async(f,ms=15000)=>{const t=performance.now();while(performance.now()-t<ms){try{if(f())return Math.round(performance.now()-t)}catch{}await sleep(50)}return null};
+const rnd=()=>[...Array(4)].map(()=>'ABCDEFGHKLMNPRSTUVWXYZ'[Math.random()*22|0]).join('');
+const fresh=async(hash='')=>{for(const[i,f]of fr.entries()){await new Promise(r=>{f.onload=r;f.src=src+'?t='+i+'&n='+Math.random()+hash});await until(()=>g(i,"typeof $('bJoin').onclick==='function'"));g(i,`$('name').value='Test${i}'`)}};
+const press=(i,b,code)=>g(i,`${code===undefined?'':`$('code').value='${code}';`}$('${b}').click()`);
+const host=i=>g(i,"role==='host'&&S.net==='ok'"),n=i=>g(i,'S?S.ps.length:0'),code=i=>g(i,'S&&S.code'),guest=i=>g(i,"role==='guest'&&!!S");
+// Like a phone in another app: no line to the broker until back() is called
+const away=i=>g(i,"peer.reconnect=()=>{};peer.disconnect()"),back=i=>g(i,"delete peer.reconnect;peer.reconnect()");
+const lines=[];let bad=0;
+const check=(name,ms,max)=>{const ok=ms!==null&&ms<=max;if(!ok)bad++;lines.push((ok?'ok    ':'FEHLER')+' '+name+': '+(ms===null?'nie':ms+' ms')+' (höchstens '+max+')');document.getElementById('out').textContent=lines.join('\n')};
+const all=async list=>{for(const[name,f]of list)try{await f()}catch(e){bad++;lines.push('FEHLER '+name+': '+e.message)}
+ window.result={ok:!bad,lines};document.getElementById('out').textContent=lines.join('\n')+'\n'+(bad?bad+' FEHLER':'ALLES OK')};
+all([
+['Raum öffnen trotz altem Code',async()=>{await fresh();const c=rnd();press(0,'bHost',c);check('Raum öffnen trotz altem Code im Feld',await until(()=>host(0)&&code(0)!==c),3000)}],
+['Alter Link',async()=>{const c=rnd();await fresh('#'+c);press(0,'bJoin');check('Alter Link, Raum gibt es nicht mehr: wird geöffnet',await until(()=>host(0)&&code(0)===c),3000);
+ press(1,'bJoin');check('Zweiter tippt auf denselben Link: ist drin',await until(()=>guest(1)&&n(0)===2),6000);
+ g(2,'FORCE_RELAY=true');press(2,'bJoin');check('Dritter über den Umweg-Server: ist drin',await until(()=>guest(2)&&n(0)===3),9000)}],
+['Gleichzeitig',async()=>{const c=rnd();await fresh('#'+c);for(const i of[0,1,2])press(i,'bJoin');
+ check('Alle drei tippen gleichzeitig: ein Raum, drei Spieler',await until(()=>[0,1,2].every(i=>n(i)===3)&&[0,1,2].filter(i=>g(i,'role')==='host').length===1),12000)}],
+['Gastgeber weg, allein',async()=>{const c=rnd();await fresh('#'+c);press(0,'bJoin');await until(()=>host(0));away(0);await sleep(500);press(1,'bJoin');
+ check('Gastgeber in anderer App, Zweiter öffnet den Raum',await until(()=>host(1)),3000);back(0);
+ check('Gastgeber kommt zurück: beide in einem Raum',await until(()=>n(0)===2&&n(1)===2&&guest(0)),9000)}],
+['Gastgeber weg, mit Mitspieler',async()=>{const c=rnd();await fresh('#'+c);press(0,'bJoin');await until(()=>host(0));press(1,'bJoin');await until(()=>n(0)===2);away(0);await sleep(500);press(2,'bJoin');
+ await until(()=>host(2));back(0);check('Gastgeber hatte schon einen Mitspieler: der Dritte kommt zu ihnen',await until(()=>n(0)===3&&n(1)===3&&guest(2)&&g(0,'role')==='host'),15000)}]]);
+</script></body></html>
