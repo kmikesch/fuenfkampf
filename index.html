@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fünfkampf</title>
-<meta name="claude:search" content="Partyspiel fürs Handy für 2 bis 4 Spieler, das Quizfragen mit Geschicklichkeit verbindet. Zehn Disziplinen, fünf je Spiel: Wackelturm, Umriss-Zeichner, Schätz-Curling, Zeitzug, Fallschirm-Atlas, Kipp-Waage, Kabelsalat, Antwort-Angeln, Wahrheits-Hockey und Hühnerhof. Jeder spielt am eigenen Handy und tritt mit einem Raumcode bei.">
+<meta name="claude:search" content="Partyspiel fürs Handy für 2 bis 8 Spieler, das Quizfragen mit Geschicklichkeit verbindet. Zehn Disziplinen, fünf je Spiel: Wackelturm, Umriss-Zeichner, Schätz-Curling, Zeitzug, Fallschirm-Atlas, Kipp-Waage, Kabelsalat, Antwort-Angeln, Wahrheits-Hockey und Hühnerhof. Jeder spielt am eigenen Handy und tritt mit einem Raumcode bei.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fünfkampf"><meta name="theme-color" content="#2b1368">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
@@ -48,8 +48,10 @@ label[for=name]{margin-bottom:-8px;font-weight:800}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:auto}
 .who>div{height:136px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:2px solid #ffffff2e;background:linear-gradient(#ffffff22,#ffffff08);box-shadow:inset 0 -34px 0 var(--c);font-weight:800;overflow:hidden}
 .who .guy{width:74px;height:74px;margin-bottom:12px}
+.who.many{gap:8px}.who.many>div{height:60px;flex-direction:row;justify-content:flex-start;padding-left:8px;gap:4px;border-radius:16px;box-shadow:inset 0 -6px 0 var(--c)}.who.many .guy{width:38px;height:38px;margin:0}.who.many .empty{justify-content:center;box-shadow:none}.who.many .empty span{font-size:26px}
 .who b{width:100%;padding:0 8px;line-height:34px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who .empty{border-style:dashed;justify-content:center;box-shadow:none;color:#ffffffa0}.who .empty span{font:400 48px/1 "Lilita One",sans-serif}.who .empty b{line-height:1.3}
+.who.many b{flex:1;text-align:left;padding:0 6px 4px 4px}.who.many .empty b{flex:none;width:auto;padding:0}
 #bStart{position:sticky;bottom:10px;z-index:2;box-shadow:var(--gloss),0 0 0 10px #180a3d}
 #lmsg{text-align:center;padding-bottom:14px;font-size:15px}
 @media(max-height:700px){#lobby{gap:9px;padding-top:12px}.who{gap:8px}.who>div{height:104px}.who .guy{width:52px;height:52px;margin-bottom:6px}.codebox i{font-size:34px;width:54px;height:56px}}
@@ -82,6 +84,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #strip .guy{width:24px;height:24px}#strip .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#strip .pt{background:#ffffff24;border-radius:8px;padding:0 6px}
 #strip .act{border-color:#ffd23f;background:#ffffff26}#strip .off{opacity:.35}
 @media(max-width:400px){#strip{gap:4px;padding-inline:6px}#strip div{padding-inline:3px;gap:3px}#strip .guy{width:20px;height:20px}#strip .pt{padding:0 4px}}
+#strip.many{flex-wrap:wrap;gap:4px;padding-block:5px}#strip.many div{flex:1 0 30%;padding:0 5px;border-radius:10px;font-size:12.5px;box-shadow:inset 0 -3px 0 var(--c)}#strip.four div{flex-basis:22%}#strip.four .guy{display:none}#strip.many .guy{width:18px;height:18px}#strip.many .pt{padding:0 5px}
 /* Cards between the games */
 #panel,#how.full>.pop{position:absolute;inset:0;padding:22px 20px;display:flex;flex-direction:column;justify-content:safe center;gap:14px;overflow-y:auto;text-align:center;background:var(--beams),radial-gradient(120% 70% at 50% 0%,var(--glow,#6a35d8) 0%,#2b1368 52%,#120730 100%)}
 #panel>*,#how.full>.pop>*,#how.full #howB>*{width:100%;max-width:420px;margin-inline:auto}
@@ -102,6 +105,9 @@ canvas.demo{position:static;width:100%;height:auto;aspect-ratio:2;border-radius:
 .rank{display:flex;align-items:center;gap:10px;border-radius:18px;padding:8px 14px;color:#fff;font-weight:800;font-size:19px;background:linear-gradient(#ffffff30,#0000 55%,#0003),var(--c);box-shadow:var(--gloss);text-align:left;flex:none;animation:up .45s both;text-shadow:0 2px 0 #0004}
 .rank:nth-of-type(2){animation-delay:.1s}.rank:nth-of-type(3){animation-delay:.2s}.rank:nth-of-type(4){animation-delay:.3s}
 .rank .guy{width:38px;height:38px}.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank .big{font-size:28px}
+.rank.slim{padding:3px 12px;font-size:16px;border-radius:14px}.rank.slim .guy{width:28px;height:28px}.rank.slim .big{font-size:22px}#panel:has(.slim){gap:7px}#panel:has(.slim)>.guy.win{width:72px;height:72px}#panel:has(.slim) h2{font-size:32px}
+/* Two groups on the card before a game */
+.duo{display:flex;flex-direction:column;gap:4px}#panel .intro .duo p{font-size:13.5px;line-height:1.2;font-weight:800}.duo>div{display:flex;justify-content:space-evenly;gap:8px;background:#2b13681c;border-radius:12px;padding:4px 8px;font-weight:800;font-size:13.5px;line-height:1.35}.duo>.me{background:#ffd23f}.duo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duo span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:4px}
 .confs{position:absolute;inset:0;max-width:none!important;overflow:hidden;pointer-events:none}.conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 3.4s linear infinite;pointer-events:none}
 #lost{position:fixed;left:16px;right:16px;top:40%;background:linear-gradient(#ff6b7d,#d3213f);color:#fff;border-radius:18px;box-shadow:var(--gloss);padding:18px;text-align:center;font-weight:800;z-index:9}
 @keyframes pop{from{transform:scale(0) rotate(-40deg)}}@keyframes up{from{transform:translateY(24px)}}@keyframes fall{to{transform:translateY(105vh) rotate(700deg)}}
@@ -124,11 +130,15 @@ canvas.demo{position:static;width:100%;height:auto;aspect-ratio:2;border-radius:
  <linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4aa8ff"/><stop offset="1" stop-color="#1560c9"/></linearGradient>
  <linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4bd88a"/><stop offset="1" stop-color="#128a4d"/></linearGradient>
  <linearGradient id="mg3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb02e"/><stop offset="1" stop-color="#d56a00"/></linearGradient>
+ <linearGradient id="mg4" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b884ff"/><stop offset="1" stop-color="#7428d4"/></linearGradient>
+ <linearGradient id="mg5" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6fcb"/><stop offset="1" stop-color="#b0187f"/></linearGradient>
+ <linearGradient id="mg6" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3fd0dc"/><stop offset="1" stop-color="#057482"/></linearGradient>
+ <linearGradient id="mg7" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a3adbd"/><stop offset="1" stop-color="#4b5362"/></linearGradient>
 </defs></svg>
 <div id="home" class="page">
  <h1>Fünfkampf</h1>
  <div class="squad" id="squad" role="img" aria-label="Vier bunte Spielfiguren"></div>
- <p>Wissen und Fingerspitzengefühl für 2 bis 4 Spieler, jeder am eigenen Handy.</p>
+ <p>Wissen und Fingerspitzengefühl für 2 bis 8 Spieler, jeder am eigenen Handy.</p>
  <label for="name">Dein Name</label><input id="name" maxlength="12" autocomplete="off" autocorrect="off" enterkeyhint="done">
  <button id="bHost">Raum öffnen</button>
  <div class="row"><input id="code" maxlength="4" placeholder="Code" aria-label="Raumcode" autocomplete="off" autocorrect="off" autocapitalize="characters"><button id="bJoin">Mitspielen</button></div>
@@ -1858,7 +1868,9 @@ const ORDER=['tower','outline','curl','train','atlas','scale','cable','fish','ho
 // Five disciplines per game: those not played for the longest time come first
 const playedLast=()=>{try{const u=JSON.parse(store.get('fk-disz'));if(Array.isArray(u))return u}catch{}return shuffle(['tower','curl','atlas','cable','hockey'])};
 const fiveOf=()=>{const u=playedLast();return[...shuffle(ORDER.filter(d=>!u.includes(d))),...u.filter(d=>ORDER.includes(d))].slice(0,5)};
-const COL=['#d42c39','#1f6fd0','#118a45','#b85a00'];
+const COL=['#d42c39','#1f6fd0','#118a45','#b85a00','#8a3fe0','#c0268f','#0a8391','#5b6472'];
+// Up to eight share a room. Games where that is too crowded or too slow split into two groups that play at the same time.
+const MAXP=8,CAP={tower:5,curl:5,hockey:4,fish:4};
 
 /* ---------- Helpers ---------- */
 const $=i=>document.getElementById(i),now=()=>performance.now(),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1971,7 +1983,7 @@ function shapes(){if(SHAPES)return SHAPES;const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabc
   const n=s.slice(0,k),ball=globeView(rings,LATS[n]),u=300/Math.max(...ball[0].flat().map(Math.abs)),big=ball.map(r=>r.map(([x,y])=>[x*u,y*u])),z=norm(big[0]);return{n,m:z.q,rings:big.map(r=>r.map(z.f))}})}
 
 /* ---------- Fishing: every phone works out the fish from the time ---------- */
-let POND=null,FH={},YC=0;
+let FH={};
 const yardT=()=>YDUR-((role==='host'?HS.dl:S.endAt)-now())/1000,yardUsed=id=>(HS.g?.sh||[]).filter(c=>c[0]===id).length;
 const fishT=()=>S.ph==='angel'?35-(S.endAt-now())/1000:(now()-L.t0)/1000+35;
 function fishAt(i,t){const[,l,k,d]=S.g.f[i],[v,o]=S.g.lanes[l],w=560,x=((o+k*280+v*t)%w+w)%w-85;return{x:d>0?x:W-x,y:178+l*62+Math.sin(t*1.3+i*2)*5,d}}
@@ -2058,10 +2070,13 @@ function zugRound(deck,key,m,used){let u=[];try{u=JSON.parse(store.get('fk-gezei
  store.set('fk-gezeigt-'+key,JSON.stringify([...u.filter(t=>!now.includes(t)),...now].slice(-Math.floor(deck.length*.7))));return ev}
 /* ---------- Network: star topology, the host's phone runs the rules ---------- */
 let S=null,F=null,role=null,peer=null,hostConn=null,lastHost=0,roomCode='';
-let HS=null,conns=new Map(),fasts=new Map(),seen={},box={},gen=0,ftime={};
+let HS=null,conns=new Map(),fasts=new Map(),seen={},gen=0;
+// HS: state of the whole room. room: its rules. teams: two more sets of rules while two groups play at the same time, else empty.
+let room=null,teams=[];
+const groupOf=id=>teams.find(e=>e.HS.ps.some(p=>p.id===id))||room,push=()=>teams.length?teams.forEach(e=>e.push()):room.push(),input=(id,m)=>groupOf(id).input(id,m),runGame=()=>room.runGame();
 const PRE='fuenfkampf-v1-';
 /* All phones of a room must run the same page: raise VERSION with every change to what they send each other. */
-const VERSION='22';
+const VERSION='23';
 // A phone may still hold an older copy of the page: fetch the current one and reload once if it differs.
 // Resolves true if the page is reloading. Never holds anybody up for more than 2.5 s.
 function update(){if(!location.protocol.startsWith('http'))return Promise.resolve(false);
@@ -2122,15 +2137,17 @@ function fromHost(m){if(m.t==='p'){if(S&&m.seq>S.seq)tx(hostConn,{t:'need'})}
  if(m.t==='q'){rtt+=(clamp((now()-m.c)/1000,.01,.5)-rtt)*.3;return}
  lastHost=now();if(m.t==='s')apply(m.s);else if(m.t==='r')onRec(m);else if(m.t==='f')onFrame(m.f);else if(m.t==='full')noJoin('Der Raum ist schon voll.')}
 
-function newPlayer(id,n,v){const used=HS.ps.map(p=>p.c),c=[0,1,2,3].find(i=>!used.includes(i));HS.ps.push({id,n:String(n||'Gast').slice(0,12),c,s:0,on:true,v})}
+function newPlayer(id,n,v){const used=HS.ps.map(p=>p.c),c=COL.findIndex((_,i)=>!used.includes(i)),p={id,n:String(n||'Gast').slice(0,12),c,s:0,on:true,v};HS.ps.push(p);
+ // somebody who comes while two groups play joins the smaller one
+ if(teams.length)teams.reduce((a,b)=>b.HS.ps.length<a.HS.ps.length?b:a).HS.ps.push(p)}
 // Nobody else is in this room yet
 const alone=()=>HS.ph==='lobby'&&HS.ps.length<2;
 // Two phones lead the same room (one was away in another app, the other opened it meanwhile): the one without players joins the other
-function rejoin(){conns.clear();fasts.clear();endRelays();peer?.destroy();HS=S=null;$('how').hidden=true;show('home');joinRoom(roomCode,true)}
+function rejoin(){conns.clear();fasts.clear();endRelays();peer?.destroy();HS=S=room=null;teams=[];gen++;$('how').hidden=true;show('home');joinRoom(roomCode,true)}
 // ready: the connection joinRoom has already opened under the wanted code. Without it a new code is drawn.
 async function hostRoom(ready){
  endRelays();role='host';roomCode=ready?roomCode:[...Array(4)].map(()=>'ABCDEFGHKLMNPRSTUVWXYZ'[Math.random()*22|0]).join('');store.set('fk-code',roomCode);
- HS={ph:'lobby',v:VERSION,code:roomCode,made:!!ready,net:ready?'ok':'wait',ps:[],sel:[],own:[],mode:'luck',pk:0,done:[],dl:now(),host:ME};newPlayer(ME,myName(),VERSION);push();
+ HS={ph:'lobby',v:VERSION,code:roomCode,made:!!ready,net:ready?'ok':'wait',ps:[],sel:[],own:[],mode:'luck',pk:0,done:[],dl:now(),host:ME};room=Group(HS);teams=[];newPlayer(ME,myName(),VERSION);push();
  try{await loadPeer();const me=peer=ready||new Peer(PRE+roomCode);
   me.on('open',()=>{if(peer!==me)return;HS.net='ok';push();wake()});
   me.on('disconnected',()=>setTimeout(()=>{if(peer===me&&!me.destroyed)try{me.reconnect()}catch{}},1500));
@@ -2146,10 +2163,10 @@ async function hostRoom(ready){
    c.on('data',m=>{if(!m||typeof m!=='object')return;
     if(m.t==='hi'&&typeof m.id==='string'){id=m.id.slice(0,12);let p=HS.ps.find(p=>p.id===id);
      if(!p){p=HS.ps.find(q=>q.id!==ME&&sameName(q.n,m.n)&&(!q.on||now()-seen[q.id]>3000));if(p){alias[id]=p.id;id=p.id;tx(c,{t:'you',id})}}
-     if(p){p.on=true;p.v=String(m.v).slice(0,8)}else if(HS.ps.length>=4){tx(c,{t:'full'});return}else newPlayer(id,m.n,String(m.v).slice(0,8));
+     if(p){p.on=true;p.v=String(m.v).slice(0,8)}else if(HS.ps.length>=MAXP){tx(c,{t:'full'});return}else newPlayer(id,m.n,String(m.v).slice(0,8));
      conns.set(id,c);seen[id]=now();push()}
-    else if(id&&conns.get(id)===c&&m.t==='bye'){HS.ps=HS.ps.filter(p=>p.id!==id);conns.delete(id);push()}
-    else if(id&&conns.get(id)===c){seen[id]=now();const p=HS.ps.find(p=>p.id===id);if(p&&!p.on){p.on=true;push()}if(m.t==='i')input(id,m);else if(m.t==='q')tx(c,m);else if(m.t==='need')tx(c,{t:'s',s:state()})}});
+    else if(id&&conns.get(id)===c&&m.t==='bye'){for(const e of[room,...teams])e.HS.ps=e.HS.ps.filter(p=>p.id!==id);conns.delete(id);push()}
+    else if(id&&conns.get(id)===c){seen[id]=now();const p=HS.ps.find(p=>p.id===id);if(p&&!p.on){p.on=true;push()}if(m.t==='i')input(id,m);else if(m.t==='q')tx(c,m);else if(m.t==='need')tx(c,{t:'s',s:groupOf(id).state()})}});
    c.on('close',()=>{if(id&&conns.get(id)===c)drop(id)})};
   me.on('connection',accept);hostRelay(roomCode,accept);
  }catch{HS.net='fail';push()}
@@ -2157,7 +2174,7 @@ async function hostRoom(ready){
 function drop(id){const p=HS.ps.find(p=>p.id===id);if(!p||!p.on)return;
  if(HS.ph==='lobby'){HS.ps=HS.ps.filter(q=>q!==p);conns.delete(id)}else p.on=false;push()}
 setInterval(()=>{
- if(role==='host'){conns.forEach(c=>tx(c,{t:'p',seq:HS.seq}));HS.ps.forEach(p=>{if(p.id!==ME&&p.on&&now()-seen[p.id]>9000)drop(p.id)})}
+ if(role==='host'){conns.forEach((c,id)=>tx(c,{t:'p',seq:groupOf(id).HS.seq}));HS.ps.forEach(p=>{if(p.id!==ME&&p.on&&now()-seen[p.id]>9000)drop(p.id)})}
  if(role==='guest'&&S){tx(hostConn,{t:'p'});const gone=now()-lastHost>7000;$('lost').hidden=!gone;$('bHome').hidden=now()-lastHost<30000;if(gone&&now()-tryAt>6000)connect()}
 },2000);
 
@@ -2266,7 +2283,7 @@ function hockeyStep(h,dt){const p=h.p;h.now=null;
  return null}
 
 /* ---------- Hockey on a guest's phone: predict locally, correct gently ---------- */
-let HK=null,HKt=0,GH=null,rtt=.08,fastConn=null,seq=0,hitNo=0;
+let GH=null,rtt=.08,fastConn=null,seq=0,hitNo=0;
 function onFrame(f){if(Array.isArray(f)&&S?.d==='fish'&&S.g?.m){if(F&&f[0]<=F[0])return;F=f;S.g.m.forEach((id,i)=>FH[id]=[f[1+2*i],f[2+2*i]]);return}
  if(!Array.isArray(f)||S?.d!=='hockey'||!S.g?.m||(F&&f[0]<=F[0]))return;F=f;const ids=S.g.m;
  if(!GH||GH.m.length!==ids.length)GH={p:{x:f[1],y:f[2],vx:0,vy:0},m:ids.map((m,i)=>({id:m.id,x:f[5+2*i],y:f[6+2*i],vx:0,vy:0,soft:m.id===ME?0:45})),ex:0,ey:0,own:-1e9,hit:null};
@@ -2276,7 +2293,7 @@ function onFrame(f){if(Array.isArray(f)&&S?.d==='fish'&&S.g?.m){if(F&&f[0]<=F[0]
  const q={x:f[1],y:f[2],vx:f[3],vy:f[4]};ahead(q,rtt/2);
  const p=GH.p;GH.ex+=p.x-q.x;GH.ey+=p.y-q.y;Object.assign(p,q)}
 function hockeyView(dt){
- if(role==='host'){if(!HK)return null;const k=S.ph==='hock'?Math.min(.02,(now()-HKt)/1000):0,z=Math.exp(-13*dt);HK.ex*=z;HK.ey*=z;return{x:HK.p.x+HK.p.vx*k+HK.ex,y:HK.p.y+HK.p.vy*k+HK.ey,m:HK.m}}
+ if(role==='host'){const {HK,HKt}=groupOf(ME);if(!HK)return null;const k=S.ph==='hock'?Math.min(.02,(now()-HKt)/1000):0,z=Math.exp(-13*dt);HK.ex*=z;HK.ey*=z;return{x:HK.p.x+HK.p.vx*k+HK.ex,y:HK.p.y+HK.p.vy*k+HK.ey,m:HK.m}}
  if(!GH)return null;const h=GH;
  if(S.ph!=='tell'){const me=h.m.find(m=>m.id===ME);if(me&&L.my){me.tx=L.my[0];me.ty=L.my[1]}
   h.acc=Math.min(.1,(h.acc||0)+dt);while(h.acc>=1/120){h.acc-=1/120;const g=hockeyStep(h,1/120);if(h.now===ME){h.own=now();h.tell=1}if(g){h.p.vx=h.p.vy=0;h.p.y=clamp(h.p.y,20,540)}}}
@@ -2284,52 +2301,6 @@ function hockeyView(dt){
  const k=Math.exp(-13*dt);h.ex*=k;h.ey*=k;return{x:h.p.x+h.ex,y:h.p.y+h.ey,m:h.m}}
 
 /* ---------- Host: rules ---------- */
-function state(){const s={...HS,left:HS.dl-now()};delete s.dl;return s}
-function push(){HS.seq=(HS.seq||0)+1;const j=JSON.stringify(state()),s=JSON.parse(j);conns.forEach(c=>tx(c,{t:'s',s}));apply(JSON.parse(j))}
-function fast(a){const f=a.map(v=>Math.round(v*10)/10);conns.forEach((c,id)=>{const q=fasts.get(id);tx(q?.open?q:c,{t:'f',f})});if(HS.d==='fish')onFrame(f)}
-let FISH0={}; // fishing game: score of every player before the round
-let WIRES={}; // cable game: chosen right field for each left field, per player
-function input(id,m){
- if(m.k==='mal'){const q=Array.isArray(m.v)&&HK?.m.find(q=>q.id===id);if(q){q.tx=fin(m.v[0],195);q.ty=fin(m.v[1],280)}return}
- if(m.pk!==HS.pk)return;
- if(m.k==='hit'){const v=m.v;if(HS.ph!=='hock'||!HK||!Array.isArray(v)||v.length!==6||!v.every(x=>typeof x==='number'&&isFinite(x))||!HS.ps.some(p=>p.id===id))return;
-  const f=Math.min(1,PUCK/(Math.hypot(v[2],v[3])||1)),q={x:clamp(v[0],15,375),y:clamp(v[1],29,531),vx:v[2]*f,vy:v[3]*f};if(v[5]<=(HK.got[id]||0))return;HK.got[id]=v[5]; // the second copy, or older than the last hit
-  ahead(q,clamp(v[4],0,.15));HK.ex+=HK.p.x-q.x;HK.ey+=HK.p.y-q.y;Object.assign(HK.p,q);HK.hit=id;return}
- if(m.k==='shot'){const g=HS.g,v=m.v;if(HS.ph!=='yard'||!Array.isArray(v)||v.length!==2||!v.every(x=>typeof x==='number'&&isFinite(x))||!HS.ps.some(p=>p.id===id)||yardUsed(id)>=3)return;
-  const x=clamp(v[0],22,368),y=clamp(v[1],70,500),tl=yardT()+YFLY,busy=[];g.sh.forEach(c=>{if(c[4]>=0)busy[c[4]]=Math.max(busy[c[4]]||0,c[5]+1.6)});
-  const [i,te]=yardEat(g.b,busy,x,y,tl);g.sh.push([id,x,y,tl,i,te]);if(yardUsed(id)>=3)HS.done.push(id);push();return}
- if(m.k==='catch'){const g=HS.g,i=m.v,p=HS.ps.find(p=>p.id===id);if(HS.ph!=='angel'||!POND||!p||!Number.isInteger(i)||!g.f[i]||g.c[i])return;g.c[i]=[id,POND[i]?1:0];HS.pts[id]=(HS.pts[id]||0)+(POND[i]?2:-3);p.s=Math.max(0,(FISH0[id]||0)+HS.pts[id]);push();return} // wrong fish also count against later ones of the round
- if(m.k==='prog'){if(HS.ph==='wire'&&Array.isArray(m.v)&&HS.ps.some(p=>p.id===id)){WIRES[id]=HS.g.L.map((_,i)=>Number.isInteger(m.v[i])?m.v[i]:-1);HS.g.p[id]=WIRES[id].filter(v=>v>=0).length;push()}return}
- if(m.k!=='go'||box[id]!==undefined||!HS.ps.some(p=>p.id===id))return;
- box[id]=m.v??1;ftime[id]=now();HS.done.push(id);push()}
-const on=()=>HS.ps.filter(p=>p.on),isOn=id=>on().some(p=>p.id===id),allIn=()=>on().every(p=>box[p.id]!==undefined);
-function phase(ph,ms,data){HS.pk++;HS.ph=ph;HS.dl=now()+ms;HS.done=[];HS.note='';box={};ftime={};Object.assign(HS,data);push()}
-function wait(cond){const g=gen;return new Promise((ok,no)=>{const iv=setInterval(()=>{if(g!==gen){clearInterval(iv);no('stop')}else if(now()>=HS.dl||cond?.()){clearInterval(iv);ok()}},40)})}
-// Fixed-step simulation that streams positions to everyone
-function simulate(step){const g=gen;return new Promise((ok,no)=>{let last=now(),acc=0,sent=0;const iv=setInterval(()=>{
- if(g!==gen){clearInterval(iv);return no('stop')}
- const t=now();acc+=Math.min(.1,(t-last)/1000);last=t;let r=null;
- while(acc>=1/120&&!r){acc-=1/120;r=step(1/120)}
- HKt=t-acc*1000;if(frame&&(t-sent>14||r)){sent=t;fast(frame())}
- if(r||t>=HS.dl){clearInterval(iv);ok(r||'time')}},12)})}
-// Topics: before a set of rounds one player picks for everybody, then the next one picks.
-// Two pick in a game of four, the other two in the next game with topics. In the tower a round is one whole tower, elsewhere it is six rounds in total.
-const TOPICS=Object.keys(MC),MIX={train:['gesch','erf','pop']},PLAIN=['outline','scale','atlas'];
-async function topicOf(id,len){const all=MIX[HS.d]||TOPICS;let left=all.filter(c=>!HS.usedCats.includes(c));if(left.length<2){HS.usedCats=[];left=all.filter(c=>c!==HS.cat)}
- phase('topic',15000,{g:{turn:id,left,len}});await wait(()=>box[id]!==undefined||!isOn(id));
- HS.usedCats.push(HS.cat=left.includes(box[id])?box[id]:left[Math.random()*left.length|0])}
-function pickers(){const ids=on().map(p=>p.id);return ids.length>3?rotate(ids,HS.first+2*HS.pairs++).slice(0,2):rotate(ids,HS.first+HS.di)}
-async function play(){HS.cat=null;HS.usedCats=[];if(PLAIN.includes(HS.d))return DISC[HS.d]();
- const who=pickers(),len=HS.d==='tower'?1:who.length===3||HS.d==='train'&&who.length===2?2:3;let r=0;
- const part=async(id,more)=>{await topicOf(id,len);await DISC[HS.d](r,r+len*(1+more),len);r+=len};
- for(let i=0;i<who.length;i++)if(isOn(who[i]))await part(who[i],who.slice(i+1).filter(isOn).length);
- if(!r)await part(on()[0].id,0)}
-let frame=null,USED=null;
-// Recording of a fall: only blocks that move, cut into messages small enough for the data channel
-function sendRec(rec){const msg=m=>{conns.forEach(c=>tx(c,m));onRec(m)};msg({t:'r',n:1});
- rec.forEach((a,i)=>{const move=a.some((v,j)=>Math.abs(v-a[j%3])>(j%3===2?4:3));if(!move)a=a.slice(0,3);for(let j=0;j<a.length;j+=900)msg({t:'r',i,a:a.slice(j,j+900)})})}
-const add=(id,k)=>{const p=HS.ps.find(p=>p.id===id);if(p)p.s=Math.max(0,p.s+k)};
-const nameOf=id=>HS.ps.find(p=>p.id===id)?.n||'';
 // Draw a card nobody on this phone has seen recently
 function draw(deck,arr){let u=[];try{u=JSON.parse(store.get('fk-'+deck)||'[]')}catch{}
  let free=arr.map((_,i)=>i).filter(i=>!u.includes(i));if(!free.length){u=u.slice(arr.length>>1); // all asked: the ones longest ago come back first
@@ -2343,40 +2314,114 @@ function score(res,lim){const ids=Object.keys(res),best=Math.min(...Object.value
 function cableScore(res){const pts={};let q=null;for(const id in res){const[c,n,t]=res[id];pts[id]=2*c;if(c===n&&(q===null||t<res[q][2]))q=id}if(q!==null)pts[q]+=2;return pts}
 // Quick right answers: seconds until 5, 4, 3, 2 points; later still 1
 const QUICK=[4,6,8,11],quick=s=>{const i=QUICK.findIndex(l=>s<l);return i<0?1:5-i};
-const give=pts=>{for(const id in pts)add(id,pts[id]);return pts};
 const rotate=(a,k)=>a.map((_,i)=>a[(i+k)%a.length]);
-
-// One player picks the next discipline; too slow or gone: drawn
-async function choose(id,left){if(!isOn(id))return left[0];
- phase('choose',15000,{g:{turn:id,left:ORDER.filter(d=>left.includes(d))}});await wait(()=>box[id]!==undefined||!isOn(id));
- if(!left.includes(box[id]))return left[0];HS.by=nameOf(id);return box[id]}
-async function runGame(){gen++;HS.ps=HS.ps.filter(p=>p.on);HS.ps.forEach(p=>p.s=0);
- try{const turn=HS.mode==='turn';let list=HS.mode==='own'?[...HS.sel]:shuffle(ORDER.filter(d=>turn||HS.sel.includes(d)));
-  if(list.includes('tower'))try{await loadPlanck()}catch{list=list.filter(d=>d!=='tower');if(list.length<5)list.push(shuffle(ORDER.filter(d=>d!=='tower'&&!list.includes(d)))[0])}
-  HS.dn=5;HS.pairs=0;HS.first=Math.random()*4|0;HS.g=HS.q=null;HS.by='';
-  // In turns the players pick all five games, one after the other. Somebody who is away right now is skipped.
-  const who=rotate(HS.ps.map(p=>p.id),HS.first);let at=0;
-  const nextUp=()=>{for(let k=0;k<who.length;k++){const id=who[at++%who.length];if(isOn(id))return id}return who[0]};
-  for(let i=0;i<HS.dn;i++){HS.di=i+1;HS.by='';const d=turn?await choose(nextUp(),list):list[0];HS.drawn=turn&&!HS.by;list=list.filter(x=>x!==d);
-   store.set('fk-disz',JSON.stringify([...playedLast().filter(x=>x!==d),d]));HS.d=d;HS.g=null;HS.q=null;
-   phase('intro',25000);await wait(allIn);
-   const before=Object.fromEntries(HS.ps.map(p=>[p.id,p.s]));
-   await play();
-   HS.gain=Object.fromEntries(HS.ps.map(p=>[p.id,p.s-(before[p.id]||0)]));
-   if(i<HS.dn-1){phase('table',20000);await wait(allIn)}}
-  phase('final',9e8);
- }catch(e){if(e!=='stop')throw e}}
 
 // Shift the curling scale by chance so that the middle of the lane is no safe guess
 function span([,a,u,lo,hi]){const f=rnd(.15,.85),w=hi-lo;
  if(lo!==0){const st=Number.isInteger(a)&&w%20?1:w/20,l=Math.round((a-f*w)/st)*st;if(l>=0||lo<0)return[l,l+w]}
  const q=a/Math.max(f,.2)/4;let best=1;for(let e=1;e<1e10;e*=10)for(const k of[1,1.5,2,2.5,3,4,5,6,8]){const v=k*e;if(Number.isInteger(v)&&4*v>a*1.1&&Math.abs(Math.log(v/q))<Math.abs(Math.log(best/q))||4*best<=a*1.1)best=v}
  return u==='%'&&4*best>100?[0,100]:[0,4*best]}
+// Splits players into two groups: first of all those together who met least, then equally strong ones. met counts who played with whom.
+function teamsFor(ps,met){const n=ps.length,key=(a,b)=>[a.id,b.id].sort().join('|');let best=null;
+ for(let m=1;m<1<<n;m++){const a=ps.filter((_,i)=>m>>i&1),b=ps.filter((_,i)=>!(m>>i&1));if(a.length!==Math.ceil(n/2))continue;
+  let c=Math.random();for(const g of[a,b])g.forEach((p,i)=>g.slice(i+1).forEach(q=>c+=1e4*(met[key(p,q)]||0)**2));
+  const mean=g=>g.reduce((s,p)=>s+p.s,0)/g.length;c+=Math.abs(mean(a)-mean(b));if(!best||c<best.c)best={c,g:[a,b]}}
+ for(const g of best.g)g.forEach((p,i)=>g.slice(i+1).forEach(q=>{const k=key(p,q);met[k]=(met[k]||0)+1}));
+ return best.g.map(g=>g.map(p=>p.id))}
+/* ---------- Host: rules of one group ---------- */
+// Everything in here belongs to one group. HS is its state, which goes to its players as it is. deck: cards shared with the other group.
+function Group(HS,deck){let box={},ftime={},HK=null,HKt=0,POND=null,YC=0;
+// Phones of this group, and whether the host plays in it
+const mates=()=>[...conns].filter(([id])=>HS.ps.some(p=>p.id===id)),local=()=>HS.ps.some(p=>p.id===ME);
+function state(){const s={...HS,left:HS.dl-now()};delete s.dl;if(s.ph==='pause')s.all=room.HS.ps;return s}
+function push(){HS.seq=(HS.seq||0)+1;const j=JSON.stringify(state()),s=JSON.parse(j);mates().forEach(([,c])=>tx(c,{t:'s',s}));if(local())apply(JSON.parse(j))}
+function fast(a){const f=a.map(v=>Math.round(v*10)/10);mates().forEach(([id,c])=>{const q=fasts.get(id);tx(q?.open?q:c,{t:'f',f})});if(HS.d==='fish'&&local())onFrame(f)}
+let FISH0={}; // fishing game: score of every player before the round
+let WIRES={}; // cable game: chosen right field for each left field, per player
+function input(id,m){
+ if(m.k==='mal'){const q=Array.isArray(m.v)&&HK?.m.find(q=>q.id===id);if(q){q.tx=fin(m.v[0],195);q.ty=fin(m.v[1],280)}return}
+ if(m.pk!==HS.pk)return;
+ if(m.k==='hit'){const v=m.v;if(HS.ph!=='hock'||!HK||!Array.isArray(v)||v.length!==6||!v.every(x=>typeof x==='number'&&isFinite(x))||!HS.ps.some(p=>p.id===id))return;
+  const f=Math.min(1,PUCK/(Math.hypot(v[2],v[3])||1)),q={x:clamp(v[0],15,375),y:clamp(v[1],29,531),vx:v[2]*f,vy:v[3]*f};if(v[5]<=(HK.got[id]||0))return;HK.got[id]=v[5]; // the second copy, or older than the last hit
+  ahead(q,clamp(v[4],0,.15));HK.ex+=HK.p.x-q.x;HK.ey+=HK.p.y-q.y;Object.assign(HK.p,q);HK.hit=id;return}
+ if(m.k==='shot'){const g=HS.g,v=m.v;if(HS.ph!=='yard'||!Array.isArray(v)||v.length!==2||!v.every(x=>typeof x==='number'&&isFinite(x))||!HS.ps.some(p=>p.id===id)||yardUsed(id)>=HS.g.n)return;
+  const x=clamp(v[0],22,368),y=clamp(v[1],70,500),tl=yardT()+YFLY,busy=[];g.sh.forEach(c=>{if(c[4]>=0)busy[c[4]]=Math.max(busy[c[4]]||0,c[5]+1.6)});
+  const [i,te]=yardEat(g.b,busy,x,y,tl);g.sh.push([id,x,y,tl,i,te]);if(yardUsed(id)>=HS.g.n)HS.done.push(id);push();return}
+ if(m.k==='catch'){const g=HS.g,i=m.v,p=HS.ps.find(p=>p.id===id);if(HS.ph!=='angel'||!POND||!p||!Number.isInteger(i)||!g.f[i]||g.c[i])return;g.c[i]=[id,POND[i]?1:0];HS.pts[id]=(HS.pts[id]||0)+(POND[i]?2:-3);p.s=Math.max(0,(FISH0[id]||0)+HS.pts[id]);push();return} // wrong fish also count against later ones of the round
+ if(m.k==='prog'){if(HS.ph==='wire'&&Array.isArray(m.v)&&HS.ps.some(p=>p.id===id)){WIRES[id]=HS.g.L.map((_,i)=>Number.isInteger(m.v[i])?m.v[i]:-1);HS.g.p[id]=WIRES[id].filter(v=>v>=0).length;push()}return}
+ if(m.k!=='go'||box[id]!==undefined||!HS.ps.some(p=>p.id===id))return;
+ box[id]=m.v??1;ftime[id]=now();HS.done.push(id);push()}
+const on=()=>HS.ps.filter(p=>p.on),isOn=id=>on().some(p=>p.id===id),allIn=()=>on().every(p=>box[p.id]!==undefined);
+function phase(ph,ms,data){HS.pk++;HS.ph=ph;HS.dl=now()+ms;HS.done=[];HS.note='';box={};ftime={};Object.assign(HS,data);push();
+ if(HS.team)teams.forEach(e=>{if(e.HS!==HS&&e.HS.ph==='pause')e.push()})} // who waits sees the score move
+function wait(cond){const g=gen;return new Promise((ok,no)=>{const iv=setInterval(()=>{if(g!==gen){clearInterval(iv);no('stop')}else if(HS.team&&!on().length){clearInterval(iv);no('empty')}else if(now()>=HS.dl||cond?.()){clearInterval(iv);ok()}},40)})}
+// Fixed-step simulation that streams positions to everyone
+function simulate(step){const g=gen;return new Promise((ok,no)=>{let last=now(),acc=0,sent=0;const iv=setInterval(()=>{
+ if(g!==gen){clearInterval(iv);return no('stop')}
+ const t=now();acc+=Math.min(.1,(t-last)/1000);last=t;let r=null;
+ while(acc>=1/120&&!r){acc-=1/120;r=step(1/120)}
+ HKt=t-acc*1000;if(frame&&(t-sent>14||r)){sent=t;fast(frame())}
+ if(r||t>=HS.dl){clearInterval(iv);ok(r||'time')}},12)})}
+// Topics: before a set of rounds one player picks for everybody, then the next one picks.
+// Two pick in a game of four, the other two in the next game with topics. In the tower a round is one whole tower, elsewhere it is six rounds in total.
+const TOPICS=Object.keys(MC),MIX={train:['gesch','erf','pop']},PLAIN=['outline','scale','atlas'];
+async function topicOf(id,len,next){const all=MIX[HS.d]||TOPICS;let left=all.filter(c=>!HS.usedCats.includes(c));if(left.length<2){HS.usedCats=[];left=all.filter(c=>c!==HS.cat)}
+ phase('topic',15000,{g:{turn:id,left,len,next}});await wait(()=>box[id]!==undefined||!isOn(id));
+ HS.usedCats.push(HS.cat=left.includes(box[id])?box[id]:left[Math.random()*left.length|0])}
+function pickers(){const ids=on().map(p=>p.id);return ids.length>3?rotate(ids,HS.first+(HS.mode==='turn'&&ids.length>5?5:0)+2*HS.pairs++).slice(0,2):rotate(ids,HS.first+HS.di)}
+async function play(){HS.cat=null;HS.usedCats=[];if(PLAIN.includes(HS.d))return DISC[HS.d]();
+ const who=pickers(),len=HS.d==='tower'?1:who.length===3||HS.d==='train'&&who.length===2?2:3;let r=0;
+ if(HS.groups){const cats=[];for(const id of who)if(isOn(id)||!cats.length){await topicOf(id,len,cats.length);cats.push(HS.cat)}
+  return split(async e=>{for(let i=0;i<cats.length;i++){e.HS.cat=cats[i];await e.DISC[HS.d](i*len,cats.length*len,len)}})}
+ const part=async(id,more)=>{await topicOf(id,len);await DISC[HS.d](r,r+len*(1+more),len);r+=len};
+ for(let i=0;i<who.length;i++)if(isOn(who[i]))await part(who[i],who.slice(i+1).filter(isOn).length);
+ if(!r)await part(on()[0].id,0)}
+// Two groups play the same game with the same questions at the same time, each at its own pace. Who is done first waits and sees the score.
+async function split(run){const deck=new Map;teams=HS.groups.map((ids,i)=>Group({...HS,team:i+1,ps:HS.ps.filter(p=>ids.includes(p.id))},deck));
+ HS.ps.forEach(p=>{if(!HS.groups.flat().includes(p.id))teams.reduce((a,b)=>b.HS.ps.length<a.HS.ps.length?b:a).HS.ps.push(p)});
+ const all=teams,over=new Set;
+ try{await Promise.all(all.map(async e=>{try{await run(e);over.add(e);if(over.size<all.length){e.phase('pause',9e8);await e.wait(()=>over.size===all.length)}}catch(x){if(x!=='empty')throw x;over.add(e)}}))}
+ finally{HS.seq=Math.max(...all.map(e=>e.HS.seq));HS.pk=Math.max(...all.map(e=>e.HS.pk));teams=[]}}
+// Curling takes the bigger group longer. Both start every round together, so that nobody waits for minutes at the end.
+async function meet(k){if(!HS.team)return;HS.rd=k;const ready=()=>teams.every(e=>e.HS===HS||e.HS.rd>=k||e.HS.ph==='pause'||!e.HS.ps.some(p=>p.on));if(ready())return;
+ HS.note='Die andere Gruppe spielt noch';HS.dl=now()+12e4;push();await wait(ready)}
+let frame=null,USED=null,met={};
+// Both groups get the same cards and scales: the n-th card of a deck is drawn once for both
+const nth={},once=(k,f)=>{if(!deck)return f();const q=k+'#'+(nth[k]=(nth[k]||0)+1);if(!deck.has(q))deck.set(q,f());return deck.get(q)},pull=(k,arr)=>once(k,()=>draw(k,arr));
+// Recording of a fall: only blocks that move, cut into messages small enough for the data channel
+function sendRec(rec){const msg=m=>{mates().forEach(([,c])=>tx(c,m));if(local())onRec(m)};msg({t:'r',n:1});
+ rec.forEach((a,i)=>{const move=a.some((v,j)=>Math.abs(v-a[j%3])>(j%3===2?4:3));if(!move)a=a.slice(0,3);for(let j=0;j<a.length;j+=900)msg({t:'r',i,a:a.slice(j,j+900)})})}
+const add=(id,k)=>{const p=HS.ps.find(p=>p.id===id);if(p)p.s=Math.max(0,p.s+k)};
+const nameOf=id=>HS.ps.find(p=>p.id===id)?.n||'';
+const give=pts=>{for(const id in pts)add(id,pts[id]);return pts};
+// One player picks the next discipline; too slow or gone: drawn
+async function choose(id,left){if(!isOn(id))return left[0];
+ phase('choose',15000,{g:{turn:id,left:ORDER.filter(d=>left.includes(d))}});await wait(()=>box[id]!==undefined||!isOn(id));
+ if(!left.includes(box[id]))return left[0];HS.by=nameOf(id);return box[id]}
+async function runGame(){gen++;met={};HS.ps=HS.ps.filter(p=>p.on);HS.ps.forEach(p=>p.s=0);
+ try{const turn=HS.mode==='turn';let list=HS.mode==='own'?[...HS.sel]:shuffle(ORDER.filter(d=>turn||HS.sel.includes(d)));
+  if(list.includes('tower'))try{await loadPlanck()}catch{list=list.filter(d=>d!=='tower');if(list.length<5)list.push(shuffle(ORDER.filter(d=>d!=='tower'&&!list.includes(d)))[0])}
+  HS.dn=5;HS.pairs=0;HS.first=Math.random()*840|0;HS.g=HS.q=null;HS.by='';
+  // In turns the players pick all five games, one after the other. Somebody who is away right now is skipped.
+  const who=rotate(HS.ps.map(p=>p.id),HS.first);let at=0;
+  const nextUp=()=>{for(let k=0;k<who.length;k++){const id=who[at++%who.length];if(isOn(id))return id}return who[0]};
+  for(let i=0;i<HS.dn;i++){HS.di=i+1;HS.by='';const d=turn?await choose(nextUp(),list):list[0];HS.drawn=turn&&!HS.by;list=list.filter(x=>x!==d);
+   store.set('fk-disz',JSON.stringify([...playedLast().filter(x=>x!==d),d]));HS.d=d;HS.g=null;HS.q=null;
+   HS.groups=on().length>(CAP[d]||MAXP)?teamsFor(on(),met):null;
+   phase('intro',25000);await wait(allIn);
+   if(on().length<=(CAP[d]||MAXP))HS.groups=null; // somebody left meanwhile
+   const before=Object.fromEntries(HS.ps.map(p=>[p.id,p.s]));
+   await play();HS.groups=null;
+   HS.gain=Object.fromEntries(HS.ps.map(p=>[p.id,p.s-(before[p.id]||0)]));
+   if(i<HS.dn-1){phase('table',20000);await wait(allIn)}}
+  phase('final',9e8);
+ }catch(e){if(e!=='stop')throw e}}
+
 const DISC={
 async tower(no=0){
  // One round = one tower with one topic: it ends when stones get knocked down or after the last question. no = towers played before
- const n=on().length,rn=n<=2?8:n===3?6:5,g=HS.g={b:[{x:195,y:505,a:0,w:170,t:170,c:-1}],nb:null,turn:null};
- for(let r=0;r<rn;r++){const [t,...o]=draw('mc-'+HS.cat,MC[HS.cat]),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;
+ const n=on().length,rn=HS.team?5:n<=2?8:n===3?6:5,BASE={x:195,y:505,a:0,w:170,t:170,c:-1},g=HS.g={b:[BASE],nb:null,turn:null};
+ for(let r=0;r<rn;r++){const [t,...o]=pull('mc-'+HS.cat,MC[HS.cat]),opts=shuffle(o),ci=opts.indexOf(o[0]);g.turn=null;
   phase('ask',15000,{r:r+1,rn,q:{t,o:opts}});const asked=now();await wait(allIn);
   const ans={...box},pts={},secs={};
   // The faster the right answer, the more points
@@ -2395,15 +2440,16 @@ async tower(no=0){
    g.nb={...nb,th};g.fell=res.fell;g.dur=res.dur;sendRec(res.rec);
    const over=down||r===rn-1&&i===order.length-1; // leave time to look at the finished or fallen tower
    HS.ph='fell';HS.pk++;HS.dl=now()+(a.T+res.dur+(over?4:.8))*1000;HS.done=[];box={};
-   HS.note=(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+down+'. Turm vorbei!':!ok?p.n+' setzt daneben':p.n+(exact?' setzt perfekt: +2':' setzt sicher: +1'))+(over&&!down?'. Turm fertig!':'');
+   HS.note=(down?p.n+' wirft '+(down===1?'einen Stein':down+' Steine')+' um: −'+down+(HS.team&&r<rn-1?'. Neuer Turm!':'. Turm vorbei!'):!ok?p.n+' setzt daneben':p.n+(exact?' setzt perfekt: +2':' setzt sicher: +1'))+(over&&!down?'. Turm fertig!':'');
    push();
-   if(down){await wait();return} // the tower fell: the round is over
+   if(down){await wait();if(!HS.team)return; // the tower fell: the round is over
+    g.b=[BASE];g.nb=null;break} // two groups: go on with a new tower, so that both get the same questions and nobody waits for long
    // Clear fallen blocks and let the rest of the tower settle; it stays in play
    let left=res.b.filter((_,j)=>!res.fell[j]);
    if(res.fell.includes(true))for(let z=0;z<6;z++){const q=towerSim(left);left=q.b.filter((_,j)=>!q.fell[j]);if(!q.fell.includes(true))break}
    const old=g.b;g.b=left;pre=prep(order[i+1]);g.b=old;await wait();g.b=left;g.nb=null}}
 },
-async curl(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const card=draw('num-'+HS.cat,NUM[HS.cat]),[t,a,u]=card,[lo,hi]=span(card),y=430-(a-lo)/(hi-lo)*380,g=HS.g={st:[],lo,hi,u,dec:places(a),turn:null};
+async curl(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const card=pull('num-'+HS.cat,NUM[HS.cat]),[t,a,u]=card,[lo,hi]=once('span',()=>span(card)),y=430-(a-lo)/(hi-lo)*380,g=HS.g={st:[],lo,hi,u,dec:places(a),turn:null};
   const order=rotate(on(),r+HS.first),q=[...Array(on().length<=2?3:2)].flatMap(()=>order); // two stones each, three if only two play
   for(const p of q){if(!isOn(p.id))continue;g.turn=p.id;
    phase('aim',14000,{r:r+1,rn,q:{t}});await wait(()=>box[p.id]!==undefined||!isOn(p.id));
@@ -2415,12 +2461,12 @@ async curl(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const card=draw('num-'+HS
    g.st=g.st.filter(s=>s.y>14&&s.y<456).map(s=>({...s,vx:0,vy:0}))}
   const best={};g.st.forEach(s=>{const d=Math.abs(s.y-y);s.val=lo+(430-s.y)/380*(hi-lo);if(!(best[s.id]<d))best[s.id]=d});
   g.turn=null;g.y=y;const pts=give(score(best,[12,27,50,84,133]));
-  phase('tell',6500,{q:{t,a:fmtD(a,g.dec)+(u?' '+u:'')},pts});await wait()}
+  phase('tell',6500,{q:{t,a:fmtD(a,g.dec)+(u?' '+u:'')},pts});await wait();await meet(r+1)}
 },
 // No topic to pick: every round is a country, a city in Europe or a big city of the world, each kind at least once
 async atlas(){const rn=5,all=['eu','welt','metro'],kinds=shuffle([...all,...shuffle(all).slice(1)]);
  for(let r=0;r<rn;r++){HS.cat=kinds[r];const world=HS.cat!=='eu',metro=HS.cat==='metro',pool=metro?METRO:world?lands().map((l,i)=>[l.n,i,l.lv]).filter(l=>l[2]):CITY;
-  const [t,la,lo]=draw('ort-'+HS.cat,pool),land=world&&!metro?lands()[la]:null,[x,y]=land?land.mid:world?[ux(lo),uy(la)]:[mx(lo),my(la)];
+  const [t,la,lo]=pull('ort-'+HS.cat,pool),land=world&&!metro?lands()[la]:null,[x,y]=land?land.mid:world?[ux(lo),uy(la)]:[mx(lo),my(la)];
   let sx,sy,far;do{sx=world?rnd(0,W):rnd(40,350);sy=world?rnd(12,150):rnd(50,510);far=world?hav(latOf(sy),lonOf(sx),latOf(y),lonOf(x)):Math.hypot(sx-x,sy-y)}while(far<(world?4500:150)||far>(world?10000:300));
   const a=rnd(0,6.28),w=rnd(16,30);
   phase('jump',world?14500:15000,{r:r+1,rn,q:{t},g:{w:world?1:0,c:land?0:1,sx,sy,wx:Math.cos(a)*w,wy:Math.sin(a)*w}});await wait(allIn);
@@ -2428,7 +2474,7 @@ async atlas(){const rn=5,all=['eu','welt','metro'],kinds=shuffle([...all,...shuf
   const pts=give(score(Object.fromEntries(Object.entries(got).map(([id,l])=>[id,l[2]])),metro?[200,500,1000,2000,4000]:world?[0,400,1000,2000,4000]:[50,150,300,600,1200]));
   phase('tell',6500,{g:{w:world?1:0,c:land?0:1,i:land?la:-1,x,y,land:got},pts});await wait()}
 },
-async outline(){const rn=4;for(let r=0;r<rn;r++){const n=draw('umriss',shapes().map(s=>s.n)),i=shapes().findIndex(s=>s.n===n);
+async outline(){const rn=4;for(let r=0;r<rn;r++){const n=pull('umriss',shapes().map(s=>s.n)),i=shapes().findIndex(s=>s.n===n);
   phase('sketch',24000,{r:r+1,rn,q:{t:n},g:{i}});await wait(allIn);
   const got={},pts={};on().forEach(p=>{let v=box[p.id];if(Array.isArray(v)&&typeof v[0]==='number')v=[v];
    // one list of x,y numbers per stroke
@@ -2450,13 +2496,13 @@ async train(r0=0,rn=3,len=3){const used=r0&&USED?USED:new Set;USED=used;for(let 
   if(quick)pts[quick]+=2;Object.entries(pts).forEach(([id,k])=>add(id,k));
   phase('tell',8000,{g:{base,cards,got},pts});await wait()}
 },
-async scale(){const rn=4;for(let r=0;r<rn;r++){const h=draw('waage',HEAVY),i=HEAVY.indexOf(h),n=h[1]/h[4],max=Math.round(n*Math.exp(rnd(.9,2.4))+4);
+async scale(){const rn=4;for(let r=0;r<rn;r++){const h=pull('waage',HEAVY),i=HEAVY.indexOf(h),n=h[1]/h[4],max=Math.round(n*Math.exp(rnd(.9,2.4))+4);
   phase('waage',45000,{r:r+1,rn,q:{t:`Wie viele ${h[3]} wiegen so viel wie ${h[0]}?`},g:{i,max}});await wait(allIn);
   const got={};on().forEach(p=>{const v=box[p.id];if(typeof v==='number'&&v>=1&&v<=max)got[p.id]=Math.round(v)});
   const pts=give(score(Object.fromEntries(Object.entries(got).map(([id,v])=>[id,Math.max(v/n,n/v)])),[1.12,1.25,1.5,2,3]));
   phase('tell',7000,{g:{i,max,got},pts});await wait()}
 },
-async fish(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,yes,no]=draw('fisch-'+HS.cat,FISH[HS.cat]),y=shuffle(yes).slice(0,6),all=shuffle([...y,...shuffle(no).slice(0,5)]),dir=Math.random()<.5?1:-1;
+async fish(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,yes,no]=pull('fisch-'+HS.cat,FISH[HS.cat]),y=shuffle(yes).slice(0,6),all=shuffle([...y,...shuffle(no).slice(0,5)]),dir=Math.random()<.5?1:-1;
   // Two fish share a lane at the same speed; hook positions of all players go out with every tick
   const f=all.map((w,i)=>{const l=i%6;return[w,l,Math.floor(i/6),i%6%2?dir:-dir]}),lanes=[0,1,2,3,4,5].map(()=>[Math.round(rnd(30,58)+Math.min(r,2)*6),Math.round(rnd(0,560))]);
   POND=all.map(w=>y.includes(w));HK={m:on().map(p=>({id:p.id,tx:-1,ty:-1}))};
@@ -2465,7 +2511,7 @@ async fish(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,yes,no]=draw('fi
   const c=HS.g.c,pts=HS.pts;HK=null;await new Promise(ok=>setTimeout(ok,HS.dl>now()?900:0));if(HS.ph!=='angel')throw'stop';
   phase('tell',7000,{g:{f,lanes,c,ok:POND.map(Number)},pts});POND=null;await wait()}
 },
-async cable(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,list]=draw('pairs-'+HS.cat,PAIRS[HS.cat]),n=r<2?4:5,ps=shuffle(list.split(',').map(s=>s.split(':'))).slice(0,n);
+async cable(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,list]=pull('pairs-'+HS.cat,PAIRS[HS.cat]),n=r<2?4:5,ps=shuffle(list.split(',').map(s=>s.split(':'))).slice(0,n);
   let right=shuffle(ps.map((_,i)=>i));while(right.every((v,i)=>v===i))right=shuffle(right);
   WIRES={};phase('wire',80000,{r:r+1,rn,q:{t},g:{n,L:ps.map(p=>p[0]),R:right.map(i=>ps[i][1]),m:right,p:{}}});
   let cut=false;await wait(()=>{if(!cut&&HS.done.length&&HS.dl-now()>25000){cut=true;HS.dl=now()+25000;push()}return allIn()});
@@ -2475,14 +2521,14 @@ async cable(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,list]=draw('pai
 },
 async yard(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [q,...o]=r%3===1&&HS.cat==='mathe'?yardSum():draw('mc-'+HS.cat,MC[HS.cat]),few=r<1,opts=shuffle(few?[o[0],...shuffle(o.slice(1)).slice(0,2)]:o);YC=opts.indexOf(o[0]);
   // Three birds at first, up to six later: the extra ones are chicks without an answer that snatch grain
-  HS.g={day:(r+HS.first)%2,o:opts,b:yardBirds(opts.length,r<2?0:r<4?1:2),sh:[]};phase('yard',YDUR*1000,{r:r+1,rn,q:{t:q},pts:{}});
-  await wait(()=>on().every(p=>yardUsed(p.id)>=3)&&yardT()>HS.g.sh.reduce((m,c)=>Math.max(m,c[5]),0)+.8);
+  HS.g={day:(r+HS.first)%2,o:opts,b:yardBirds(opts.length,r<2?0:r<4?1:2),sh:[],n:on().length>5?2:3};phase('yard',YDUR*1000,{r:r+1,rn,q:{t:q},pts:{}});
+  await wait(()=>on().every(p=>yardUsed(p.id)>=HS.g.n)&&yardT()>HS.g.sh.reduce((m,c)=>Math.max(m,c[5]),0)+.8);
   const g=HS.g,pts={};on().forEach(p=>pts[p.id]=0);g.sh.forEach(c=>{const a=g.b[c[4]]?.[1];if(a>=0&&c[0] in pts)pts[c[0]]+=a===YC?2:-1});Object.entries(pts).forEach(([id,k])=>add(id,k));
   phase('tell',5600,{g:{...g,c:YC,tEnd:yardT()},pts});await wait()}
 },
-async hockey(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,ok,why]=draw('tf-'+HS.cat,TF[HS.cat]),ps=on(),g=HS.g={m:ps.map(p=>({id:p.id,c:p.c})),hit:null};
-  const spot=ps.length>2?[[107,192],[283,368],[283,192],[107,368]]:[[70,280],[320,280]];let still=0; // all start equally far from the puck
-  const h=HK={p:{x:195,y:280,vx:0,vy:0},m:ps.map((p,i)=>({id:p.id,x:spot[(i+r)%spot.length][0],y:spot[(i+r)%spot.length][1],vx:0,vy:0,soft:p.id===ME?0:40})),hit:null,ex:0,ey:0,got:{}};
+async hockey(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,ok,why]=pull('tf-'+HS.cat,TF[HS.cat]),ps=on(),g=HS.g={m:ps.map(p=>({id:p.id,c:p.c})),hit:null};
+  const spot=ps.length>2?[[107,192],[283,368],[283,192],[107,368],[195,160],[195,400]]:[[70,280],[320,280]];let still=0; // all start equally far from the puck
+  const h=HK={p:{x:195,y:280,vx:0,vy:0},m:ps.map((p,i)=>({id:p.id,x:spot[ps.length>4?i%6:(i+r)%(ps.length>2?4:2)][0],y:spot[ps.length>4?i%6:(i+r)%(ps.length>2?4:2)][1],vx:0,vy:0,soft:p.id===ME?0:40})),hit:null,ex:0,ey:0,got:{}};
   frame=()=>[++seq,h.p.x,h.p.y,h.p.vx,h.p.vy,...h.m.flatMap(m=>[m.x,m.y])];
   phase('hock',30000,{r:r+1,rn,q:{t}});
   const res=await simulate(dt=>{const g=hockeyStep(h,dt);if(g)return g;still=Math.hypot(h.p.vx,h.p.vy)<6?still+dt:0;if(still>2.5){Object.assign(h.p,{x:195,y:280,vx:0,vy:0});still=0}return null});
@@ -2492,19 +2538,25 @@ async hockey(r0=0,rn=3,len=3){for(let r=r0;r<r0+len;r++){const [t,ok,why]=draw('
   const who=nameOf(hit),note=right===null?'Kein Tor':!hit?'Tor ohne Schützen':right?who+' trifft ins richtige Tor':who+' trifft ins falsche Tor';
   phase('tell',5000,{q:{t,a:(ok?'Stimmt. ':'Quatsch. ')+why},pts});HS.note=note;push();await wait()}
 }};
+return{HS,DISC,state,push,input,phase,wait,runGame,get HK(){return HK},get HKt(){return HKt},get POND(){return POND},get YC(){return YC}}}
 
 /* ---------- View ---------- */
 // Own characters: one body shape per player colour, the same face for all
-const BODY=['M50 8C77 8 90 30 90 56C90 82 74 94 50 94C26 94 10 82 10 56C10 30 23 8 50 8Z','M22 14H78C88 14 90 24 90 34V78C90 90 80 94 70 94H30C18 94 10 88 10 78V34C10 22 14 14 22 14Z','M50 6C62 6 92 62 92 76C92 90 74 94 50 94C26 94 8 90 8 76C8 62 38 6 50 6Z','M50 10C60 2 74 8 76 18C90 20 96 34 88 44C98 58 92 74 80 76C78 92 62 98 50 88C38 98 22 92 20 76C8 74 2 58 12 44C4 34 10 20 24 18C26 8 40 2 50 10Z'];
+const BODY=['M50 8C77 8 90 30 90 56C90 82 74 94 50 94C26 94 10 82 10 56C10 30 23 8 50 8Z','M22 14H78C88 14 90 24 90 34V78C90 90 80 94 70 94H30C18 94 10 88 10 78V34C10 22 14 14 22 14Z','M50 6C62 6 92 62 92 76C92 90 74 94 50 94C26 94 8 90 8 76C8 62 38 6 50 6Z','M50 10C60 2 74 8 76 18C90 20 96 34 88 44C98 58 92 74 80 76C78 92 62 98 50 88C38 98 22 92 20 76C8 74 2 58 12 44C4 34 10 20 24 18C26 8 40 2 50 10Z',
+ 'M32 8H68Q75 8 79 14L95 45Q98 51 95 57L79 88Q75 94 68 94H32Q25 94 21 88L5 57Q2 51 5 45L21 14Q25 8 32 8Z',
+ 'M50 94C20 80 3 58 5 37C7 15 34 5 50 23C66 5 93 15 95 37C97 58 80 80 50 94Z',
+ 'M50 6C78 6 91 26 91 50V89Q91 97 82 92L74 87L62 95L50 87L38 95L26 87L18 92Q9 97 9 89V50C9 26 22 6 50 6Z',
+ 'M17 8L37 19Q50 16 63 19L83 8Q90 5 90 14V58C90 82 74 94 50 94C26 94 10 82 10 58V14Q10 5 17 8Z'];
 const HAT={crown:'<path d="M28 18L32 -2L43 10L50 -6L57 10L68 -2L72 18Z" fill="#ffd23f" stroke="#1b1035" stroke-width="4" stroke-linejoin="round"/>',party:'<path d="M36 16L58 -12L68 20Z" fill="#b45cff" stroke="#1b1035" stroke-width="4" stroke-linejoin="round"/><circle cx="58" cy="-12" r="5" fill="#fff"/>'};
-function guy(i,hat,cls){const e=el('span','guy'+(cls?' '+cls:'')),eye=(x,p)=>`<ellipse cx="${x}" cy="50" rx="11" ry="13" fill="#fff"/><circle cx="${p}" cy="52" r="6" fill="#1b1035"/><circle cx="${p+2}" cy="49" r="2" fill="#fff"/>`;i=(i|0)%4;e.setAttribute('aria-hidden','true');
+function guy(i,hat,cls){const e=el('span','guy'+(cls?' '+cls:'')),eye=(x,p)=>`<ellipse cx="${x}" cy="50" rx="11" ry="13" fill="#fff"/><circle cx="${p}" cy="52" r="6" fill="#1b1035"/><circle cx="${p+2}" cy="49" r="2" fill="#fff"/>`;i=(i|0)%MAXP;e.setAttribute('aria-hidden','true');
  e.innerHTML=`<svg viewBox="-4 -18 108 122"><ellipse cx="50" cy="97" rx="34" ry="6" fill="#0004"/><path d="${BODY[i]}" fill="url(#mg${i})" stroke="#1b1035" stroke-width="5" stroke-linejoin="round"/><ellipse cx="32" cy="30" rx="11" ry="6" fill="#fff6" transform="rotate(-35 32 30)"/>${eye(37,40)}${eye(65,62)}<path d="M38 70Q51 84 64 70Z" fill="#1b1035" stroke="#1b1035" stroke-width="4" stroke-linejoin="round"/>${HAT[hat]||''}</svg>`;return e}
 $('squad').append(guy(1),guy(0,'crown'),guy(2,'party'),guy(3));
 function flightHud(g,ft,h){const a=Math.atan2(g.wy,g.wx);circ(350,44,28,'#ffffffd0');cx.save();cx.translate(350,40);cx.rotate(a);line([[-14,0],[14,0]],'#1c1730',4);line([[7,-7],[14,0],[7,7]],'#1c1730',4);cx.restore();text('Wind',350,62,13,'#1c1730');
  if(L.d&&ft>0&&h>0){cx.globalAlpha=.4;circ(L.d[0],L.d[1],40,'#fff');cx.globalAlpha=1;const m=Math.hypot(L.c[0]-L.d[0],L.c[1]-L.d[1]),k=m>40?40/m:1;circ(L.d[0]+(L.c[0]-L.d[0])*k,L.d[1]+(L.c[1]-L.d[1])*k,18,'#fff')}
  if(ft<0)tag('Absprung in '+Math.ceil(-ft),195,520,'#1c1730');else if(h===0)tag('Gelandet',195,520,'#1c1730')}
 const goalFlag=(fx,fy)=>{line([[fx,fy],[fx,fy-34]],'#1c1730',4);cx.fillStyle='#d42c39';cx.beginPath();cx.moveTo(fx+1,fy-36);cx.lineTo(fx+26,fy-27);cx.lineTo(fx+1,fy-18);cx.fill();tag(S.q.t,fx,fy>70?fy-52:fy+24,'#1c1730')};
-const landList=(g,ls)=>ls.sort((a,b)=>a[1][2]-b[1][2]).forEach(([id,l],i)=>tag(`${pname(id)}: ${l[2]?fmt(l[2])+' km':g.c?'Volltreffer':'im Land'}  +${S.pts?.[id]||0}`,300,HH-26-(ls.length-1-i)*30,COL[l[3]]));
+const landList=(g,ls)=>{const say=l=>l[2]?fmt(l[2])+' km':g.c?'Volltreffer':'im Land';ls.sort((a,b)=>a[1][2]-b[1][2]);if(ls.length>4)return results(ls.map(([id,l])=>[id,`${say(l)} ${plus(id)}`]));
+ ls.forEach(([id,l],i)=>tag(`${pname(id)}: ${say(l)}  +${S.pts?.[id]||0}`,300,HH-26-(ls.length-1-i)*30,COL[l[3]]))};
 function rocket(x,y,c,size,dir,burn){cx.save();cx.translate(x,y);cx.rotate(dir+Math.PI/2);cx.scale(size,size);
  if(burn){const f=16+6*Math.sin(now()/40);poly([[-7,16],[7,16],[0,16+f]],'#ff8a3d');poly([[-4,16],[4,16],[0,16+f*.6]],'#ffd23f')}
  poly([[-9,4],[-18,20],[-8,15]],c);poly([[9,4],[18,20],[8,15]],c);
@@ -2563,7 +2615,7 @@ function apply(s){const old=S;s.endAt=now()+s.left;if(location.hash!=='#'+s.code
 // The host starts: a short popup asks who picks the disciplines. own = the host's tiles are open
 function how(own){const b=$('howB');b.replaceChildren();$('how').hidden=false;$('how').classList.toggle('full',!!own);$('howT').textContent=own?'Du suchst aus':'Wer sucht die Spiele aus?';
  const start=m=>{$('how').hidden=true;HS.mode=m;if(m==='luck')HS.sel=fiveOf();runGame()};
- if(!own){for(const[i,n,t,f]of[['👑','Selber wählen','Du suchst fünf Spiele aus',()=>how(1)],['🔄','Reihum','Ihr sucht abwechselnd aus',()=>start('turn')],['🎲','Zufall','Fünf Spiele werden ausgelost',()=>start('luck')]]){if(n==='Reihum'&&on().length<2)continue;
+ if(!own){for(const[i,n,t,f]of[['👑','Selber wählen','Du suchst fünf Spiele aus',()=>how(1)],['🔄','Reihum','Ihr sucht abwechselnd aus',()=>start('turn')],['🎲','Zufall','Fünf Spiele werden ausgelost',()=>start('luck')]]){if(n==='Reihum'&&HS.ps.filter(p=>p.on).length<2)continue;
    const q=el('button','way');q.append(el('i','',i),el('span','',n),el('small','',t));q.onclick=()=>{tock();f()};b.append(q)}
   const c=el('button','plain','Zurück');c.onclick=()=>$('how').hidden=true;b.append(c);return}
  const k=el('div','topics');ORDER.forEach(d=>{const n=HS.own.indexOf(d),on=n>=0,q=el('button','cat'+(on?' on':''));q.append(el('span','ico',ICON[d]),el('span','',INFO[d][0]));if(on)q.append(el('b','nr',n+1));q.setAttribute('aria-pressed',on);q.disabled=!on&&HS.own.length>4;q.onclick=()=>{HS.own=on?HS.own.filter(x=>x!==d):[...HS.own,d];tock();how(1)};k.append(q)});
@@ -2571,18 +2623,18 @@ function how(own){const b=$('howB');b.replaceChildren();$('how').hidden=false;$(
 function show(id){for(const i of['home','lobby','game'])$(i).hidden=i!==id}
 function ui(){const s=S;
  if(s.ph==='lobby'){show('lobby');$('lcode').replaceChildren(...[...s.code].map(c=>el('i','',c)));const w=$('who');w.replaceChildren();
-  for(let i=0;i<4;i++){const p=s.ps[i],d=el('div',p?'':'empty');if(p){d.style.setProperty('--c',COL[p.c]);d.append(guy(p.c,i===0?'crown':i===2?'party':''),el('b','',p.n+(p.id===ME?' (du)':'')))}else d.append(el('span','','+'),el('b','','frei'));w.append(d)}
+  w.classList.toggle('many',s.ps.length>3);for(let i=0;i<(s.ps.length>3?MAXP:4);i++){const p=s.ps[i],d=el('div',p?'':'empty');if(p){d.style.setProperty('--c',COL[p.c]);d.append(guy(p.c,i===0?'crown':i===2?'party':''),el('b','',p.n+(p.id===ME?' (du)':'')))}else d.append(el('span','','+'),el('b','','frei'));w.append(d)}
   $('bStart').hidden=role!=='host';$('bStart').textContent=s.ps.length<2?'Allein üben':'Los geht’s';$('bShare').hidden=s.net!=='ok';
-  $('lmsg').textContent=oldNote(s)||(role!=='host'?'Gleich geht es los. '+(s.ps[0]?.n||'')+' startet das Spiel.':s.net==='wait'?'Raum wird geöffnet …':s.net==='fail'?'Mitspieler können hier nicht beitreten: keine Verbindung zur Vermittlung.':s.made?'Den Raum '+s.code+' gab es noch nicht, du hast ihn eröffnet. Lass das Spiel auf diesem Handy offen.':'Lass das Spiel auf diesem Handy offen, es leitet die Runde. Zum Einladen reicht auch, den Code zuzurufen.');return}
+  $('lmsg').textContent=oldNote(s)||(role!=='host'?'Gleich geht es los. '+(s.ps[0]?.n||'')+' startet das Spiel.':s.net==='wait'?'Raum wird geöffnet …':s.net==='fail'?'Mitspieler können hier nicht beitreten: keine Verbindung zur Vermittlung.':s.made?'Den Raum '+s.code+' gab es noch nicht, du hast ihn eröffnet. Lass das Spiel auf diesem Handy offen.':'Lass das Spiel auf diesem Handy offen, es leitet die Runde. Zum Einladen reicht auch, den Code zuzurufen. Bis zu '+MAXP+' können mitspielen.');return}
  show('game');
- const st=$('strip');st.replaceChildren();s.ps.forEach(p=>{const d=el('div',(s.g?.turn===p.id||s.done.includes(p.id)?'act ':'')+(p.on?'':'off'));d.style.setProperty('--c',COL[p.c]);d.append(guy(p.c),el('span','nm',p.n),el('span','pt',p.s));st.append(d)});
+ const st=$('strip');st.className=s.ps.length>6?'many four':s.ps.length>4?'many':'';st.replaceChildren();s.ps.forEach(p=>{const d=el('div',(s.g?.turn===p.id||s.done.includes(p.id)?'act ':'')+(p.on?'':'off'));d.style.setProperty('--c',COL[p.c]);d.append(guy(p.c),el('span','nm',p.n),el('span','pt',p.s));st.append(d)});
  $('game').dataset.d=s.d||'';
- const wide=['choose','topic','intro','table','final'].includes(s.ph);$('panel').hidden=!wide;$('top').hidden=wide;
+ const wide=['choose','topic','intro','table','final','pause'].includes(s.ph);$('panel').hidden=!wide;$('top').hidden=wide;
  if(wide)return panel();
  let q=s.q?.t||'',sub=`${CAT[s.cat]?.[0]||INFO[s.d][0]}, Runde ${s.r} von ${s.rn}`;
  if(s.ph==='ask')sub=`Frage ${s.r} von ${s.rn}, schnell gibt bis zu 5 Punkte`;if(s.ph==='told')sub=s.pts?.[ME]?`Richtig nach ${String(s.q.secs[ME]).replace('.',',')} s: +${s.pts[ME]}`:'Leider falsch';
  if(s.d==='tower'&&(s.ph==='drop'||s.ph==='fell')){q=s.note||(mine()?'Du bist dran: Tippe zum Loslassen':pname(s.g.turn)+' ist dran');if(s.ph==='drop')sub=s.g.cr.k?'Falsche Antwort, krummer Stein':'Richtige Antwort, gerader Stein'}
- if(s.d==='curl'){if(s.ph==='tell')sub='Richtig ist: '+s.q.a;else sub=mine()&&s.ph==='aim'?'Du bist dran: Linie auf deine Zahl ziehen, loslassen':pname(s.g.turn)+(s.ph==='aim'?' zielt':' schießt')}
+ if(s.d==='curl'){if(s.ph==='tell')sub='Richtig ist: '+s.q.a+(s.note?'. '+s.note:'');else sub=mine()&&s.ph==='aim'?'Du bist dran: Linie auf deine Zahl ziehen, loslassen':pname(s.g.turn)+(s.ph==='aim'?' zielt':' schießt')}
  if(s.d==='atlas'){q=(s.g.c?'Lande in ':'Lande hier: ')+q;if(s.ph==='tell'){const l=s.g.land[ME],n=s.pts?.[ME]||0;sub=l?(l[2]?`${fmt(l[2])} km daneben`:s.g.c?'Genau getroffen':'Genau im Land')+`: +${n}`:'Nicht gelandet'}}
  if(s.d==='outline'){q='Zeichne: '+q;sub=s.ph==='tell'?(s.g.got[ME]?`${s.g.got[ME][0]} % getroffen: +${s.pts?.[ME]||0}`:'Nichts abgegeben'):`Runde ${s.r} von ${s.rn}`}
  if(s.d==='train'){if(s.ph==='tell')sub='So fährt der Zug richtig'}
@@ -2652,31 +2704,35 @@ fish:[6.5,2.4,t=>{rect(0,0,340,170,0,grad(0,150,'#2f74c4','#0c1450'));rect(0,0,3
 function demo(d){const c=el('canvas','demo');c.width=680;c.height=340;c.setAttribute('role','img');c.setAttribute('aria-label','Animation: So geht '+INFO[d][0]);const my=c.getContext('2d'),t0=L.demo0??=now(),[len,key,f]=DEMO[d];
  const step=()=>{if(!c.isConnected)return;const o=cx;cx=my;cx.setTransform(2,0,0,2,0,0);cx.globalAlpha=1;try{f(still.matches?key:(now()-t0)/1000%len)}finally{cx=o}if(!still.matches)requestAnimationFrame(step)};requestAnimationFrame(step);return c}
 function panel(){const s=S,p=$('panel');p.replaceChildren();p.classList.toggle('still',!!L.shown);L.shown=1;p.style.setProperty('--glow',s.ph==='intro'?INFO[s.d][1]:'#6a35d8');
- if(s.ph==='intro'){const c=el('div','intro');c.append(el('div','big-ico',ICON[s.d]),el('p','step',`Spiel ${s.di} von ${s.dn}`+(s.by?', ausgesucht von '+s.by:s.drawn?', ausgelost':'')),el('h2','',INFO[s.d][0]),demo(s.d),el('p','',INFO[s.d][2]),el('p','pts',INFO[s.d][3]));p.append(c)}
+ if(s.ph==='intro'){const c=el('div','intro');c.append(el('div','big-ico',ICON[s.d]),el('p','step',`Spiel ${s.di} von ${s.dn}`+(s.by?', ausgesucht von '+s.by:s.drawn?', ausgelost':'')),el('h2','',INFO[s.d][0]),demo(s.d),el('p','',INFO[s.d][2]),el('p','pts',s.d==='yard'&&s.ps.filter(q=>q.on).length>5?INFO.yard[3].replace('Drei','Zwei'):INFO[s.d][3]));
+  if(s.groups){const u=el('div','duo');c.insertBefore(u,c.querySelector('canvas'));s.groups.forEach(ids=>{const d=el('div',ids.includes(ME)?'me':'');ids.forEach(id=>{const q=s.ps.find(q=>q.id===id);if(q){const e=el('span','',q.n);e.style.setProperty('--c',COL[q.c]);d.append(e)}});u.append(d)});
+   u.prepend(el('p','',s.d==='tower'?'Zwei Gruppen, gleiche Fragen. Nach einem Einsturz kommt ein neuer Turm':'Zwei Gruppen gleichzeitig, gleiche Fragen'))}
+  p.append(c)}
  else if(s.ph==='choose'||s.ph==='topic'){const me=mine(),sent=L.a!==undefined,tp=s.ph==='topic',ph=s.ph;
   {const k=s.ps.find(q=>q.id===s.g.turn);if(k)p.append(guy(k.c,'party'))}
   p.append(el('h2','',tp?(me?'Such ein Thema aus':pname(s.g.turn)+' sucht ein Thema aus'):me?'Du suchst aus':pname(s.g.turn)+' sucht aus'),
-   el('p','',tp?`${INFO[s.d][0]}: für ${s.d==='tower'?'diesen Turm':s.g.len>1?`die nächsten ${s.g.len} Runden`:'die nächste Runde'}`:`Spiel ${s.di} von ${s.dn}`+(me?': Was spielt ihr als Nächstes?':'')));
+   el('p','',tp?`${INFO[s.d][0]}: für ${s.d==='tower'?s.g.next?'den zweiten Turm':'diesen Turm':s.g.next?`die ${s.g.len} Runden danach`:s.g.len>1?`die nächsten ${s.g.len} Runden`:'die nächste Runde'}`:`Spiel ${s.di} von ${s.dn}`+(me?': Was spielt ihr als Nächstes?':'')));
   const w=el('div','topics');s.g.left.forEach(d=>{const b=el('button','cat'+(L.a===d?' on':'')),[n,ico]=tp?CAT[d]:[INFO[d][0],ICON[d]];if(tp)b.style.background=`linear-gradient(#ffffff38,#0000 55%,#0003),${CAT[d][2]}`;b.append(el('span','ico',ico),el('span','',n));b.disabled=!me||sent;
    b.onclick=()=>{if(L.a!==undefined||S.ph!==ph)return;L.a=d;tock();act('go',d);ui()};w.append(b)});p.append(w);return}
- else{const r=[...s.ps].sort((a,b)=>b.s-a.s),w=r.filter(p=>p.s===r[0].s);
+ else{const r=[...(s.all||s.ps)].sort((a,b)=>b.s-a.s),w=r.filter(p=>p.s===r[0].s);
   if(s.ph==='final')p.append(el('p','step','Endergebnis nach '+s.dn+' Spielen'));
   if(s.ph==='final')p.append(guy(w[0].c,'crown','win'));
-  p.append(el('h2','',s.ph==='table'?'Zwischenstand':r.length===1?'Geschafft':w.length>1?'Unentschieden':w[0].n+' gewinnt!'));
-  r.forEach((q,i)=>{const d=el('div','rank');d.style.setProperty('--c',COL[q.c]);const g=s.gain?.[q.id]||0;d.append(guy(q.c,s.ph==='final'&&q.s===r[0].s?'crown':''),el('span','nm',(r.length>1?['🥇','🥈','🥉','🎈'][r.findIndex(x=>x.s===q.s)]+' ':'')+q.n),el('span','',(g<0?'−':'+')+Math.abs(g)),el('span','big',q.s));p.append(d)});
+  p.append(el('h2','',s.ph==='pause'?'Ihr seid fertig':s.ph==='table'?'Zwischenstand':r.length===1?'Geschafft':w.length>1?'Unentschieden':w[0].n+' gewinnt!'));
+  r.forEach((q,i)=>{const d=el('div','rank'+(r.length>4?' slim':''));d.style.setProperty('--c',COL[q.c]);const g=s.gain?.[q.id]||0;d.append(guy(q.c,s.ph==='final'&&q.s===r[0].s?'crown':''),el('span','nm',(r.length>1?(['🥇','🥈','🥉'][r.findIndex(x=>x.s===q.s)]||'🎈')+' ':'')+q.n),el('span','',s.ph==='pause'?'':(g<0?'−':'+')+Math.abs(g)),el('span','big',q.s));p.append(d)});
   if(s.ph==='final'){const box=el('div','confs');p.append(box);for(let i=0;i<26;i++){const c=el('div','conf');c.style.cssText=`left:${(i*37)%100}%;background:${['#d42c39','#1f6fd0','#118a45','#ff8a3d','#fff'][i%5]};animation-delay:${-(i*.53)%3.4}s`;box.append(c)}}
   if(s.ph==='final'){if(role==='host'){const b=el('button','','Neue Partie'),rest=8000-(now()-L.t0);
    // Locked at first, so that a hasty tap cannot wipe the result for everybody
    if(rest>0){b.disabled=true;setTimeout(()=>b.disabled=false,rest)}
-   b.onclick=()=>{gen++;phase('lobby',0,{g:null,q:null})};p.append(b)}else p.append(el('p','','Warte auf eine neue Partie …'));
+   b.onclick=()=>{gen++;room.phase('lobby',0,{g:null,q:null})};p.append(b)}else p.append(el('p','','Warte auf eine neue Partie …'));
    const m=el('button','plain','Zurück zum Hauptmenü');m.onclick=toMenu;p.append(m);return}}
+ if(s.ph==='pause'){p.append(el('p','','Die andere Gruppe spielt noch. Gleich geht es gemeinsam weiter.'));return}
  const did=s.done.includes(ME),b=el('button','',did?`Warte auf die anderen (${s.done.length} von ${s.ps.filter(p=>p.on).length})`:'Bereit');b.disabled=did;b.onclick=()=>{if(S.ph==='intro'&&S.d==='scale')askTilt();act('go',1)};p.append(b)}
 
 /* ---------- Drawing ---------- */
 const rect=(x,y,w,h,r,f)=>{cx.fillStyle=f;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()};
 const circ=(x,y,r,f)=>{cx.fillStyle=f;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
 const text=(t,x,y,size,f,al='center')=>{cx.font=`800 ${size}px Nunito,system-ui,sans-serif`;cx.fillStyle=f;cx.textAlign=al;cx.textBaseline='middle';cx.fillText(t,x,y)};
-const tag=(t,x,y,f)=>{cx.font='800 14px Nunito,system-ui,sans-serif';const w=cx.measureText(t).width+16;x=clamp(x,w/2+4,W-w/2-4);rect(x-w/2-1.5,y-13.5,w+3,27,13.5,'#ffffff55');rect(x-w/2,y-12,w,24,12,f);text(t,x,y+1,14,'#fff')};
+const tag=(t,x,y,f,max=W-8)=>{cx.font='800 14px Nunito,system-ui,sans-serif';const full=cx.measureText(t).width+16,w=Math.min(full,max),z=full>max?14*(max-16)/(full-16):14;x=clamp(x,w/2+4,W-w/2-4);rect(x-w/2-1.5,y-13.5,w+3,27,13.5,'#ffffff55');rect(x-w/2,y-12,w,24,12,f);text(t,x,y+1,z,'#fff')};
 const line=(pts,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap=cx.lineJoin='round';cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()};
 const dark=c=>{const n=parseInt(c.slice(1),16);return`rgb(${(n>>16)*.72|0},${(n>>8&255)*.72|0},${(n&255)*.72|0})`};
 // The block hangs from the crane and swings; the host picks where it starts
@@ -2694,7 +2750,7 @@ function wrapText(t,x,y,w,size,f,gap=1.12){cx.font=`800 ${size}px Nunito,system-
 const BTN=[95,506,200,46],inBtn=p=>p[0]>BTN[0]&&p[0]<BTN[0]+BTN[2]&&p[1]>BTN[1]-6&&p[1]<BTN[1]+BTN[3]+8;
 const button=(t,on)=>gbtn(BTN,t,on);
 // Result lines of all players at the bottom, best first
-const results=(rows,y=HH-22)=>rows.forEach(([id,t],i)=>tag(`${pname(id)}: ${t}`,195,y-(rows.length-1-i)*28,col(id)));
+const results=(rows,y=HH-22)=>rows.length>4?rows.forEach(([id,t],i)=>tag(`${pname(id)}: ${t}`,i%2?291:99,y-(Math.ceil(rows.length/2)-1-(i>>1))*28,col(id),186)):rows.forEach(([id,t],i)=>tag(`${pname(id)}: ${t}`,195,y-(rows.length-1-i)*28,col(id)));
 const plus=id=>{const k=S.pts?.[id]||0;return(k<0?'−':'+')+Math.abs(k)};
 const yr=y=>y<0?-y+' v. Chr.':String(y);
 const kg=k=>k>=1000?(k/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+' t':k>=1?k.toLocaleString('de-DE',{maximumFractionDigits:1})+' kg':(k*1000).toLocaleString('de-DE',{maximumFractionDigits:1})+' g';
@@ -2792,7 +2848,9 @@ outline(t){const g=S.g,sh=shapes()[g.i],A=S.ph==='tell';
  // Solution: the real shape grows onto the sheet, the drawings lie on top of it
  const R=sh.rings.flat(),X=R.map(p=>p[0]),Y=R.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=Math.min(300/(x1-x0),330/(y1-y0)),e=1-Math.exp(-5*t),f=p=>[195+(p[0]-(x0+x1)/2)*k*e,205+(p[1]-(y0+y1)/2)*k*e];
  cx.save();cx.shadowColor='#0004';cx.shadowBlur=8;cx.shadowOffsetY=4;sh.rings.forEach(r=>poly(r.map(f),'#74cf8d'));cx.restore();sh.rings.forEach(r=>{const q=r.map(f);poly(q,grad(60,380,'#8fe0a3','#4fb673'));line([...q,q[0]],'#1f6b3d',2.5)});
- const l=Object.entries(g.got).sort((a,b)=>b[1][0]-a[1][0]);cx.globalAlpha=clamp(t*2-.6,0,1);l.forEach(([id,[,rs]])=>rs.forEach(q=>{const p=q.map(p=>f([p[0]/1000,p[1]/1000]));line([...p,p[0]],'#ffffffc0',6);line([...p,p[0]],col(id),3.5)}));cx.globalAlpha=1;
+ const l=Object.entries(g.got).sort((a,b)=>b[1][0]-a[1][0]);// from five drawings on only the own and the best one stand out, else nobody sees the shape any more
+ const lead=([id])=>l.length<5||id===ME||id===l[0][0];
+ [...l].sort((a,b)=>lead(a)-lead(b)).forEach(e=>{const[id,[,rs]]=e;cx.globalAlpha=clamp(t*2-.6,0,1)*(lead(e)?1:.28);rs.forEach(q=>{const p=q.map(p=>f([p[0]/1000,p[1]/1000]));if(lead(e))line([...p,p[0]],'#ffffffc0',6);line([...p,p[0]],col(id),lead(e)?3.5:2)})});cx.globalAlpha=1;
  if(l.length)results(l.map(([id,[c]])=>[id,`${c} % getroffen, ${plus(id)}`]),474);else tag('Keiner hat gezeichnet',195,474,'#1c1730')},
 
 train(t){const g=S.g,A=S.ph==='tell',TY=212;
@@ -2803,7 +2861,7 @@ train(t){const g=S.g,A=S.ph==='tell',TY=212;
  if(A){ // Solution as a finished timetable board
   const all=[...g.base,...g.cards].sort((a,b)=>a[1]-b[1]),ids=S.ps.filter(p=>g.got[p.id]);cx.save();cx.shadowColor='#0005';cx.shadowBlur=14;cx.shadowOffsetY=5;rect(18,18,354,424,18,'#20283c');cx.restore();text('Fahrplan',195,44,20,'#ffd23f');
   all.forEach((e,i)=>{const st=360/all.length,y=56+st/2+i*st,k=g.cards.indexOf(e);if(i)line([[56,y-st+19],[56,y-19]],'#ffd23f',4);circ(56,y,15,'#ffd23f');circ(56,y,8,k<0?'#20283c':'#fff');text(yr(e[1]),84,y-11,20,'#fff','left');cx.font='800 15px Nunito,system-ui,sans-serif';const w=cx.measureText(e[0]).width;text(e[0],84,y+13,Math.min(15,15*272/w),'#cbd4ea','left');
-   if(k>=0)ids.forEach((p,j)=>{const x=350-(ids.length-1-j)*28,r=g.got[p.id][k];circ(x,y-12,12,COL[p.c]);text(r===1?'✓':r===0?'✕':'–',x,y-11,14,'#fff')})});
+   if(k>=0)ids.forEach((p,j)=>{const many=ids.length>4,x=(many?358:350)-(ids.length-1-j)*(many?20:28),r=g.got[p.id][k];circ(x,y-12,many?9:12,COL[p.c]);text(r===1?'✓':r===0?'✕':'–',x,y-11,many?11:14,'#fff')})});
   rect(-400,456,1200,600,0,'#2b1e55');results(Object.entries(S.pts||{}).sort((a,b)=>b[1]-a[1]).map(([id])=>[id,`${g.got[id].filter(x=>x===1).length} von ${g.cards.length} richtig, ${plus(id)}`]),HH-16);return}
  rect(-400,300,1200,900,0,grad(300,560,'#6a5472','#3b2c4c'));
  // Track
@@ -2888,7 +2946,7 @@ fish(t){const g=S.g,A=S.ph==='tell',T=fishT(),SEA=96;
  if(A){const r=S.ps.filter(p=>p.on).map(p=>{const m=Object.values(g.c).filter(c=>c[0]===p.id);return[p.id,`${m.filter(c=>c[1]).length} richtig${m.some(c=>!c[1])?', '+m.filter(c=>!c[1]).length+' falsch':''}, ${plus(p.id)}`]});results(r.sort((a,b)=>(S.pts?.[b[0]]||0)-(S.pts?.[a[0]]||0)))}
  else if(t<2.5&&!L.d)tag('Finger aufs Wasser, der Haken folgt',195,152,'#1c1730')},
 
-cable(t){const g=S.g,done=S.done.includes(ME);
+cable(t){const g=S.g,done=S.done.includes(ME),slim=S.ps.length>4,slot=i=>slim?[8+i*376/S.ps.length,376/S.ps.length-3]:[8+i*94,90]; // place and width of a player's field
  // Circuit board
  rect(-400,-400,1200,1500,0,grad(0,HH,'#3d1f86','#1d0d4a','#120730'));flood(195,-60,195,HH,420,'18');for(let i=0;i<17;i++){const y=(i*71)%600-20,x=(i*137)%420-40,d=i%2?1:-1,q=[[x,y],[x+60,y],[x+60+24*d,y+24],[x+60+24*d,y+74]];line(q,'#ffffff12',3);circ(x,y,5,'#ffffff18');circ(...q[3],5,'#ffffff18');if(i%3===0){cx.globalAlpha=.4+.4*Math.sin(t*2.4+i);circ(...q[3],3,['#5ee08d','#ffd23f','#6fc3ff'][i/3%3]);cx.globalAlpha=1}}
  const end=S.ph==='tell',ok=g.got?.[ME],OK='#22a35a',NO='#e0303c';
@@ -2897,9 +2955,9 @@ cable(t){const g=S.g,done=S.done.includes(ME);
  if(end){for(const w of L.w){const good=ok?.[w.a];let m=w.p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-w.p[i-1][0],q[1]-w.p[i-1][1]):0,0)/2,i=1;for(;i<w.p.length-1&&m>0;i++)m-=Math.hypot(w.p[i][0]-w.p[i-1][0],w.p[i][1]-w.p[i-1][1]);
    const[x,y]=w.p.length<3?[195,(w.p[0][1]+w.p.at(-1)[1])/2]:w.p[i-1];circ(x,y,14,'#fff');circ(x,y,12,good?OK:NO);line(good?[[x-6,y],[x-1,y+5],[x+7,y-5]]:[[x-5,y-5],[x+5,y+5]],'#fff',3.5);if(!good)line([[x+5,y-5],[x-5,y+5]],'#fff',3.5)}
   g.L.forEach((_,i)=>{if(!ok?.[i])tag('Richtig: '+g.R[g.m.indexOf(i)],110,nodes()[i].y+34,'#118a45')});
-  S.ps.forEach((p,i)=>{rect(8+i*94,510,90,44,12,COL[p.c]);text(p.n.slice(0,9),53+i*94,523,14,'#fff');text(`${g.got[p.id]?.filter(Boolean).length||0} von ${g.n}: +${S.pts[p.id]||0}`,53+i*94,542,13,'#fff')});return}
+  S.ps.forEach((p,i)=>{const n=g.got[p.id]?.filter(Boolean).length||0,[x,w]=slot(i);rect(x,510,w,44,slim?9:12,COL[p.c]);text(p.n.slice(0,slim?6:9),x+w/2,523,slim?11:14,'#fff');text(slim?`${n}: +${S.pts[p.id]||0}`:`${n} von ${g.n}: +${S.pts[p.id]||0}`,x+w/2,542,13,'#fff')});return}
  if(now()-L.mt<1200)tag(L.msg,195,HH-14,'#d42c39');
- S.ps.forEach((p,i)=>{for(let k=0;k<g.n;k++)rect(12+i*94+k*16,8,13,8,4,k<(g.p[p.id]||0)?'#ffd23f':'#ffffff40');text(p.n.slice(0,9),12+i*94,25,13,'#fff','left')});
+ S.ps.forEach((p,i)=>{const [x,w]=slot(i),d=slim?(w-2)/g.n:16;for(let k=0;k<g.n;k++)rect(x+(slim?1:4)+k*d,8,d-(slim?2:3),8,slim?3:4,k<(g.p[p.id]||0)?'#ffd23f':'#ffffff40');text(p.n.slice(0,slim?6:9),x+(slim?1:4),25,slim?11:13,'#fff','left')});
  if(done||L.sent)tag('Alles verbunden. Gleich wird aufgelöst',195,HH-24,'#1c1730')},
 
 hockey(t){const g=S.g;rect(-400,-400,1200,1500,0,grad(0,HH,'#2b1368','#120730'));for(let i=0;i<6;i++)for(const y of[8,552])for(const s of[0,1]){const x=(s?285:-5)+i*22+5;if(x>112&&x<278)continue;circ(x,y+8,9,['#ffc21a','#f4f6fb','#d42c39','#3b7fd6'][(i+s)%4]);circ(x,y-2,5.5,'#f2c199')}
@@ -2935,9 +2993,9 @@ yard(t){const g=S.g,A=S.ph==='tell',T=A?g.tEnd+t:YDUR-(S.endAt-now())/1000;yardG
  // The sling: pull down and the dots show the start of the flight
  const pull=L.d&&used<3?yardAim(L.d,L.c):null,sx=pull?L.c[0]-L.d[0]:0,sy=pull?L.c[1]-L.d[1]:0,m=Math.min(.45,45/sy,75/Math.abs(sx)),px=pull?195+sx*m:195,py=pull?505+sy*m:505; // pouch on the same line as the shot
  if(pull)for(let i=1;i<10;i++){const k=i*.06;circ(lerp(195,pull[0],k),lerp(505,pull[1],k)-Math.sin(k*Math.PI)*yardLift(...pull),6-i*.4,'#fff')}
- yardSling(px,py,col(ME),used<3);
- rect(10,512,96,38,12,'#0007');for(let i=0;i<3;i++){cx.globalAlpha=i<3-used?1:.22;yardCorn(32+i*26,531,col(ME))}cx.globalAlpha=1;
- if(used>=3)tag('Alle Körner verschossen',195,455,'#1c1730');else if(T<3&&!used&&!L.d)tag('Nach unten ziehen und loslassen',195,455,'#1c1730')}};
+ yardSling(px,py,col(ME),used<g.n);
+ rect(10,512,96,38,12,'#0007');for(let i=0;i<g.n;i++){cx.globalAlpha=i<g.n-used?1:.22;yardCorn(32+i*26,531,col(ME))}cx.globalAlpha=1;
+ if(used>=g.n)tag('Alle Körner verschossen',195,455,'#1c1730');else if(T<3&&!used&&!L.d)tag('Nach unten ziehen und loslassen',195,455,'#1c1730')}};
 
 /* Chicken yard art: the camera looks down into the fenced yard */
 const oval=(x,y,a,b,c,r=0)=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,a,b,r,0,7);cx.fill()};
@@ -3071,7 +3129,7 @@ function plug(p){const n=nodeAt(...p);if(!n||n.i===L.from.i)return;
 const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!S?.g||!L.d)return;
  if(S.ph==='aim'&&mine()&&e.type==='pointerup'&&!L.aim&&Math.hypot(L.d[0]-L.c[0],L.d[1]-L.c[1])>10){const p=aimAt(L.c);if(p){L.aim=p;act('go',p);tock()}}
  if((S.ph==='hock')&&L.my)act('mal',L.my.map(Math.round));
- if(S.ph==='yard'&&e.type==='pointerup'){const v=yardAim(L.d,pos(e)),used=Math.max(L.n||0,S.g.sh.filter(c=>c[0]===ME).length);if(v&&used<3){L.n=used+1;(L.fly??=[]).push({x:v[0],y:v[1],t0:now(),k:used});act('shot',v);tock()}}
+ if(S.ph==='yard'&&e.type==='pointerup'){const v=yardAim(L.d,pos(e)),used=Math.max(L.n||0,S.g.sh.filter(c=>c[0]===ME).length);if(v&&used<S.g.n){L.n=used+1;(L.fly??=[]).push({x:v[0],y:v[1],t0:now(),k:used});act('shot',v);tock()}}
  if(S.ph==='zug'&&e.type==='pointerup'&&L.tr&&!L.tr.fly&&S.g.cards[L.tr.k]&&L.d[1]-L.c[1]>30){const x=clamp(195+L.c[0]-L.d[0],80,310);L.tr.fly={at:slotAt(L.tr,x),c:S.g.cards[L.tr.k],x,y:clamp(444+L.c[1]-L.d[1],390,470),t0:now()};tock()}
  if(S.ph==='wire'&&e.type==='pointerup'&&L.path&&!L.sent){L.c=pos(e);wire(L.c);plug(L.c)}
  if(S.ph==='sketch'&&L.path?.length<4&&!L.sent)L.ink.splice(L.ink.indexOf(L.path),1); // a mere tap is no stroke

@@ -35,13 +35,13 @@ const circle=norm([...Array(40)].map((_,i)=>[200+90*Math.cos(i/6.3662),200+90*Ma
 console.log('     a plain circle scores: '+sh.map(s=>s.n+' '+Math.round(100*iou(circle,s.m))).join(', '));
 console.log('     confusion, best wrong country: '+sh.map(s=>s.n+' '+Math.round(100*Math.max(...sh.filter(o=>o!==s).map(o=>iou(o.m,s.m))))).join(', '));
 ok('Crimea counts as Ukraine',toLand(find('Ukraine'),ux(34.3),uy(45.3))===0&&toLand(find('Russland'),ux(34.3),uy(45.3))>0);
-const span=eval('('+part('function span','const DISC={')+')'),pos=[];let out=0;for(const q of all(NUM))for(let i=0;i<40;i++){const [l,h]=span(q),f=(q[1]-l)/(h-l);pos.push(f);if(!(f>.03&&f<.97)||l<0&&q[3]>=0){out++;if(out<4)console.log(q,l,h)}}
+const span=eval('('+part('function span','// Splits players into two')+')'),pos=[];let out=0;for(const q of all(NUM))for(let i=0;i<40;i++){const [l,h]=span(q),f=(q[1]-l)/(h-l);pos.push(f);if(!(f>.03&&f<.97)||l<0&&q[3]>=0){out++;if(out<4)console.log(q,l,h)}}
 ok('curling scale: answer inside',!out,out);const mid=pos.filter(f=>f>.35&&f<.6).length/pos.length;ok('curling: answer near the middle in less than half of the cases',mid<.5,Math.round(mid*100)+' %');
 // Decks never run dry, not even the smallest one
 const mem={},store={get:k=>mem[k]??null,set:(k,v)=>mem[k]=v},draw=eval('('+part('function draw(','/* Points: always').trim()+')');
 ok('drawing cards never fails',[2,3,5,11].every(n=>{const a=[...Array(n)].map((_,i)=>[i]);let last=-1;for(let i=0;i<200;i++){const c=draw('t'+n,a);if(!c||c[0]===last)return false;last=c[0]}return true}));
 // Points reward the own result, not the place
-eval(part('// Five limits give','const give=').replace(/^const /gm,'var '));const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+eval(part('// Five limits give','const rotate=').replace(/^const /gm,'var '));const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 ok('second place far off gets nothing',eq(score({a:5,b:300},[12,27,50,84,133]),{a:6,b:0}));
 ok('best of two bad results gets no extra',eq(score({a:200,b:300},[12,27,50,84,133]),{a:0,b:0}));
 ok('cable: slower and mostly wrong gets clearly less',eq(cableScore({a:[4,4,10],b:[1,4,30]}),{a:10,b:2}));

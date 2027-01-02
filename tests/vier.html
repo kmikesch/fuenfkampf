@@ -1,15 +1,15 @@
 <!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Test mit vier Spielern</title>
 <style>body{margin:0;display:flex;gap:8px;background:#888}iframe{width:390px;height:700px;border:0;flex:none}</style>
 <body><script>
-// Four real players in one tab, connected through the real network path.
+// Up to eight real players in one tab (?n=8), connected through the real network path.
 const N=+(new URLSearchParams(location.search).get('n')||4);
 const fr=[...Array(N)].map((_,i)=>{const f=document.createElement('iframe');f.src=(new URLSearchParams(location.search).get('src')||'../index.html')+'?t='+i;document.body.append(f);return f});
 const g=(i,code)=>fr[i].contentWindow.eval(code);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const log=[],errs=[];
 fr.forEach((f,i)=>f.addEventListener('load',()=>{f.contentWindow.addEventListener('error',e=>errs.push(i+': '+e.message));f.contentWindow.addEventListener('unhandledrejection',e=>errs.push(i+': '+e.reason))}));
-async function setup(sel){
- for(let i=0;i<N;i++)g(i,`$('name').value=${JSON.stringify(['Anna','Ben','Clara','David'][i])}`);
+async function setup(sel,N=fr.length){
+ for(let i=0;i<fr.length;i++)g(i,`$('name').value=${JSON.stringify(['Anna','Ben','Clara','David','Emil','Frieda','Maximilian','Hanna'][i])}`);
  g(0,`$('code').value='';$('bHost').click()`);for(let k=0;k<60&&g(0,'S&&S.net')!=='ok';k++)await sleep(250);
  const code=g(0,'S.code');for(let i=1;i<N;i++)g(i,`$('code').value='${code}';$('bJoin').click()`);
  for(let k=0;k<60&&g(0,'S&&S.ps.length')<N;k++)await sleep(250);
@@ -25,9 +25,9 @@ function bots(){if(!botsOn)return;
   const age=performance.now()-m.t;
   if((s.ph==='intro'||s.ph==='table')&&age>800&&!m.a){m.a=1;fr[i].contentDocument.querySelector('#panel button').click()}
   if((s.ph==='choose'||s.ph==='topic')&&s.g.turn===me&&age>900&&!m.a){m.a=1;const b=[...fr[i].contentDocument.querySelectorAll('.topics .cat')];b[Math.random()*b.length|0].click()}
-  if(s.ph==='ask'&&age>900+i*300&&!m.a){m.a=1;const o=g(0,'Object.values(MC).flat().find(q=>q[0]===S.q.t)[1]');const want=Math.random()<.7?s.q.o.indexOf(o):0;fr[i].contentDocument.querySelectorAll('#ans button')[want].click()}
-  if(s.ph==='drop'&&s.g.turn===me&&!m.a&&age>900){const q=g(i,'(()=>{const a=aim(S.g.b,theta(),S.g.cr,paceAt(S.g.cr,turnTime()));return[a.xl,0,0,a.hit]})()'),top=s.g.b.reduce((a,b)=>b.y<a.y?b:a).x;if(q[3]&&Math.abs(q[0]-top)<(m.off??16)||age>12000){m.a=1;ptr(i,'pointerdown',200,300);ptr(i,'pointerup',200,300)}}
-  if(s.ph==='aim'&&s.g.turn===me&&!m.a&&age>700){m.a=1;const [,a,,lo,hi]=g(0,'Object.values(NUM).flat().find(q=>q[0]===S.q.t)');const y=430-(a-lo)/(hi-lo)*380+(Math.random()-.5)*110;m.x=150+Math.random()*90;m.y=y+45;ptr(i,'pointerdown',195,490);ptr(i,'pointermove',m.x,m.y);m.up=1;m.t2=performance.now()}
+  if(s.ph==='ask'&&age>900+i*300&&!m.a){m.a=1;const o=g(i,'Object.values(MC).flat().find(q=>q[0]===S.q.t)[1]');const want=Math.random()<.7?s.q.o.indexOf(o):0;fr[i].contentDocument.querySelectorAll('#ans button')[want].click()}
+  if(s.ph==='drop'&&s.g.turn===me&&!m.a&&age>900){const q=g(i,'(()=>{const a=aim(S.g.b,theta(),S.g.cr,paceAt(S.g.cr,turnTime()));return[a.xl,0,0,a.hit]})()'),top=s.g.b.reduce((a,b)=>b.y<a.y?b:a).x;if(q[3]&&Math.abs(q[0]-top)<(new URLSearchParams(location.search).has('wild')?55:16)||age>12000){m.a=1;ptr(i,'pointerdown',200,300);ptr(i,'pointerup',200,300)}}
+  if(s.ph==='aim'&&s.g.turn===me&&!m.a&&age>700){m.a=1;const [,a,,lo,hi]=g(i,'Object.values(NUM).flat().find(q=>q[0]===S.q.t)');const y=430-(a-lo)/(hi-lo)*380+(Math.random()-.5)*110;m.x=150+Math.random()*90;m.y=y+45;ptr(i,'pointerdown',195,490);ptr(i,'pointermove',m.x,m.y);m.up=1;m.t2=performance.now()}
   if(m.up&&performance.now()-m.t2>500){m.up=0;ptr(i,'pointerup',m.x,m.y)}
   if(s.ph==='jump'){const [tx,ty]=g(0,'S.g.w&&S.g.c?(c=>[ux(c[2]),uy(c[1])])(METRO.find(c=>c[0]===S.q.t)):S.g.w?lands().find(l=>l.n===S.q.t).mid:(c=>[mx(c[2]),my(c[1])])(CITY.find(c=>c[0]===S.q.t))'),zz=s.g.w?6:1,p=g(i,'L.p');if(p&&age>1500){if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}ptr(i,'pointermove',195+(tx-p.x)*1.2*zz+i*12,300+(ty-p.y)*1.2*zz-i*8)}}
   if(s.ph==='wire'&&age>700+i*400&&!s.done.includes(me)&&performance.now()-(m.w||0)>500){m.w=performance.now();solve(i)}
@@ -36,10 +36,10 @@ function bots(){if(!botsOn)return;
   if(s.ph==='zug'&&age>900){const T=g(i,'L.tr'),c=T&&s.g.cards[T.k];if(c&&!T.fly&&!s.done.includes(me)){const at=T.cars.filter(q=>q.e[1]<c[1]).length,x=T.x+96+13+at*148,X=Math.max(85,Math.min(305,x));if(Math.abs(x-X)<20&&Math.random()<.3){const e=Math.random()<.2?60:0;ptr(i,'pointerdown',195,444);ptr(i,'pointermove',X+e,400);ptr(i,'pointerup',X+e,400)}}}
   if(s.ph==='waage'&&age>1000&&!m.a){m.a=1;const h=g(0,'HEAVY[S.g.i]'),u=Math.log(h[1]/h[4])/Math.log(s.g.max)+(Math.random()-.5)*.1*(i+1),u0=g(i,'L.u');ptr(i,'pointerdown',195,300);ptr(i,'pointermove',195+(u-u0)*310,300);ptr(i,'pointerup',195+(u-u0)*310,300);m.fin=performance.now()+900}
   if(s.ph==='angel'&&age>600){const h=g(i,'L.hk&&L.hk[ME]');if(h){if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
-    const l=g(i,'S.g.f.map((f,i)=>S.g.c[i]?null:{i,...fishAt(i,fishT()+.3)})').filter(f=>f&&f.x>20&&f.x<370&&g(0,`POND&&POND[${f.i}]`)).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0];if(l)ptr(i,'pointermove',l.x,l.y+52)}}
-  if(s.ph==='hock'){const f=g(i,'PAINT.v&&[PAINT.v.x,PAINT.v.y]');if(f){const ok=g(0,'Object.values(TF).flat().find(q=>q[0]===S.q.t)[1]'),gy=ok?0:560;if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
+    const l=g(i,'S.g.f.map((f,i)=>S.g.c[i]?null:{i,...fishAt(i,fishT()+.3)})').filter(f=>f&&f.x>20&&f.x<370&&g(0,`(p=>p&&p[${f.i}])(groupOf('${me}').POND)`)).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0];if(l)ptr(i,'pointermove',l.x,l.y+52)}}
+  if(s.ph==='hock'){const f=g(i,'PAINT.v&&[PAINT.v.x,PAINT.v.y]');if(f){const ok=g(i,'Object.values(TF).flat().find(q=>q[0]===S.q.t)[1]'),gy=ok?0:560;if(!m.a){m.a=1;ptr(i,'pointerdown',195,300)}
     const dx=f[0]-195,dy=f[1]-gy,d=Math.hypot(dx,dy)||1,behind=(Math.sin(age/300+i)>0)?46:10;ptr(i,'pointermove',f[0]+dx/d*behind,f[1]+dy/d*behind+34)}}
-  if(s.ph==='yard'&&age>900+i*250&&performance.now()-(m.w||0)>1400&&g(i,'L.n||0')<3){m.w=performance.now();const [tx,ty]=g(0,'(()=>{const b=HS.g.b.find(b=>b[1]===YC),p=birdAt(b,yardT()+YFLY);return[p.x,p.y-12]})()'),x=195,y=300,ex=x-(tx+(Math.random()-.5)*i*30-195)/4,ey=y+(520-ty)/5;ptr(i,'pointerdown',x,y);ptr(i,'pointermove',ex,ey);ptr(i,'pointerup',ex,ey)}
+  if(s.ph==='yard'&&age>900+i*250&&performance.now()-(m.w||0)>1400&&g(i,'L.n||0')<s.g.n){m.w=performance.now();const [tx,ty]=g(0,'(()=>{const b=HS.g.b.find(b=>b[1]===room.YC),p=birdAt(b,yardT()+YFLY);return[p.x,p.y-12]})()'),x=195,y=300,ex=x-(tx+(Math.random()-.5)*i*30-195)/4,ey=y+(520-ty)/5;ptr(i,'pointerdown',x,y);ptr(i,'pointermove',ex,ey);ptr(i,'pointerup',ex,ey)}
   if(s.ph==='tell'&&fr[i].contentWindow.pid!==null&&!m.b){m.b=1;ptr(i,'pointerup',1,1)}}}
 setInterval(bots,50);
 // Cable bot: breadth-first route on a 6 px grid around labels and existing cables
@@ -56,4 +56,36 @@ function solve(i){const w=fr[i].contentWindow,st=w.eval('({n:nodes(),w:L.w,m:S.g
 // A covered window gets no animation frames: drive the game's own loop by timer instead (test only)
 function timerFrames(){for(const f of fr){const w=f.contentWindow;w.requestAnimationFrame=cb=>w.setTimeout(()=>cb(w.performance.now()),16);w.eval('fit();loop()')}}
 const status=()=>({ph:g(0,'S.ph'),d:g(0,'S.d'),r:g(0,'S.r'),scores:g(0,'S.ps.map(p=>p.n+" "+p.s)'),same:fr.map((_,i)=>g(i,'S&&S.pk')),errs,log});
+// The game's clock runs k times as fast on all phones (test only)
+function speed(k){for(const f of fr){const w=f.contentWindow,p=w.performance.now.bind(w.performance),o=p(),T=w.setTimeout.bind(w),I=w.setInterval.bind(w);w.performance.now=()=>o+(p()-o)*k;w.setTimeout=(f,ms,...a)=>T(f,ms/k,...a);w.setInterval=(f,ms,...a)=>I(f,ms/k,...a)}}
+// Plays a whole game with the given disciplines and checks it. Result in window.result: {ok, bad, games, split, big}
+async function partie(sel,k=2){const bad=new Set,games={},q={},split={};let big=0,prev='';
+ const info=await setup();if(info[2]!==N)bad.add('only '+info[2]+' players in the room');
+ speed(k);timerFrames();botsOn=true;
+ for(let i=0;i<N;i++){const w=fr[i].contentWindow,o=w.eval('apply');w.eval('apply=s=>{window.seen8(JSON.stringify(s).length,s);apply0(s)}'.replace('apply0','window.apply0'));w.apply0=o;w.seen8=(len,s)=>{big=Math.max(big,len);
+   if(s.ph==='intro'&&s.groups)split[s.d]=s.groups.map(l=>l.length+': '+l.map(id=>s.ps.find(p=>p.id===id)?.n).join(' '));
+   if(s.team&&s.q?.t&&s.ph!=='pause')((q[s.d]??={})[s.team]??=new Set).add(s.q.t+(s.d==='curl'?' '+s.g.lo+' '+s.g.hi:''));
+   if(s.team&&!s.ps.some(p=>p.id===w.eval('ME')))bad.add('state of the other group at player '+i);
+   if(s.ph==='table'||s.ph==='final')games[s.d]=s.ps.map(p=>p.n+' '+p.s).join(', ')}}
+ g(0,`HS.mode='own';HS.sel=${JSON.stringify(sel)};runGame()`);
+ for(;;){await sleep(300);if(errs.length)bad.add(errs[0]);if(g(0,'S.ph')==='final'||bad.size>5)break}
+ await sleep(800);if(new Set(fr.map((_,i)=>g(i,'S.ph+S.pk+JSON.stringify(S.ps.map(p=>p.s))'))).size!==1)bad.add('phones differ at the end');
+ if(Object.keys(games).length!==5)bad.add('games played: '+Object.keys(games));
+ for(const d in q){const[a,b]=[q[d][1],q[d][2]].map(s=>[...s||[]].sort().join('|'));if(a!==b)bad.add(d+': the groups had different questions')}
+ for(const d of sel)if((N>g(0,`CAP['${d}']||MAXP`))!==!!split[d])bad.add(d+': wrong decision about groups');
+ return window.result={ok:!bad.size,bad:[...bad],games,split,big}}
+// Comings and goings while two groups play (open with ?n=7): a late player over the relay joins the smaller group, then one whole group leaves
+async function kommenUndGehen(){const bad=[],ph=()=>fr.map((_,i)=>g(i,'S?(S.team||0)+":"+S.ph:"-"')),until=async(f,ms,what)=>{for(const t=performance.now();performance.now()-t<ms;await sleep(50))try{if(f())return true}catch{}bad.push(what+' '+ph());return false};
+ g(5,'FORCE_RELAY=true');g(6,'FORCE_RELAY=true');await setup(0,6);botsOn=true;timerFrames();
+ g(0,"HS.mode='own';HS.sel=['hockey','tower','scale','atlas','cable'];runGame()");
+ await until(()=>g(0,'teams.length')===2&&g(5,'S.team')>0,20000,'no two groups');const code=g(0,'S.code');
+ g(6,`$('code').value='${code}';$('bJoin').click()`);
+ await until(()=>g(6,'S&&S.team')>0&&g(0,'teams.map(e=>e.HS.ps.length).sort().join()')==='3,4',15000,'late player not in a group');
+ const host=g(0,'S.team'),go=[1,2,3,4,5,6].filter(i=>g(i,'S.team')!==host),stay=[1,2,3,4,5,6].filter(i=>!go.includes(i));
+ await sleep(1500);go.forEach(i=>g(i,"tx(hostConn,{t:'bye'});role=null;S=null"));
+ await until(()=>g(0,'teams.length')===0&&g(0,'S.ph')==='table',200000,'game does not go on');
+ await sleep(600);if(g(0,'S.ps.length')!==stay.length+1)bad.push('players left: '+g(0,'S.ps.length'));
+ if(!stay.every(i=>g(i,'S.ph')===g(0,'S.ph')))bad.push('phones differ '+ph());
+ await until(()=>g(0,"S.d==='tower'&&S.ph==='ask'"),40000,'next game does not start');if(g(0,'teams.length'))bad.push('groups although few are left');
+ return window.result={ok:!bad.length&&!errs.length,bad,errs,left:g(0,'S.ps.map(p=>p.n).join()')}}
 </script></body></html>
