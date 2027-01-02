@@ -122,6 +122,10 @@ canvas.demo{position:static;width:100%;height:auto;aspect-ratio:2;border-radius:
 @media(max-width:340px){#q,#clock:not(:empty)~#q{font-size:16px}}
 /* Small iPhones: the animation takes the place of the big icon, so that rule, points and button fit on one screen */
 @media(max-height:620px){.intro{margin-top:0;padding:10px 14px 12px;gap:5px}.intro .big-ico{display:none}#panel .intro h2{font-size:28px}#panel .intro p{font-size:15px;line-height:1.25}#panel .intro .pts{font-size:14px;padding:7px 10px}}
+@media(max-height:700px){.intro:has(.duo){margin-top:0;padding-top:10px}.intro:has(.duo) .big-ico{display:none}}
+#panel:has(.slim)>button.plain{position:static}
+@media(max-height:700px){#panel:has(.slim){gap:5px;padding-block:8px}#panel:has(.slim)>.guy.win{display:none}#panel:has(.slim) .rank{padding-block:1px;font-size:15px}#panel:has(.slim) .rank .guy{width:23px;height:23px}#panel:has(.slim) .rank .big{font-size:20px}#panel:has(.slim) h2{font-size:27px}#panel:has(.slim)>button{min-height:42px;padding-block:5px}#panel:has(.slim)>button.plain{min-height:34px}}
+@media(max-height:620px){.intro:has(.duo) .demo{width:56%;margin-inline:auto}#panel .intro:has(.duo) h2{font-size:24px}#panel .intro:has(.duo)>p{font-size:14px;line-height:1.2}#panel .intro:has(.duo) .pts{font-size:13px;padding:5px 8px}#panel:has(.duo){padding-block:6px;gap:8px}}
 @media(prefers-reduced-motion:reduce){#panel>*,.pop,.big-ico,.rank{animation:none!important}.conf{display:none}}
 </style></head><body>
 
@@ -2704,9 +2708,9 @@ fish:[6.5,2.4,t=>{rect(0,0,340,170,0,grad(0,150,'#2f74c4','#0c1450'));rect(0,0,3
 function demo(d){const c=el('canvas','demo');c.width=680;c.height=340;c.setAttribute('role','img');c.setAttribute('aria-label','Animation: So geht '+INFO[d][0]);const my=c.getContext('2d'),t0=L.demo0??=now(),[len,key,f]=DEMO[d];
  const step=()=>{if(!c.isConnected)return;const o=cx;cx=my;cx.setTransform(2,0,0,2,0,0);cx.globalAlpha=1;try{f(still.matches?key:(now()-t0)/1000%len)}finally{cx=o}if(!still.matches)requestAnimationFrame(step)};requestAnimationFrame(step);return c}
 function panel(){const s=S,p=$('panel');p.replaceChildren();p.classList.toggle('still',!!L.shown);L.shown=1;p.style.setProperty('--glow',s.ph==='intro'?INFO[s.d][1]:'#6a35d8');
- if(s.ph==='intro'){const c=el('div','intro');c.append(el('div','big-ico',ICON[s.d]),el('p','step',`Spiel ${s.di} von ${s.dn}`+(s.by?', ausgesucht von '+s.by:s.drawn?', ausgelost':'')),el('h2','',INFO[s.d][0]),demo(s.d),el('p','',INFO[s.d][2]),el('p','pts',s.d==='yard'&&s.ps.filter(q=>q.on).length>5?INFO.yard[3].replace('Drei','Zwei'):INFO[s.d][3]));
+ if(s.ph==='intro'){const c=el('div','intro');c.append(el('div','big-ico',ICON[s.d]),el('p','step',`Spiel ${s.di} von ${s.dn}`+(s.by?', ausgesucht von '+s.by:s.drawn?', ausgelost':'')),el('h2','',INFO[s.d][0]),demo(s.d),el('p','',s.groups?INFO[s.d][2].replace('ist er vorbei','kommt ein neuer'):INFO[s.d][2]),el('p','pts',s.d==='yard'&&s.ps.filter(q=>q.on).length>5?INFO.yard[3].replace('Drei','Zwei'):INFO[s.d][3]));
   if(s.groups){const u=el('div','duo');c.insertBefore(u,c.querySelector('canvas'));s.groups.forEach(ids=>{const d=el('div',ids.includes(ME)?'me':'');ids.forEach(id=>{const q=s.ps.find(q=>q.id===id);if(q){const e=el('span','',q.n);e.style.setProperty('--c',COL[q.c]);d.append(e)}});u.append(d)});
-   u.prepend(el('p','',s.d==='tower'?'Zwei Gruppen, gleiche Fragen. Nach einem Einsturz kommt ein neuer Turm':'Zwei Gruppen gleichzeitig, gleiche Fragen'))}
+   u.prepend(el('p','','Zwei Gruppen gleichzeitig, gleiche Fragen'))}
   p.append(c)}
  else if(s.ph==='choose'||s.ph==='topic'){const me=mine(),sent=L.a!==undefined,tp=s.ph==='topic',ph=s.ph;
   {const k=s.ps.find(q=>q.id===s.g.turn);if(k)p.append(guy(k.c,'party'))}
